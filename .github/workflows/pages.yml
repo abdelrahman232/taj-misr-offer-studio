@@ -3,9 +3,6 @@ name: Deploy TAJ MISR Offer Studio
 on:
   push:
     branches: [main]
-    paths:
-      - "docs/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
