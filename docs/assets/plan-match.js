@@ -32,36 +32,42 @@ var PlanMatch = (function () {
 
   function near(a, b) { return Math.abs(Number(a) - Number(b)) < 0.5; }
 
-  /* De Joya 4: الدور + المساحة + نوع المبنى (المرايا بتاخد نفس الخطة معكوسة) */
+  /* De Joya 4: الدور + المساحة + نوع المبنى.
+     الأولوية لرسمات النوع نفسه (زي BM)، ولو مفيش نرجع لرسم النوع الأصلي ونعلّمه كمرآة. */
   function matchDJ4(set, unit) {
     var info = parseDJ4(unit.code);
     if (!info) return [];
     var bt = info.btype;
-    var mirror = /M$/.test(bt);
     var base = bt.replace(/M$/, '');
-    /* لو النوع ده ليه رسماته هو (زي BM) نستخدمها، وإلا نرجع للرسم الأصلي ونعلّمه كمرآة */
-    var hasOwn = set.plans.some(function (p) { return p.t === bt; });
-    var t = hasOwn ? bt : base;
-    mirror = hasOwn ? false : mirror;
-    if (!hasOwn && set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(base) < 0) return [];
+    var isMirror = base !== bt;
 
     var floors;
-    if (unit.floor === 'Sixth-Seventh') floors = ['Sixth', 'Seventh'];   // دوبلكس: دورين
+    if (unit.floor === 'Sixth-Seventh') floors = ['Sixth', 'Seventh'];
     else floors = [unit.floor];
 
-    var out = [];
-    for (var i = 0; i < floors.length; i++) {
-      var cands = set.plans.filter(function (p) {
-        return (p.t || 'B') === t && p.floor === floors[i] && near(p.area, unit.area);
-      });
-      if (cands.length === 1) {
-        var hit = {};
-        for (var k in cands[0]) if (Object.prototype.hasOwnProperty.call(cands[0], k)) hit[k] = cands[0][k];
-        hit.mirror = mirror;
-        out.push(hit);
-      } else if (cands.length > 1) return [];        // مش مؤكد
+    function byType(t, mirrorFlag) {
+      var out = [];
+      for (var i = 0; i < floors.length; i++) {
+        var cands = set.plans.filter(function (p) {
+          return (p.t || 'B') === t && p.floor === floors[i] && near(p.area, unit.area);
+        });
+        if (cands.length === 1) {
+          var hit = {};
+          for (var k in cands[0]) if (Object.prototype.hasOwnProperty.call(cands[0], k)) hit[k] = cands[0][k];
+          hit.mirror = mirrorFlag;
+          out.push(hit);
+        } else if (cands.length > 1) return [];
+      }
+      return out;
     }
-    return out;
+
+    var hasOwn = set.plans.some(function (p) { return p.t === bt; });
+    if (hasOwn) {
+      var own = byType(bt, false);
+      if (own.length) return own;
+    }
+    if (set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(base) < 0) return [];
+    return byType(base, isMirror);
   }
 
   /* De Joya 3: الدور الثامن + رقم الوحدة + المساحة */
