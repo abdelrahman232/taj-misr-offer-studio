@@ -1,0 +1,1369 @@
+/* ------------------------------------------------------------------
+   app.js — واجهة استوديو العروض
+   ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+
+  var INV = window.TAJ_INVENTORY;
+  var IMAGES = window.TAJ_IMAGES || {};
+  var LOGO = window.TAJ_LOGO || null;
+
+  var state = {
+    projectId: null,
+    status: 'Available',
+    areaMin: null,
+    areaMax: null,
+    floor: '',
+    view: '',
+    type: '',
+    query: '',
+    selected: null,        // {project, unit}
+    planStates: {},        // مفتاح الخطة -> { on, price, down, second, per, monthly, touched }
+    contractDate: new Date(),
+    showCode: true,
+    theme: 'dark',         /* ستايل ملف الأوفر: أسود وذهبي (الافتراضي) أو أبيض */
+    listLimit: 200
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- أدوات ---------- */
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g, ''); }
+  function slug(s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  var fmt = PLANS.fmt;
+
+  function projectById(id) {
+    for (var i = 0; i < INV.projects.length; i++) if (INV.projects[i].id === id) return INV.projects[i];
+    return null;
+  }
+
+  function allowedKeys(project, unit) {
+    return ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].filter(function (k) {
+      if (!PLANS.planAllowed(project.id, k)) return false;
+      if (k === 'cash') return true;          // الكاش بيتحسب من نسبة الشيت، وممكن يتكتب بيده
+      if (k === 'y8') return true;            // 8 سنين: بيتعرض دايمًا، ولو الشيت مفيهوش سعر بيتكتب بيده
+      return !!unit.prices[k];
+    });
+  }
+
+  function unitPrice(u) {
+    var order = ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'];
+    for (var i = 0; i < order.length; i++) if (u.prices[order[i]]) return u.prices[order[i]];
+    return null;
+  }
+
+  /* ---------- قياس النص للـ PDF ---------- */
+  var mctx = document.createElement('canvas').getContext('2d');
+  function measure(text, font, size) {
+    var family = (font === 'F3' || font === 'F4') ? '"Times New Roman", Times, serif'
+                                                   : '"Helvetica Neue", Helvetica, Arial, sans-serif';
+    mctx.font = size + 'px ' + family;
+    return mctx.measureText(String(text)).width;
+  }
+
+  /* ---------- قراءة أبعاد JPEG ---------- */
+  function jpegSize(bytes) {
+    var i = 2;
+    while (i < bytes.length) {
+      if (bytes[i] !== 0xFF) { i++; continue; }
+      var marker = bytes[i + 1];
+      var len = (bytes[i + 2] << 8) + bytes[i + 3];
+      if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+        return { h: (bytes[i + 5] << 8) + bytes[i + 6], w: (bytes[i + 7] << 8) + bytes[i + 8] };
+      }
+      i += 2 + len;
+    }
+    return { w: 1000, h: 400 };
+  }
+
+  function dataUriToBytes(uri) {
+    var b64 = uri.split(',')[1];
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  /* هيرو المشروع: De Joya 4 عندها رندرات مختلفة، بنختار حسب الفيو */
+  function heroFor(project, unit) {
+    if (project.id === 'dejoya-4') {
+      var v = String(unit.view || '').toLowerCase();
+      if (v.indexOf('pool') >= 0 && v.indexOf('corner') >= 0) return IMAGES['dejoya-4-poolcorner'];
+      if (v.indexOf('pool') >= 0) return IMAGES['dejoya-4-pool'];
+      if (v.indexOf('park') >= 0 || v.indexOf('garden') >= 0) return IMAGES['dejoya-4-park'];
+      if (v.indexOf('exceptional') >= 0) return IMAGES['dejoya-4-evening'];
+      return IMAGES['dejoya-4-club'];
+    }
+    if (project.id === 'taj-tower-2-admin' || project.id === 'taj-tower-2-commercial') {
+      var tt = String(unit.type || '').toLowerCase();
+      var tf = parseInt(unit.floor, 10);
+      if (tt.indexOf('bank') >= 0) return IMAGES['tt2-retail-terraces'];
+      if (tt.indexOf('hilton') >= 0) return IMAGES['tt2-retail-corridor'];
+      if (tt.indexOf('commercial') >= 0) {
+        if (tf >= 50) return IMAGES['tt2-exterior'];         /* أدوار 55 و56: صورة البرج من بره */
+        if (tf === 0 || isNaN(tf)) return IMAGES['tt2-retail-corridor'];  /* أرضي: واجهات محلات */
+        if (unit.area >= 120) return IMAGES['tt2-foodcourt'];               /* مساحات كبيرة: مطعم/لاونج */
+        if (tf <= 3) return IMAGES['tt2-retail-terraces'];
+        return IMAGES['tt2-exterior'];
+      }
+      if (tt.indexOf('clinic') >= 0) return IMAGES['tt2-office-small'];
+      if (tt.indexOf('admin') >= 0) {
+        if (tf === 7) return IMAGES['tt2-lobby'];            /* أول دور إداري: بنك المصاعد */
+        return (unit.area >= 60 ? IMAGES['tt2-office'] : IMAGES['tt2-office-small']);
+      }
+      return IMAGES['tt2-exterior'];
+    }
+    return IMAGES[project.id];
+  }
+
+  /* رقم المبنى من كود الوحدة (D4/33 B-12 → 33) */
+  function buildingNo(projectId, code) {
+    var m = /^D4\/(\d+)\s/.exec(String(code || '').trim());
+    return m ? m[1] : null;
+  }
+
+  /* الماستر بلان + علامة المبنى — بس لو المكان متسجل ومتأكد منه */
+  function masterPlanFor(project, unit) {
+    var set = (window.TAJ_CUTPLANS && window.TAJ_CUTPLANS.projects) ? window.TAJ_CUTPLANS.projects[project.id] : null;
+    if (!set || !set.masterPlan) return null;
+    var mp = set.masterPlan;
+
+    /* خريطة الموقع: الصورة زي ما هي، من غير أي علامة — اللوجو/الليبل بتاع المطوّر هو اللي بيعرّف البرج */
+    if (mp.plain) {
+      var mapAsset = imageAsset(IMAGES[mp.img]);
+      if (!mapAsset) return null;
+      var plainOut = { bytes: mapAsset.bytes, w: mapAsset.w, h: mapAsset.h, plain: true,
+                       label: project.name, caption: mp.caption || '' };
+      if (mp.extraImg && IMAGES[mp.extraImg]) {
+        var extraAsset = imageAsset(IMAGES[mp.extraImg]);
+        if (extraAsset) plainOut.extra = { bytes: extraAsset.bytes, w: extraAsset.w, h: extraAsset.h,
+                                           caption: mp.extraCaption || '' };
+      }
+      return plainOut;
+    }
+
+    var b = buildingNo(project.id, unit.code);
+    var mk = b && mp.markers ? mp.markers[b] : null;
+    if (!mk) return null;
+    var asset = imageAsset(IMAGES[mp.img]);
+    if (!asset) return null;
+    var out = { bytes: asset.bytes, w: asset.w, h: asset.h, mx: mk.x, my: mk.y, building: b, label: 'Building ' + b };
+    if (mk.zoomImg && IMAGES[mk.zoomImg]) {
+      var z = imageAsset(IMAGES[mk.zoomImg]);
+      if (z) out.zoom = { bytes: z.bytes, w: z.w, h: z.h, mx: mk.zoomX, my: mk.zoomY };
+      out.box = mk.box || null;
+    }
+    return out;
+  }
+
+
+  /* ---------- مكان الوحدة على الخطة ---------- */
+  var POS_KEY = 'taj-misr-offer-positions-v1';
+  var PROJPLAN_KEY = 'taj-misr-project-plans-v1';
+
+  function readStore(key) {
+    try { return JSON.parse(window.localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writeStore(key, val) {
+    try { window.localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function posKey(project, unit) { return project.id + '|' + unit.code; }
+  function getPos(project, unit) {
+    var all = readStore(POS_KEY), p = all[posKey(project, unit)];
+    return (p && typeof p.x === 'number' && typeof p.y === 'number') ? p : null;
+  }
+  function setPos(project, unit, val) {
+    var all = readStore(POS_KEY);
+    if (val) all[posKey(project, unit)] = val; else delete all[posKey(project, unit)];
+    return writeStore(POS_KEY, all);
+  }
+  function projectPlan(project) { return readStore(PROJPLAN_KEY)[project.id] || null; }
+  function setProjectPlan(project, val) {
+    var all = readStore(PROJPLAN_KEY);
+    if (val) all[project.id] = val; else delete all[project.id];
+    return writeStore(PROJPLAN_KEY, all);
+  }
+  function cutSet(project) {
+    return (window.TAJ_CUTPLANS && window.TAJ_CUTPLANS.projects) ? window.TAJ_CUTPLANS.projects[project.id] : null;
+  }
+
+  /* الخطة اللي بنحدد عليها: بلاطة الدور لو موجودة، وإلا خريطة المشروع اللي اتضافت */
+  function placePlanFor(project, unit) {
+    var set = cutSet(project);
+    if (set) {
+      var bands = (window.PlanMatch ? PlanMatch.bandFor(project.id, unit) : []);
+      if (bands.length) {
+        var b = bands[0];
+        return { kind: 'plate', id: b.id, band: b, file: b.file, title: b.title || 'Floor plate' };
+      }
+    }
+    var custom = projectPlan(project);
+    if (custom) return { kind: 'custom', id: 'custom', uri: custom.uri, w: custom.w, h: custom.h, title: custom.name || 'Project plan' };
+    return null;
+  }
+
+  function placeMessage(project, unit) {
+    var set = cutSet(project);
+    if (set && set.bands && set.bands.length) {
+      var r = set.bands.map(function (b) { return b.from + ' – ' + b.to; }).join(' · ');
+      return 'مفيش بلانة للدور ده. البلانات الموجودة للمشروع: ' + r + '.';
+    }
+    if (set && set.plans && set.plans.length) {
+      return 'رسمات المشروع ده للوحدة نفسها، مفيش خريطة تحدد عليها.';
+    }
+    return 'مفيش خريطة للمشروع ده لسه. ضيف خريطة المشروع من الزرار اللي تحت، وبعدها اضغط على مكان الوحدة مرة واحدة وهتفضل محفوظة.';
+  }
+
+  async function renderPlaceCard() {
+    var wrap = $('placeWrap'), img = $('placeImg'), mark = $('placeMark'), tag = $('placeMarkTag');
+    if (!wrap || !img) return;
+    var sel = state.selected;
+    if (!sel) { wrap.hidden = true; return; }
+    var p = sel.project, u = sel.unit;
+    var plan = placePlanFor(p, u);
+    state.placePlan = plan;
+
+    var hint = $('placeHint'), st = $('placeState');
+    var addBtn = $('btnPlaceAdd'), clrBtn = $('btnPlaceClear');
+
+    if (!plan) {
+      wrap.hidden = true;
+      img.removeAttribute('src');
+      if (st) st.textContent = 'مفيش خطة';
+      if (hint) { hint.textContent = placeMessage(p, u); hint.className = 'hint plan-no'; }
+      if (addBtn) { addBtn.hidden = false; addBtn.textContent = projectPlan(p) ? 'غيّر خريطة المشروع' : 'أضف خريطة المشروع'; }
+      if (clrBtn) clrBtn.hidden = true;
+      return;
+    }
+
+    var uri = plan.uri || await loadPlanImage(plan.band || plan);
+    if (!uri) {
+      wrap.hidden = true;
+      if (st) st.textContent = 'مفيش خطة';
+      if (hint) { hint.textContent = 'صورة الخطة مش موجودة في الملف.'; hint.className = 'hint plan-no'; }
+      return;
+    }
+    img.src = uri;
+    wrap.hidden = false;
+    if (addBtn) { addBtn.hidden = plan.kind !== 'custom'; addBtn.textContent = 'غيّر خريطة المشروع'; }
+
+    var pos = getPos(p, u);
+    var marked = !!(pos && pos.plan === plan.id);
+    if (marked) {
+      mark.hidden = false;
+      mark.style.left = (pos.x * 100) + '%';
+      mark.style.top = (pos.y * 100) + '%';
+      if (tag) tag.textContent = u.code;
+      if (st) st.textContent = 'العلامة متسجلة';
+      if (hint) { hint.textContent = 'العلامة محفوظة للوحدة دي وهتطلع في كل أوفر. دوس على أي مكان تاني على الخطة لو عايز تنقلها.'; hint.className = 'hint plan-ok'; }
+      if (clrBtn) clrBtn.hidden = false;
+    } else {
+      mark.hidden = true;
+      if (st) st.textContent = 'العلامة مش متحددة';
+      if (hint) { hint.textContent = 'اضغط على مكان الوحدة على الخطة — هتتحفظ على طول وتفضل مع كل أوفر للوحدة دي.'; hint.className = 'hint'; }
+      if (clrBtn) clrBtn.hidden = true;
+    }
+  }
+
+  function placeAt(ev) {
+    var sel = state.selected, plan = state.placePlan;
+    if (!sel || !plan) return;
+    var wrap = $('placeWrap');
+    var r = wrap.getBoundingClientRect();
+    var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    setPos(sel.project, sel.unit, {
+      x: Math.round(x * 10000) / 10000, y: Math.round(y * 10000) / 10000,
+      plan: plan.id, at: new Date().toISOString()
+    });
+    renderPlaceCard();
+    renderUnit();
+  }
+
+  function exportPositions() {
+    var all = readStore(POS_KEY);
+    var body = JSON.stringify({ savedAt: new Date().toISOString(), positions: all }, null, 1);
+    var blob = new Blob([body], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'unit-positions.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function readImageFile(file) {
+    return new Promise(function (resolve) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          resolve({ uri: fr.result, w: im.naturalWidth, h: im.naturalHeight, name: file.name });
+        };
+        im.onerror = function () { resolve(null); };
+        im.src = fr.result;
+      };
+      fr.onerror = function () { resolve(null); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  /* تحميل صورة الخطة وقت الحاجة بس (الملف بيتحمّل مرة واحدة) */
+  function loadPlanImage(plan) {
+    return new Promise(function (resolve) {
+      var cache = window.TAJ_PLAN_IMG || {};
+      if (cache[plan.id]) return resolve(cache[plan.id]);
+      var sc = document.createElement('script');
+      sc.src = plan.file;
+      sc.onload = function () {
+        var c = window.TAJ_PLAN_IMG || {};
+        resolve(c[plan.id] || null);
+      };
+      sc.onerror = function () { resolve(null); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  /* ---------- صورة الغلاف في الثيم الغامق: قص + تعتيم + لوجو أبيض ---------- */
+  function loadImage(uri) {
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { res(null); };
+      im.src = uri;
+    });
+  }
+
+  function whiteLogoCanvas(lg, w) {
+    var lw = Math.round(w), lh = Math.round(lw * lg.naturalHeight / lg.naturalWidth);
+    var c = document.createElement('canvas'); c.width = lw; c.height = lh;
+    var g = c.getContext('2d');
+    g.drawImage(lg, 0, 0, lw, lh);
+    var id = g.getImageData(0, 0, lw, lh), px = id.data;
+    for (var i = 0; i < px.length; i += 4) {
+      var lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+      px[i] = 255; px[i + 1] = 255; px[i + 2] = 255;
+      px[i + 3] = Math.max(0, Math.min(255, Math.round((255 - lum) * 1.7)));
+    }
+    g.putImageData(id, 0, 0);
+    return c;
+  }
+
+  async function logoAsset(theme) {
+    var plain = imageAsset(LOGO);
+    if (!plain || theme !== 'dark') return plain;
+    try {
+      var lg = await loadImage(LOGO);
+      if (!lg) return plain;
+      var lc = whiteLogoCanvas(lg, 470);
+      var c = document.createElement('canvas');
+      c.width = lc.width; c.height = lc.height;
+      var g = c.getContext('2d');
+      g.fillStyle = '#0E0D0B'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(lc, 0, 0);
+      var a = imageAsset(c.toDataURL('image/jpeg', 0.92));
+      a.chip = false;
+      return a;
+    } catch (e) { return plain; }
+  }
+
+  async function heroAsset(uri, theme, planCount) {
+    var plain = imageAsset(uri);
+    if (!plain || theme !== 'dark') return plain;
+    try {
+      var im = await loadImage(uri);
+      if (!im) return plain;
+      var heroH = 320;                      /* شريط الصورة تحت صفحة 1، لآخر الصفحة */
+      var aspect = 595.28 / heroH;
+      var sh = im.naturalHeight, sw = Math.round(sh * aspect);
+      if (sw > im.naturalWidth) { sw = im.naturalWidth; sh = Math.round(sw / aspect); }
+      var sx = Math.round((im.naturalWidth - sw) / 2), sy = Math.round((im.naturalHeight - sh) / 2);
+
+      var c = document.createElement('canvas'); c.width = sw; c.height = sh;
+      var g = c.getContext('2d');
+      g.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      /* تعتيم من تحت (عشان العنوان) ومن فوق (عشان اللوجو الأبيض) */
+      var grad = g.createLinearGradient(0, sh * 0.28, 0, sh);
+      grad.addColorStop(0, 'rgba(14,13,11,0)');
+      grad.addColorStop(0.55, 'rgba(14,13,11,0.66)');
+      grad.addColorStop(1, 'rgba(14,13,11,0.97)');
+      g.fillStyle = grad; g.fillRect(0, 0, sw, sh);
+      var top = g.createLinearGradient(0, 0, 0, sh * 0.46);
+      top.addColorStop(0, 'rgba(14,13,11,0.72)');
+      top.addColorStop(1, 'rgba(14,13,11,0)');
+      g.fillStyle = top; g.fillRect(0, 0, sw, Math.round(sh * 0.46));
+
+      /* الصورة تحت الصفحة، فمش محتاجة تعتيم تحت: بس تلاشي بسيط من فوق عشان تندمج */
+      var fade = g.createLinearGradient(0, 0, 0, sh * 0.18);
+      fade.addColorStop(0, 'rgba(14,13,11,0.85)');
+      fade.addColorStop(1, 'rgba(14,13,11,0)');
+      g.fillStyle = fade; g.fillRect(0, 0, sw, Math.round(sh * 0.18));
+      return imageAsset(c.toDataURL('image/jpeg', 0.9));
+    } catch (e) { return plain; }
+  }
+
+  function imageAsset(uri) {
+    if (!uri) return null;
+    var bytes = dataUriToBytes(uri);
+    var size = jpegSize(bytes);
+    return { bytes: bytes, w: size.w, h: size.h };
+  }
+
+  /* ---------- القايمة والفلاتر ---------- */
+  function allUnits() {
+    var out = [];
+    INV.projects.forEach(function (p) {
+      p.units.forEach(function (u) { out.push({ project: p, unit: u }); });
+    });
+    return out;
+  }
+
+  function matches(u) {
+    if (state.status !== '__all' && u.status !== state.status) return false;
+    if (state.areaMin != null && !(u.area >= state.areaMin)) return false;
+    if (state.areaMax != null && !(u.area <= state.areaMax)) return false;
+    if (state.floor && (u.floor || '') !== state.floor) return false;
+    if (state.view && (u.view || '') !== state.view) return false;
+    if (state.type && (u.type || '') !== state.type) return false;
+    return true;
+  }
+
+  function filtered() {
+    var p = projectById(state.projectId);
+    if (!p) return [];
+    return p.units.filter(matches).sort(function (a, b) {
+      return (a.area || 0) - (b.area || 0) || a.code.localeCompare(b.code);
+    });
+  }
+
+  function fillSelect(sel, values, keepFirst, labels) {
+    var current = sel.value;
+    var head = sel.options[0] ? sel.options[0].outerHTML : '';
+    sel.innerHTML = head;
+    values.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v;
+      o.textContent = labels && labels[v] ? labels[v] : v;
+      sel.appendChild(o);
+    });
+    if (values.indexOf(current) >= 0) sel.value = current;
+  }
+
+  function refreshFilterOptions() {
+    var p = projectById(state.projectId);
+    if (!p) return;
+    var floors = {}, views = {}, types = {};
+    p.units.forEach(function (u) {
+      if (u.floor) floors[u.floor] = 1;
+      if (u.view) views[u.view] = 1;
+      if (u.type) types[u.type] = 1;
+    });
+    var floorOrder = Object.keys(floors).sort(function (a, b) {
+      var na = parseFloat(a), nb = parseFloat(b);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return a.localeCompare(b);
+    });
+    fillSelect($('floorFilter'), floorOrder);
+    fillSelect($('viewFilter'), Object.keys(views).sort());
+    fillSelect($('typeFilter'), Object.keys(types).sort());
+  }
+
+  function renderProjects() {
+    var sel = $('projectFilter');
+    sel.innerHTML = '';
+    INV.projects.forEach(function (p) {
+      var avail = p.units.filter(function (u) { return u.status === 'Available'; }).length;
+      var o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.name + ' — ' + avail + ' متاح من ' + p.units.length;
+      sel.appendChild(o);
+    });
+    sel.value = state.projectId;
+  }
+
+  function renderList() {
+    var list = filtered();
+    var ul = $('unitList');
+    var shown = list.slice(0, state.listLimit);
+    $('listCount').textContent = list.length + ' وحدة مطابقة';
+    ul.innerHTML = shown.map(function (u, i) {
+      var price = unitPrice(u);
+      var sub = [u.area ? fmt(u.area) + ' م²' : '', u.floor ? 'دور ' + u.floor : '', u.view || '', u.type || '']
+        .filter(Boolean).join(' · ');
+      var sel = state.selected && state.selected.unit === u ? ' class="sel"' : '';
+      return '<li data-i="' + i + '"' + sel + '>' +
+             '<span class="l1">' + esc(u.code) + '</span>' +
+             '<span class="price">' + (price ? fmt(price) : '—') + '</span>' +
+             '<span class="l2">' + esc(sub) + '</span>' +
+             '<span class="st">' + esc(u.status) + '</span>' +
+             '</li>';
+    }).join('') || '<li class="list-more">مفيش وحدات مطابقة للفلاتر دي</li>';
+
+    if (list.length > shown.length) {
+      ul.insertAdjacentHTML('beforeend', '<li class="list-more">معروض ' + shown.length + ' من ' + list.length + ' — ضيّق الفلاتر أكتر</li>');
+    }
+
+    Array.prototype.forEach.call(ul.querySelectorAll('li[data-i]'), function (li) {
+      li.addEventListener('click', function () {
+        var u = shown[+li.getAttribute('data-i')];
+        selectUnit(projectById(state.projectId), u);
+      });
+    });
+  }
+
+  /* ---------- البحث بالكود ---------- */
+  function doCodeSearch(q) {
+    var box = $('searchResults');
+    var nq = norm(q);
+    if (!nq) { box.hidden = true; box.innerHTML = ''; return; }
+    var hits = [];
+    allUnits().forEach(function (row) {
+      var c = norm(row.unit.code);
+      if (c.indexOf(nq) >= 0) {
+        var exact = String(row.unit.code || '').trim().toLowerCase() === String(q || '').trim().toLowerCase();
+        var score = exact ? -1 : (c === nq ? 0 : (c.indexOf(nq) === 0 ? 1 : 2));
+        hits.push({ row: row, score: score });
+      }
+    });
+    hits.sort(function (a, b) { return a.score - b.score; });
+    hits = hits.slice(0, 12);
+    box.hidden = false;
+    if (!hits.length) {
+      box.innerHTML = '<div class="none">مفيش كود فيه «' + esc(q) + '». جرّب جزء من الكود بس، زي T-01.</div>';
+      return;
+    }
+    box.innerHTML = hits.map(function (h, i) {
+      var u = h.row.unit, p = h.row.project;
+      var price = unitPrice(u);
+      return '<div class="row" data-i="' + i + '">' +
+             '<div><div class="code">' + esc(u.code) + '</div>' +
+             '<div class="meta">' + esc(p.name) + ' · ' + esc(u.area ? fmt(u.area) + ' م²' : '') +
+             (u.status !== 'Available' ? ' · ' + esc(u.status) : '') + '</div></div>' +
+             '<div class="price" style="font-weight:700;color:#a9853f">' + (price ? fmt(price) : '—') + '</div>' +
+             '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.row'), function (row) {
+      row.addEventListener('click', function () {
+        var h = hits[+row.getAttribute('data-i')];
+        state.projectId = h.row.project.id;
+        $('projectFilter').value = state.projectId;
+        refreshFilterOptions();
+        renderList();
+        selectUnit(h.row.project, h.row.unit);
+        box.hidden = true;
+        $('codeSearch').value = h.row.unit.code;
+      });
+    });
+  }
+
+  /* ---------- اختيار وحدة ---------- */
+  function selectUnit(project, unit) {
+    state.selected = { project: project, unit: unit };
+    state.planStates = {};
+    allowedKeys(project, unit).forEach(function (k) {
+      state.planStates[k] = defaultPlanState(project, unit, k);
+    });
+
+    $('emptyState').hidden = true;
+    $('offerBody').hidden = false;
+    renderUnit();
+    renderPlaceCard();
+    updatePdfHint();
+    renderPlanCards();
+    renderPreview();
+    renderList();
+  }
+
+  function renderUnit() {
+    var p = state.selected.project, u = state.selected.unit;
+    $('uTitle').textContent = p.name;
+    var bits = [u.area ? fmt(u.area) + ' م²' : '', u.type || '', u.floor ? 'دور ' + u.floor : '', u.view || '']
+      .filter(Boolean).join(' · ');
+    $('uSub').textContent = 'كود ' + u.code + (bits ? ' · ' + bits : '');
+    var badge = $('uStatus');
+    badge.textContent = u.status;
+    badge.className = 'badge' + (u.status === 'Available' ? '' : (u.status === 'Contracted' || u.status === 'Block') ? ' no' : ' off');
+
+    var facts = [
+      ['المشروع', p.name],
+      ['الموقع', p.location || '—'],
+      ['النوع', (u.type || '—') + (u.design ? ' · ' + u.design : '') + (u.coShare ? ' · Co-Share ' + u.coShare + '%' : '')],
+      ['المساحة', u.area ? fmt(u.area) + ' م²' : '—'],
+      ['الدور', u.floor || u.zone || '—'],
+      ['الفيو', u.view || '—'],
+      ['كود الوحدة', u.code],
+      ['الحالة', u.status]
+    ];
+    $('uFacts').innerHTML = facts.map(function (f) {
+      return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>';
+    }).join('');
+
+    var matched = (window.PlanMatch ? PlanMatch.forUnit(p.id, u) : []);
+    var band = (window.PlanMatch ? PlanMatch.bandFor(p.id, u) : []);
+    var note = $('planNote');
+    if (note) {
+      if (!matched.length && band.length) {
+        var bpos = getPos(p, u);
+        var bmarked = !!(bpos && bpos.plan === band[0].id);
+        note.textContent = 'بلاطة الدور: ' + band[0].title + ' — هتطلع صفحة في آخر الأوفر، ' +
+          (bmarked ? 'والوحدة متعلّمة عليها بعلامة ذهبي.' : 'والوحدة مش متعلّمة عليها لسه — حدد مكانها تحت.');
+        note.className = 'hint plan-ok';
+      } else if (matched.length) {
+        note.textContent = 'خطة الوحدة: ' + matched.map(function (m) { return m.floor + ' · ' + fmt(m.area) + ' م²'; }).join(' + ') +
+                           ' — هتطلع صفحة خطة في آخر الأوفر.';
+        note.className = 'hint plan-ok';
+      } else if (window.PlanMatch && PlanMatch.hasSet(p.id)) {
+        note.textContent = 'مفيش خطة مطابقة للوحدة دي — الأوفر هيطلع من غير صفحة خطة.';
+        note.className = 'hint plan-no';
+      } else {
+        note.textContent = '';
+        note.className = 'hint';
+      }
+    }
+
+    var keys = allowedKeys(p, u);
+    if (!keys.length) {
+      var note0 = $('planNote');
+      if (note0) { note0.textContent = 'مفيش أسعار مسجلة للوحدة دي في الشيت.'; note0.className = 'hint plan-no'; }
+    }
+  }
+
+  /* ---------- حالات الخطط ---------- */
+  function r2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+  function presetOf(key) {
+    return PLANS.PRESETS.filter(function (p) { return p.id === key; })[0];
+  }
+
+  /* أول مرة: الأرقام كلها من الشيت (والكاش من نسبة الشيت) */
+  function defaultPlanState(project, unit, key) {
+    var st = { key: key, on: true, touched: {}, contractDate: isoDate(state.contractDate) };
+    if (key === 'cash') {
+      var q = PLANS.cashQuote(project.id, unit);
+      st.price = q ? q.price : 0;
+      st.down = st.price; st.second = 0; st.per = 0; st.monthly = 0;
+      st.cashDiscount = q ? q.discount : null;
+      st.cashBase = q ? (q.baseKey === 'y10' ? '10-year' : '15-year') : null;
+      st.noSheet = !q;
+      st.on = !!q;                       // مفيش أساس للسعر: مبيتحسبش غير لما يكتبه بيده
+      st.freq = 'none'; st.years = 0; st.n = 0;
+      st.downPct = 100; st.secondPct = 0;
+      return st;
+    }
+    var preset = presetOf(key);
+    var price = unit.prices[preset.priceKey] || 0;
+    st.price = price;
+    st.noSheet = !(price > 0);
+    if (st.noSheet) { st.on = false; price = 0; }   // مفيش سعر في الشيت: مبيتحسبش غير لما يكتبه بيده
+    st.downPct = preset.down; st.secondPct = preset.second;
+    st.freq = preset.freq; st.years = preset.years;
+    st.n = preset.years * (preset.freq === 'monthly' ? 12 : 4);
+    st.down = r2(price * preset.down / 100);
+    st.second = r2(price * preset.second / 100);
+    var rest = Math.max(0, r2(price - st.down - st.second));
+    st.per = st.n ? r2(rest / st.n) : 0;
+    st.monthly = r2(st.per / 3);
+    return st;
+  }
+
+  /* ---------- الدفعات: بيد المستخدم ---------- */
+  function isoDate(d) {
+    var x = (d instanceof Date) ? d : new Date();
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  }
+  function parseISO(s) { return s ? new Date(String(s) + 'T00:00:00') : new Date(); }
+  function planDate(st) { return st.contractDate ? parseISO(st.contractDate) : state.contractDate; }
+
+  /* الدفعات اللي بتتعرض دلوقتي: اللي عدّلها بيده، أو المحسوبة من النسب */
+  function planRowsNow(st) {
+    if (st.rows && st.rows.length) return st.rows;
+    var b = buildPlan(state.selected.project, state.selected.unit, st);
+    return (b.rows || []).map(function (r) {
+      return { kind: r.kind, date: isoDate(r.date), amount: r.amount };
+    });
+  }
+
+  function rowCount(st) { return planRowsNow(st).length; }
+
+  /* رجوع لحساب الخطة بالنسب والأعداد، من غير ما يلمس أرقام الشيت */
+  function regenRows(key) {
+    var st = state.planStates[key];
+    if (!st) return;
+    st.rows = null;
+    delete st.touched.rows;
+    renderPlanCards(); renderPreview();
+  }
+
+  function resetPlanState(key) {
+    var p = state.selected.project, u = state.selected.unit;
+    var keep = state.planStates[key] ? state.planStates[key].on : true;
+    state.planStates[key] = defaultPlanState(p, u, key);
+    state.planStates[key].on = keep;
+    renderPlanCards(); renderPreview();
+  }
+
+  /* أي تعديل بيده بيعيد حساب اللي بعده، إلا اللي هو عدّله بنفسه */
+  function editPlan(key, field, value) {
+    var st = state.planStates[key];
+    if (!st) return;
+    if (field === 'contractDate') {
+      st.contractDate = String(value || '');
+      st.touched.contractDate = true;
+      renderPlanCards(); renderPreview();
+      return;
+    }
+    if (field === 'rows') {
+      st.rows = (value && value.length) ? value : null;
+      if (st.rows) st.touched.rows = true; else delete st.touched.rows;
+      renderPlanCards(); renderPreview();
+      return;
+    }
+    var v = Number(value);
+    if (isNaN(v) || v < 0) v = 0;
+    st[field] = v;
+    st.touched[field] = true;
+    var p = st.price || 0;
+
+    if (field === 'price') {
+      if (v > 0 && st.noSheet) { st.noSheet = false; st.on = true; }
+      if (!st.touched.down && st.downPct) st.down = r2(p * st.downPct / 100);
+      if (!st.touched.second && st.secondPct) st.second = r2(p * st.secondPct / 100);
+      var rest = Math.max(0, r2(p - st.down - st.second));
+      if (st.n) {
+        if (st.touched.monthly && !st.touched.per) st.per = r2(st.monthly * 3);
+        else if (!st.touched.per) st.per = r2(rest / st.n);
+        if (!st.touched.monthly) st.monthly = r2(st.per / 3);
+      }
+    } else if (field === 'down' || field === 'second') {
+      var rest2 = Math.max(0, r2(p - st.down - st.second));
+      if (st.n) {
+        if (!st.touched.per && !st.touched.monthly) st.per = r2(rest2 / st.n);
+        if (!st.touched.monthly) st.monthly = r2(st.per / 3);
+      }
+    } else if (field === 'per') {
+      if (!st.touched.monthly) st.monthly = r2(v / 3);
+    } else if (field === 'monthly') {
+      if (!st.touched.per) st.per = r2(v * 3);
+    } else if (field === 'downPct') {
+      st.downPct = v;
+      st.down = r2(p * v / 100);
+      delete st.touched.down;
+      var rest3 = Math.max(0, r2(p - st.down - st.second));
+      if (st.n) {
+        if (!st.touched.per && !st.touched.monthly) st.per = r2(rest3 / st.n);
+        if (!st.touched.monthly) st.monthly = r2(st.per / 3);
+      }
+    } else if (field === 'secondPct') {
+      st.secondPct = v;
+      st.second = r2(p * v / 100);
+      delete st.touched.second;
+      var rest4 = Math.max(0, r2(p - st.down - st.second));
+      if (st.n) {
+        if (!st.touched.per && !st.touched.monthly) st.per = r2(rest4 / st.n);
+        if (!st.touched.monthly) st.monthly = r2(st.per / 3);
+      }
+    } else if (field === 'n') {
+      st.n = Math.max(0, Math.round(v));
+      st.years = Math.round(st.n / 4 * 100) / 100;
+      delete st.touched.per;
+      var rest5 = Math.max(0, r2(p - st.down - st.second));
+      st.per = st.n ? r2(rest5 / st.n) : 0;
+      if (!st.touched.monthly) st.monthly = r2(st.per / 3);
+    }
+    renderPlanCards(); renderPreview();
+  }
+
+  /* خطة متبنية من الدفعات اللي عدّلها بيده */
+  function buildFromRows(st) {
+    var rows = (st.rows || []).map(function (r) {
+      return { kind: r.kind || 'custom', date: parseISO(r.date), amount: r2(Number(r.amount) || 0) };
+    });
+    var cum = 0;
+    rows.forEach(function (r, i) {
+      cum = r2(cum + r.amount);
+      r.cumulative = cum;
+      if (r.kind === 'down') {
+        r.label = 'Down payment'; r.labelAr = 'المقدم';
+      } else if (r.kind === 'second') {
+        r.label = 'Payment after 3 months'; r.labelAr = 'دفعة بعد 3 شهور';
+      } else {
+        r.no = i + 1; r.n = rows.length; r.kind = r.kind || 'custom';
+        r.label = 'Instalment ' + (i + 1); r.labelAr = 'قسط ' + (i + 1);
+      }
+    });
+    var inst = rows.filter(function (r) { return r.kind !== 'down' && r.kind !== 'second'; });
+    var downRow = rows.filter(function (r) { return r.kind === 'down'; })[0];
+    var secondRow = rows.filter(function (r) { return r.kind === 'second'; })[0];
+    var uniform = inst.length > 0 && inst.every(function (r) { return Math.abs(r.amount - inst[0].amount) <= 0.5; });
+    var per = uniform ? inst[0].amount : null;
+    return {
+      price: r2(st.price), downPct: st.downPct, secondPct: st.secondPct,
+      freq: st.freq, years: st.years, n: inst.length, step: 3,
+      down: downRow ? downRow.amount : 0, second: secondRow ? secondRow.amount : 0,
+      rest: r2((st.price || 0) - (downRow ? downRow.amount : 0) - (secondRow ? secondRow.amount : 0)),
+      per: per, last: inst.length ? inst[inst.length - 1].amount : 0,
+      monthly: per ? r2(per / 3) : null,
+      rows: rows, total: cum, custom: true
+    };
+  }
+
+  /* يحوّل حالة الخطة لخطة كاملة جاهزة للـPDF */
+  function buildPlan(project, unit, st) {
+    var built;
+    if (st.rows && st.rows.length) {
+      built = buildFromRows(st);
+    } else {
+      var cfg = {
+        down: st.downPct, second: st.secondPct, years: st.years, freq: st.freq,
+        downAmount: st.down, secondAmount: st.second, per: st.per
+      };
+      built = PLANS.build(st.price, cfg, planDate(st), PLANS.defaultFirstDue(st.freq));
+    }
+    built.planKey = st.key;
+    var structural = !!(st.touched.n || st.touched.downPct || st.touched.secondPct || st.touched.rows || st.touched.down || st.touched.second);
+    if (st.key === 'cash') {
+      built.name = 'Cash Payment';
+    } else if (structural) {
+      built.name = 'Payment plan' + (built.n ? ' · ' + built.n + ' quarters' : '');
+    } else {
+      built.name = presetOf(st.key) ? presetOf(st.key).long : st.key;
+    }
+    built.cashDiscount = st.cashDiscount || null;
+    built.cashBase = st.cashBase || null;
+    built.sub = planSub(built);
+    built.manual = Object.keys(st.touched).length > 0;
+    return built;
+  }
+
+  function trimPct(n) {
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    return (Math.abs(v - Math.round(v)) < 1e-9) ? String(Math.round(v)) : String(v);
+  }
+
+  function planSub(built) {
+    if (built.planKey === 'cash') {
+      return 'paid on the contract date' + (built.cashDiscount ? ' · ' + trimPct(built.cashDiscount) + '% cash discount' : '');
+    }
+    var bits = [];
+    if (built.downPct) bits.push(trimPct(built.downPct) + '% down');
+    if (built.secondPct) bits.push(trimPct(built.secondPct) + '% at 3 months');
+    if (built.n) bits.push(built.n + ' quarters');
+    return bits.join(' · ');
+  }
+
+  /* كل الخطط الداخلة في الأوفر، بالترتيب */
+  function planList() {
+    if (!state.selected) return [];
+    var p = state.selected.project, u = state.selected.unit;
+    var out = [];
+    ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].forEach(function (k) {
+      var st = state.planStates[k];
+      if (!st || !st.on) return;
+      if (!PLANS.planAllowed(p.id, k)) return;
+      if (!(st.price > 0)) return;
+      out.push(buildPlan(p, u, st));
+    });
+    return out;
+  }
+
+  /* ---------- كروت الخطط ---------- */
+  var openRows = {};      /* الخطة اللي جدول دفعاتها مفتوح */
+
+  /* رقم نضيف للخانات: مفيش كسور عشرية زايدة ولا float noise */
+  function cleanNum(n) {
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    return String(v);
+  }
+
+  function rowsEditorHTML(k, st) {
+    var rows = planRowsNow(st);
+    var custom = !!(st.rows && st.rows.length);
+    var body = rows.map(function (r, i) {
+      var kind = r.kind === 'down' ? 'DP' : r.kind === 'second' ? '2nd' : String(i + 1);
+      return '<tr>' +
+        '<td class="rn">' + esc(kind) + '</td>' +
+        '<td><input type="date" data-row-date="' + i + '" value="' + esc(r.date) + '"></td>' +
+        '<td><input type="number" inputmode="decimal" step="100" min="0" data-row-amount="' + i + '" value="' + cleanNum(r.amount) + '"></td>' +
+        '<td><button type="button" class="rowdel" data-row-del="' + i + '" title="امسح الدفعة">×</button></td>' +
+        '</tr>';
+    }).join('');
+    return '<div class="prows">' +
+      '<div class="prows-head"><span>' + rows.length + ' دفعة</span>' +
+        (custom ? '<button type="button" class="link" data-row-regen>رجوع لحساب الخطة</button>' : '') +
+      '</div>' +
+      '<div class="prows-box"><table><thead><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th></th></tr></thead>' +
+      '<tbody>' + body + '</tbody></table></div>' +
+      '<div class="prows-foot"><button type="button" class="link" data-row-add>+ إضافة دفعة</button>' +
+        (custom ? '<span class="phint">الدفعات دي بيدك — النسب والأعداد مش بتتحسب عليها. ارجع لحساب الخطة لو عايزها تتولد تاني.</span>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderPlanCards() {
+    var p = state.selected.project, u = state.selected.unit;
+    var keys = allowedKeys(p, u);
+    var box = $('planCards');
+    if (!box) return;
+
+    if (!keys.length) {
+      box.innerHTML = '<p class="hint">مفيش أسعار مسجلة للوحدة دي في الشيت.</p>';
+      return;
+    }
+
+    box.innerHTML = keys.map(function (k) {
+      var st = state.planStates[k];
+      if (!st) return '';
+      var preset = presetOf(k);
+      var name = k === 'cash' ? 'Cash Payment' : (preset ? preset.long : k);
+      var manual = Object.keys(st.touched).length > 0;
+      var note = '';
+      if (k === 'cash') {
+        if (st.noSheet) note = 'الشيت مفيهوش سعر 15 سنة للوحدة دي، فمفيش سعر كاش محسوب — اكتبه بيدك.';
+        else if (st.cashDiscount != null) note = 'خصم ' + trimPct(st.cashDiscount) + '% على سعر ' + st.cashBase + '.';
+      } else if (k === 'y8' && st.noSheet) {
+        note = 'الشيت مفيهوش سعر 8 سنين للوحدة دي — اكتب السعر بيدك وهوشّ عليه.';
+      } else if (st.n) {
+        note = st.n + ' قسط ربع سنوي · إجمالي التعاقد ' + fmt(st.price);
+      }
+      return '<div class="pcard' + (st.on ? ' on' : '') + '" data-k="' + k + '">' +
+        '<div class="phead">' +
+          '<label class="pon"><input type="checkbox" data-on ' + (st.on ? 'checked' : '') + '> <b dir="ltr">' + esc(name) + '</b></label>' +
+          (manual ? '<span class="pmanual">أرقام بيدك</span>' : '') +
+          '<button type="button" class="link" data-reset>أرقام الشيت</button>' +
+        '</div>' +
+        '<div class="pgrid">' +
+          '<label>السعر<input type="number" inputmode="decimal" step="1000" min="0" data-f="price" value="' + cleanNum(st.price) + '"></label>' +
+          (k === 'cash'
+            ? '<label>المقدم<input type="number" value="' + (st.price || 0) + '" disabled></label>' +
+              '<label>بعد 3 شهور<input type="number" value="0" disabled></label>' +
+              '<label>القسط الربع سنوي<input type="number" value="0" disabled></label>' +
+              '<label>المعادل الشهري<input type="number" value="0" disabled></label>'
+            : '<label>المقدم<input type="number" inputmode="decimal" step="1000" min="0" data-f="down" value="' + cleanNum(st.down) + '"></label>' +
+              '<label>بعد 3 شهور<input type="number" inputmode="decimal" step="1000" min="0" data-f="second" value="' + cleanNum(st.second) + '"></label>' +
+              '<label>القسط الربع سنوي<input type="number" inputmode="decimal" step="100" min="0" data-f="per" value="' + cleanNum(st.per) + '"></label>' +
+              '<label>المعادل الشهري<input type="number" inputmode="decimal" step="100" min="0" data-f="monthly" value="' + cleanNum(st.monthly) + '"></label>') +
+        '</div>' +
+        (k === 'cash' ? '' :
+          '<div class="pedit">' +
+            '<div class="pgrid2">' +
+              '<label>المقدم %<input type="number" min="0" max="100" step="0.5" data-f="downPct" value="' + trimPct(st.downPct) + '"' + (st.rows ? ' disabled' : '') + '></label>' +
+              '<label>بعد 3 شهور %<input type="number" min="0" max="100" step="0.5" data-f="secondPct" value="' + trimPct(st.secondPct) + '"' + (st.rows ? ' disabled' : '') + '></label>' +
+              '<label>عدد الأقساط<input type="number" min="0" step="1" data-f="n" value="' + (st.n || 0) + '"' + (st.rows ? ' disabled' : '') + '></label>' +
+              '<label>تاريخ التعاقد<input type="date" data-f="contractDate" value="' + esc(st.contractDate || isoDate(state.contractDate)) + '"></label>' +
+            '</div>' +
+            '<button type="button" class="link prow-toggle" data-rows="' + k + '">' +
+              (openRows[k] ? 'اقفل الدفعات' : 'الدفعات (' + rowCount(st) + ')') + '</button>' +
+            (openRows[k] ? rowsEditorHTML(k, st) : '') +
+          '</div>') +
+        (note ? '<p class="pnote">' + esc(note) + '</p>' : '') +
+      '</div>';
+    }).join('');
+
+    Array.prototype.forEach.call(box.querySelectorAll('.pcard'), function (card) {
+      var k = card.getAttribute('data-k');
+      var st = state.planStates[k];
+      card.querySelector('[data-on]').addEventListener('change', function (e) {
+        st.on = e.target.checked;
+        renderPlanCards(); renderPreview();
+      });
+      card.querySelector('[data-reset]').addEventListener('click', function () { resetPlanState(k); });
+      Array.prototype.forEach.call(card.querySelectorAll('input[data-f]'), function (inp) {
+        inp.addEventListener('change', function () {
+          editPlan(k, inp.getAttribute('data-f'), inp.value);
+        });
+      });
+
+      var toggle = card.querySelector('[data-rows]');
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          openRows[k] = !openRows[k];
+          renderPlanCards();
+        });
+      }
+
+      function applyRows(rows) { editPlan(k, 'rows', rows); }
+
+      Array.prototype.forEach.call(card.querySelectorAll('[data-row-date]'), function (inp) {
+        inp.addEventListener('change', function () {
+          var rows = planRowsNow(state.planStates[k]).map(function (r) { return { kind: r.kind, date: r.date, amount: r.amount }; });
+          var i = +inp.getAttribute('data-row-date');
+          if (!rows[i]) return;
+          rows[i].date = inp.value;
+          applyRows(rows);
+        });
+      });
+      Array.prototype.forEach.call(card.querySelectorAll('[data-row-amount]'), function (inp) {
+        inp.addEventListener('change', function () {
+          var rows = planRowsNow(state.planStates[k]).map(function (r) { return { kind: r.kind, date: r.date, amount: r.amount }; });
+          var i = +inp.getAttribute('data-row-amount');
+          if (!rows[i]) return;
+          rows[i].amount = Number(inp.value) || 0;
+          applyRows(rows);
+        });
+      });
+      Array.prototype.forEach.call(card.querySelectorAll('[data-row-del]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var rows = planRowsNow(state.planStates[k]).map(function (r) { return { kind: r.kind, date: r.date, amount: r.amount }; });
+          var i = +btn.getAttribute('data-row-del');
+          rows.splice(i, 1);
+          applyRows(rows);
+        });
+      });
+      var addBtn = card.querySelector('[data-row-add]');
+      if (addBtn) {
+        addBtn.addEventListener('click', function () {
+          var st2 = state.planStates[k];
+          var rows = planRowsNow(st2).map(function (r) { return { kind: r.kind, date: r.date, amount: r.amount }; });
+          var last = rows[rows.length - 1];
+          var nextDate = last ? PLANS.addMonths(parseISO(last.date), 3) : planDate(st2);
+          var amt = (st2.per && st2.per > 0) ? st2.per : (last ? last.amount : 0);
+          rows.push({ kind: 'custom', date: isoDate(nextDate), amount: r2(amt) });
+          applyRows(rows);
+        });
+      }
+      var regen = card.querySelector('[data-row-regen]');
+      if (regen) regen.addEventListener('click', function () { regenRows(k); });
+    });
+  }
+
+  /* ---------- معاينة أول الأقساط (أول خطة داخلة) ---------- */
+  function renderPreview() {
+    var plans = planList();
+    var box = $('previewTable');
+    if (!box) return;
+    var plan = plans[0];
+    if (!plan) {
+      box.innerHTML = '';
+      $('previewNote').textContent = 'مفيش خطة داخلة في الأوفر';
+      $('btnPdf').disabled = true;
+      return;
+    }
+    $('btnPdf').disabled = false;
+    var rows = plan.rows;
+    var head = '<tr><th>#</th><th>الاستحقاق</th><th>البيان</th><th>المبلغ</th></tr>';
+    var body = '';
+    rows.slice(0, 5).forEach(function (r) {
+      var label = r.kind === 'down' ? 'مقدم' : r.kind === 'second' ? 'دفعة بعد 3 شهور' : (r.labelAr || '');
+      body += '<tr><td>' + (r.kind === 'inst' ? r.no : (r.kind === 'down' ? 'DP' : '2nd')) + '</td>' +
+              '<td>' + PLANS.fmtDateShort(r.date) + '</td>' +
+              '<td>' + esc(label) + '</td>' +
+              '<td class="num">' + fmt(r.amount) + '</td></tr>';
+    });
+    if (rows.length > 6) {
+      body += '<tr><td colspan="4" style="text-align:center;color:#8a8272">…</td></tr>';
+      var last = rows[rows.length - 1];
+      body += '<tr><td>' + (last.no || '') + '</td><td>' + PLANS.fmtDateShort(last.date) + '</td>' +
+              '<td>' + esc(last.labelAr || '') + '</td><td class="num">' + fmt(last.amount) + '</td></tr>';
+    }
+    body += '<tr class="total"><td colspan="3">إجمالي التعاقد</td><td class="num">' + fmt(plan.price) + '</td></tr>';
+    box.innerHTML = head + body;
+    $('previewNote').textContent = plan.name + ' · ' + rows.length + ' سطر · الـPDF بيطلع الجدول كامل';
+  }
+
+  /* ---------- التصدير ---------- */
+  async function buildPdf() {
+    if (!state.selected) return null;
+    var p = state.selected.project, u = state.selected.unit;
+    var plans = planList();
+    if (!plans.length) return null;
+
+    var planPages = [];
+    var matches = (window.PlanMatch ? PlanMatch.forUnit(p.id, u) : []);
+    var bands = (window.PlanMatch ? PlanMatch.bandFor(p.id, u) : []);
+    for (var bi = 0; bi < bands.length; bi++) {
+      var bd = bands[bi];
+      var buri = await loadPlanImage(bd);
+      if (!buri) continue;
+      var basset = imageAsset(buri);
+      var bpos = getPos(p, u);
+      var bmarked = !!(bpos && bpos.plan === bd.id);
+      planPages.push({
+        bytes: basset.bytes, w: basset.w, h: basset.h,
+        heading: bd.heading || 'FLOOR PLATE',
+        title: bd.title || '',
+        subtitle: p.name + ' · Floor ' + u.floor + (state.showCode ? ' · Unit ' + u.code : ''),
+        caption: bmarked ? (bd.captionMarked || bd.caption) : (bd.caption || ''),
+        mark: bmarked ? { x: bpos.x, y: bpos.y, code: u.code } : null
+      });
+    }
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i];
+      var uri = await loadPlanImage(m);
+      if (!uri) continue;
+      var asset = imageAsset(uri);
+      planPages.push({
+        bytes: asset.bytes, w: asset.w, h: asset.h,
+        title: m.floor + ' Floor Plan · ' + (m.label || ''),
+        caption: 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
+      });
+    }
+
+    /* خريطة المشروع اللي اتضافت من الإعدادات: صفحة خطة + علامة الوحدة */
+    if (!planPages.length || planPages.every(function (pg) { return !pg.mark; })) {
+      var cplan = projectPlan(p);
+      var cpos = getPos(p, u);
+      if (cplan && cpos && cpos.plan === 'custom') {
+        var cbytes = dataUriToBytes(cplan.uri);
+        planPages.push({
+          bytes: cbytes, w: cplan.w, h: cplan.h,
+          heading: 'UNIT PLAN',
+          title: '',
+          subtitle: p.name + ' · Floor ' + (u.floor || '—') + (state.showCode ? ' · Unit ' + u.code : ''),
+          caption: ['The marked unit is the unit this offer is for - gold ring, tagged with its code.',
+                    'Project plan supplied for this offer, shown as supplied.'],
+          mark: { x: cpos.x, y: cpos.y, code: u.code }
+        });
+      }
+    }
+
+    var doc = {
+      project: p,
+      unit: u,
+      plans: plans,
+      date: new Date(),
+      dataDate: INV.generated ? PLANS.fmtDate(new Date(INV.generated + 'T00:00:00')) : '',
+      showCode: state.showCode,
+      theme: state.theme,
+      hero: await heroAsset(heroFor(p, u), state.theme, plans.filter(function (x) { return x && x.price; }).length),
+      logo: await logoAsset(state.theme),
+      qr: imageAsset(IMAGES['qr-whatsapp']),
+      anyManual: plans.some(function (x) { return x.manual; }),
+      masterPlan: masterPlanFor(p, u),
+      planPages: planPages
+    };
+    return OfferPDF.build(doc, measure);
+  }
+
+  /* اسم الملف هو اللي العميل بيشوفه في واتساب: مستند، مش اسم داخلي */
+  function docName(s) {
+    return String(s || '')
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/[·–—]+/g, '-')
+      .replace(/\s+/g, ' ')
+      .replace(/-{2,}/g, '-')
+      .replace(/^[ -]+|[ -]+$/g, '');
+  }
+  function fileName() {
+    var p = state.selected.project, u = state.selected.unit;
+    var name = 'Offer - ' + docName(p.name) + ' - Unit ' + docName(u.code);
+    return name + (state.theme === 'light' ? ' - white' : '') + '.pdf';
+  }
+
+  function hintText() {
+    var base = state.theme === 'dark'
+      ? 'الستايل الأساسي: أسود وذهبي. صفحة A4، بيتحمل على جهازك مباشرة، من غير أي نت.'
+      : 'النسخة البيضا للطبع على ورق أبيض. صفحة A4، بيتحمل على جهازك مباشرة، من غير أي نت.';
+    if (!state.selected) return base;
+    return base + ' هيتحمل باسم ' + '\u2066' + fileName() + '\u2069';
+  }
+  function updatePdfHint() { if ($('pdfHint')) $('pdfHint').textContent = hintText(); }
+
+  function setTheme(name) {
+    state.theme = (name === 'dark') ? 'dark' : 'light';
+    var wrap = $('optTheme');
+    if (wrap) Array.prototype.forEach.call(wrap.querySelectorAll('.seg-btn'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-theme') === state.theme);
+    });
+    updatePdfHint();
+    return state.theme;
+  }
+
+  async function download() {
+    var btn = $('btnPdf');
+    var old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'بيجهّز الملف…'; }
+    var bytes = null;
+    try { bytes = await buildPdf(); } catch (e) { bytes = null; }
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+    if (!bytes) { if ($('pdfHint')) $('pdfHint').textContent = 'مش قادر أطلع الملف للوحدة دي.'; return; }
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  async function preview() {
+    var bytes = await buildPdf();
+    if (!bytes) return;
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+  function bind() {
+    var t = null;
+    $('codeSearch').addEventListener('input', function (e) {
+      var v = e.target.value;
+      clearTimeout(t);
+      t = setTimeout(function () { doCodeSearch(v); }, 120);
+    });
+    $('codeSearch').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var first = $('searchResults').querySelector('.row');
+        if (first) first.click();
+      }
+      if (e.key === 'Escape') { $('searchResults').hidden = true; }
+    });
+
+    $('projectFilter').addEventListener('change', function (e) {
+      state.projectId = e.target.value;
+      state.floor = ''; state.view = ''; state.type = '';
+      refreshFilterOptions();
+      renderList();
+    });
+    $('statusFilter').addEventListener('change', function (e) { state.status = e.target.value; renderList(); });
+    $('areaMin').addEventListener('input', function (e) { state.areaMin = e.target.value === '' ? null : +e.target.value; renderList(); });
+    $('areaMax').addEventListener('input', function (e) { state.areaMax = e.target.value === '' ? null : +e.target.value; renderList(); });
+    $('floorFilter').addEventListener('change', function (e) { state.floor = e.target.value; renderList(); });
+    $('viewFilter').addEventListener('change', function (e) { state.view = e.target.value; renderList(); });
+    $('typeFilter').addEventListener('change', function (e) { state.type = e.target.value; renderList(); });
+
+    $('btnClear').addEventListener('click', function () {
+      state.areaMin = state.areaMax = null; state.floor = state.view = state.type = '';
+      state.status = 'Available';
+      $('areaMin').value = ''; $('areaMax').value = '';
+      $('statusFilter').value = 'Available';
+      refreshFilterOptions(); renderList();
+    });
+
+    ['cDown', 'cSecond', 'cYears', 'cFreq', 'cBase'].forEach(function (id) {
+      if (!$(id)) return;
+      $(id).addEventListener('input', function () { renderPreview(); });
+      $(id).addEventListener('change', function () { renderPreview(); });
+    });
+
+    $('contractDate').addEventListener('change', function (e) {
+      var v = e.target.value;
+      state.contractDate = v ? new Date(v + 'T00:00:00') : new Date();
+      renderPreview();
+    });
+
+    $('optCode').addEventListener('change', function (e) { state.showCode = e.target.checked; });
+
+    if ($('optTheme')) {
+      Array.prototype.forEach.call($('optTheme').querySelectorAll('.seg-btn'), function (b) {
+        b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme')); });
+      });
+    }
+    setTheme(state.theme);
+
+    if ($('placeWrap')) $('placeWrap').addEventListener('click', function (ev) { placeAt(ev); });
+    if ($('btnPlaceClear')) $('btnPlaceClear').addEventListener('click', function () {
+      var sel = state.selected;
+      if (!sel) return;
+      setPos(sel.project, sel.unit, null);
+      renderPlaceCard(); renderUnit();
+    });
+    if ($('btnPlaceAdd')) $('btnPlaceAdd').addEventListener('click', function () { $('placeFile').click(); });
+    if ($('placeFile')) $('placeFile').addEventListener('change', async function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f || !state.selected) return;
+      var img = await readImageFile(f);
+      if (!img) return;
+      setProjectPlan(state.selected.project, img);
+      ev.target.value = '';
+      renderPlaceCard();
+    });
+    if ($('btnPlaceExport')) $('btnPlaceExport').addEventListener('click', function () { exportPositions(); });
+
+    $('btnPdf').addEventListener('click', function () { download(); });
+    $('btnPreview').addEventListener('click', function () { preview(); });
+  }
+
+  /* ---------- إقلاع ---------- */
+  function init() {
+    if (!INV || !INV.projects || !INV.projects.length) {
+      document.body.insertAdjacentHTML('afterbegin',
+        '<div style="padding:20px;background:#fff3cd;color:#663c00">ملف البيانات data/inventory.js مش موجود أو فاضي.</div>');
+      return;
+    }
+    if (LOGO) $('brandLogo').src = LOGO;
+    $('dataStamp').textContent = 'البيانات: ' + (INV.generated || '') + ' · ' +
+      INV.projects.reduce(function (n, p) { return n + p.units.length; }, 0) + ' وحدة';
+
+    var first = INV.projects.filter(function (p) {
+      return p.units.some(function (u) { return u.status === 'Available'; });
+    })[0] || INV.projects[0];
+    state.projectId = first.id;
+
+    var today = new Date();
+    $('contractDate').value = today.toISOString().slice(0, 10);
+    state.contractDate = new Date($('contractDate').value + 'T00:00:00');
+
+    renderProjects();
+    refreshFilterOptions();
+    renderList();
+    bind();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState !== 'loading') init();
+
+  /* للاختبار: يخلي الأوفر فيه الخطط دي بس */
+  function includeOnly(ids) {
+    Object.keys(state.planStates).forEach(function (k) {
+      state.planStates[k].on = ids.indexOf(k) >= 0;
+    });
+    renderPlanCards(); renderPreview();
+  }
+
+  window.OFFER_APP = {
+    state: state,
+    selectByCode: function (code) {
+      var want = String(code || '').trim().toLowerCase();
+      var found = null;
+      allUnits().forEach(function (r) {
+        if (String(r.unit.code || '').trim().toLowerCase() === want) found = r;
+      });
+      if (!found) {
+        allUnits().forEach(function (r) { if (!found && norm(r.unit.code) === norm(code)) found = r; });
+      }
+      if (!found) return null;
+      state.projectId = found.project.id;
+      refreshFilterOptions(); renderList(); selectUnit(found.project, found.unit);
+      return found.unit;
+    },
+    setPlan: function (id) { includeOnly([id]); },
+    setPlans: function (ids) { includeOnly(ids); },
+    editPlan: function (id, field, value) { editPlan(id, field, value); return state.planStates[id]; },
+    setCustom: function (cfg) {
+      cfg = cfg || {};
+      var key = cfg.base || 'y10';
+      includeOnly([key]);
+      var st = state.planStates[key];
+      if (!st) return;
+      if (cfg.down != null) st.downPct = +cfg.down;
+      if (cfg.second != null) st.secondPct = +cfg.second;
+      if (cfg.freq) st.freq = cfg.freq;
+      if (cfg.years != null) {
+        st.years = +cfg.years;
+        st.n = st.years * (st.freq === 'monthly' ? 12 : 4);
+      }
+      st.touched = {};
+      var price = st.price || 0;
+      st.down = r2(price * st.downPct / 100);
+      st.second = r2(price * st.secondPct / 100);
+      var rest = Math.max(0, r2(price - st.down - st.second));
+      st.per = st.n ? r2(rest / st.n) : 0;
+      st.monthly = r2(st.per / 3);
+      renderPlanCards(); renderPreview();
+    },
+    buildPdf: buildPdf,
+    setTheme: setTheme,
+    fileName: fileName,
+    placePlanFor: placePlanFor,
+    getPos: getPos,
+    setPos: setPos,
+    setProjectPlan: setProjectPlan,
+    projectPlan: projectPlan
+  };
+})();
