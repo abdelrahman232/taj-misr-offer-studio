@@ -323,12 +323,13 @@
   function loadPlanImage(plan) {
     return new Promise(function (resolve) {
       var cache = window.TAJ_PLAN_IMG || {};
-      if (cache[plan.id]) return resolve(cache[plan.id]);
+      var key = plan.img || plan.id;
+      if (cache[key]) return resolve(cache[key]);
       var sc = document.createElement('script');
       sc.src = plan.file;
       sc.onload = function () {
         var c = window.TAJ_PLAN_IMG || {};
-        resolve(c[plan.id] || null);
+        resolve(c[key] || null);
       };
       sc.onerror = function () { resolve(null); };
       document.head.appendChild(sc);
@@ -1154,19 +1155,24 @@
       planPages.push({
         bytes: asset.bytes, w: asset.w, h: asset.h,
         pos: mpos,
+        marks: (m.marks && m.marks.length) ? m.marks.map(function (mk) { return { x: mk.x, y: mk.y, code: u.code }; }) : null,
         title: m.floor + ' Floor Plan · ' + (m.label || ''),
         mirror: false,   /* الفليب الكامل بيقلب نص الورقة كمان — بيتقص على الرسم بس بعدين */
         caption: mpos
           ? 'The drawing is cropped to this unit\'s own shop on the developer\'s ' + (m.label || '') + ' ' +
             m.floor + ' sheet, shown as supplied. The locator shows where the crop sits on the whole sheet.'
-          : (m.mirror
+          : (m.marks && m.marks.length
+              ? 'The developer\'s whole ' + m.floor + ' floor plate, shown as supplied. ' +
+                'The ringed ' + (m.marks.length > 1 ? 'units are' : 'unit is') + ' this offer\'s unit at ' +
+                fmt(m.area) + ' m².'
+              : (m.mirror
               ? 'Mirrored layout · this unit is the mirror of the ' + (m.label ? m.label + ' ' : '') + m.floor +
                 ' type: same layout and same ' + fmt(m.area) + ' m², handed the other way. ' +
                 'The developer\'s drawing is shown unflipped.'
               : (m.area
                   ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
                   : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
-                    (state.showCode ? ' · the unit code is printed on the sheet.' : '')))
+                    (state.showCode ? ' · the unit code is printed on the sheet.' : ''))))
       });
     }
 

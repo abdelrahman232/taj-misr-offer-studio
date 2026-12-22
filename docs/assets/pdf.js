@@ -855,12 +855,13 @@ var OfferPDF = (function () {
       }
 
       /* علامة الوحدة: دايرة ذهبي + تاج بكود الوحدة، فوق رسم المطوّر من غير أي تعديل عليه */
-      if (p.mark) {
-        var mkx = dx2 + p.mark.x * dw2, mky = dy2 + p.mark.y * dh2;
+      var markList = (p.marks && p.marks.length) ? p.marks : (p.mark ? [p.mark] : []);
+      markList.forEach(function (mkOne) {
+        var mkx = dx2 + mkOne.x * dw2, mky = dy2 + mkOne.y * dh2;
         d.circle(mkx, mky, 8.5, { stroke: C.halo, lineWidth: 3.8 });
         d.circle(mkx, mky, 8.5, { stroke: C.gold, lineWidth: 1.7 });
         d.circle(mkx, mky, 1.3, { fill: C.gold });
-        var mlbl = p.mark.code || '';
+        var mlbl = mkOne.code || '';
         if (mlbl) {
           var mtw = d.width(mlbl, 'F2', 8) + 12;
           var above = (mky - 34 > dy2 + 2);
@@ -872,7 +873,7 @@ var OfferPDF = (function () {
           d.rect(mtx, mty, mtw, 16, { fill: C.tagFill });
           d.text(mlbl, mtx + 6, mty + 11, { font: 'F2', size: 8, color: C.tagText });
         }
-      }
+      });
 
       var capY = dy2 + dh2 + (DARK ? 18 : 12);
       capLines.forEach(function (l) {
