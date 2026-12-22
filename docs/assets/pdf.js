@@ -10,17 +10,54 @@ var OfferPDF = (function () {
   var M = 46;                          // الهامش
   var RIGHT = W - M;
 
-  var C = {
-    ink:     [0.086, 0.082, 0.059],
-    soft:    [0.29, 0.275, 0.22],
-    gray:    [0.45, 0.43, 0.37],
-    gold:    [0.663, 0.522, 0.247],
-    softgold:[0.796, 0.694, 0.502],
-    rule:    [0.878, 0.847, 0.784],
-    band:    [0.973, 0.961, 0.933],
-    dark:    [0.129, 0.122, 0.098],
-    white:   [1, 1, 1]
+  /* ---------------- الثيمات: أبيض (الافتراضي) وأسود وذهبي ----------------
+     الثيم بيتغيّر مرة واحدة قبل ما الصفحات تترسم، فكل الألوان تحت بتتقرأ من C. */
+  var THEMES = {
+    light: {
+      page:       null,
+      ink:        [0.086, 0.082, 0.059],
+      soft:       [0.29, 0.275, 0.22],
+      gray:       [0.45, 0.43, 0.37],
+      gold:       [0.663, 0.522, 0.247],
+      softgold:   [0.796, 0.694, 0.502],
+      rule:       [0.878, 0.847, 0.784],
+      band:       [0.973, 0.961, 0.933],
+      dark:       [0.129, 0.122, 0.098],
+      white:      [1, 1, 1],
+      rowAlt:     [0.988, 0.984, 0.972],
+      stripFill:  [0.984, 0.976, 0.957],
+      tagFill:    [0.129, 0.122, 0.098],
+      tagText:    [1, 1, 1],
+      halo:       [1, 1, 1],
+      panel:      null,
+      panelStroke:[0.878, 0.847, 0.784]
+    },
+    dark: {
+      page:       [0.055, 0.051, 0.043],
+      ink:        [0.976, 0.965, 0.937],
+      soft:       [0.804, 0.784, 0.729],
+      gray:       [0.639, 0.620, 0.565],
+      gold:       [0.878, 0.769, 0.514],
+      softgold:   [0.663, 0.522, 0.247],
+      rule:       [0.235, 0.220, 0.184],
+      band:       [0.098, 0.090, 0.075],
+      dark:       [0.976, 0.965, 0.937],
+      white:      [1, 1, 1],
+      rowAlt:     [0.098, 0.090, 0.075],
+      stripFill:  [0.098, 0.090, 0.075],
+      tagFill:    [0.937, 0.906, 0.824],
+      tagText:    [0.086, 0.082, 0.059],
+      halo:       [1, 1, 1],
+      panel:      [1, 1, 1],
+      panelStroke:[0.663, 0.522, 0.247]
+    }
   };
+  var C = THEMES.light, DARK = false;
+  function setTheme(name) {
+    DARK = (name === 'dark');
+    C = DARK ? THEMES.dark : THEMES.light;
+    return DARK ? 'dark' : 'light';
+  }
 
   var SPECIAL = { '·':0xB7, '²':0xB2, '•':0x95, '–':0x96, '—':0x97, '’':0x92, '“':0x93, '”':0x94, '€':0x80, '×':0xD7, '÷':0xF7 };
 
@@ -55,7 +92,11 @@ var OfferPDF = (function () {
     return name;
   };
 
-  Doc.prototype.newPage = function () { this.cur = { ops: [] }; this.pages.push(this.cur); return this; };
+  Doc.prototype.newPage = function () {
+    this.cur = { ops: [] }; this.pages.push(this.cur);
+    if (C.page) this.rect(0, 0, W, H, { fill: C.page });
+    return this;
+  };
   Doc.prototype._op = function (s) { this.cur.ops.push(s); };
   Doc.prototype.width = function (t, f, s) { return this.measure(String(t), f || 'F1', s || 10); };
 
@@ -128,6 +169,13 @@ var OfferPDF = (function () {
       ['C', cx - r, cy - k, cx - k, cy - r, cx, cy - r],
       ['C', cx + k, cy - r, cx + r, cy - k, cx + r, cy]
     ], o);
+  };
+
+  Doc.prototype.panel = function (x, y, w, h, pad) {
+    if (!C.panel) return;
+    pad = (pad == null) ? 9 : pad;
+    this.rect(x - pad, y - pad, w + pad * 2, h + pad * 2, { fill: C.panel });
+    this.rect(x - pad, y - pad, w + pad * 2, h + pad * 2, { stroke: C.panelStroke, lineWidth: 0.6 });
   };
 
   Doc.prototype.image = function (name, x, y, w, h) {
@@ -255,7 +303,7 @@ var OfferPDF = (function () {
   }
 
   function footer(d, pageNo, totalPages) {
-    d.line(M, 786, RIGHT, 786, { color: C.rule, width: 0.6 });
+    d.line(M, 786, RIGHT, 786, { color: DARK ? C.softgold : C.rule, width: DARK ? 0.5 : 0.6 });
     d.text('Abdelrahman Elmansy', M, 799, { font: 'F2', size: 8.5, color: C.ink });
     d.text('01224222718', M + 108, 799, { font: 'F1', size: 8.5, color: C.soft });
     d.text('Page ' + pageNo + (totalPages ? ' of ' + totalPages : ''), RIGHT, 799,
@@ -290,7 +338,7 @@ var OfferPDF = (function () {
 
   function servicesStrip(d, y) {
     var h = 44;
-    d.rect(M, y, RIGHT - M, h, { fill: [0.984, 0.976, 0.957] });
+    d.rect(M, y, RIGHT - M, h, { fill: C.stripFill });
     d.line(M, y, RIGHT, y, { color: C.rule, width: 0.6 });
     d.line(M, y + h, RIGHT, y + h, { color: C.rule, width: 0.6 });
 
@@ -314,6 +362,7 @@ var OfferPDF = (function () {
      صفحة 1: الوحدة + جدول الخطط (سعر/مقدم/بعد 3 شهور/ربع سنوي/شهري) + سطور قليلة.
      بعدها: الماستر بلان، ثم جدول السداد لكل خطة، ثم خطة الوحدة. */
   function build(doc, measure) {
+    setTheme(doc.theme);
     var d = new Doc(measure);
     var unit = doc.unit, project = doc.project;
     var plans = (doc.plans || []).filter(function (p) { return p && p.price; });
@@ -321,15 +370,25 @@ var OfferPDF = (function () {
     var showCode = doc.showCode !== false;
     var dataDate = doc.dataDate || fmtDate(offerDate);
 
+    /* صفحة 1 بتضيّق نفسها على قد عدد الخطط، عشان الأربع خطط تدخل من غير زحمة */
+    var nP = plans.length;
+    var rowH = (nP >= 4) ? 27 : (nP === 3 ? 29 : 31);
+    var rH   = (nP >= 4) ? 50 : (nP === 3 ? 54 : 56);
+
     /* ---- images ---- */
     var heroH = 0;
     if (doc.hero && doc.hero.bytes) {
       d.addImage('Hero', doc.hero.bytes, doc.hero.w, doc.hero.h);
-      heroH = 172;
+      /* الثيم الغامق بياخد صورة أطول، فالليجن الداخلي بيقلّ لو الخطط كتير */
+      heroH = DARK ? (nP >= 4 ? 190 : (nP === 3 ? 214 : 248)) : (nP >= 4 ? 148 : 172);
     }
     var logo = doc.logo;
     var logoH = 30, logoW = 0;
     if (logo && logo.bytes) { d.addImage('Logo', logo.bytes, logo.w, logo.h); logoW = logoH * (logo.w / logo.h); }
+    function logoAt(x, y, w, h) {
+      if (C.panel) d.rect(x - 7, y - 5, w + 14, h + 10, { fill: C.panel });
+      d.image('Logo', x, y, w, h);
+    }
 
     var planPages = (doc.planPages || []).filter(function (p) { return p && p.bytes; });
     planPages.forEach(function (p, i) { d.addImage('Plan' + i, p.bytes, p.w, p.h); });
@@ -357,21 +416,33 @@ var OfferPDF = (function () {
       yTop = 6;
     }
 
-    /* ---- masthead ---- */
-    var yLogo = yTop + 20;
-    if (logoW) d.image('Logo', M, yLogo, logoW, logoH);
-    else d.text('TAJ MISR', M, yLogo + 22, { font: 'F3', size: 15, color: C.gold });
+    /* ---- العنوان: في الغامق على الصورة نفسها، وفي الأبيض شريط مستقل تحت الصورة ---- */
+    var ySec;
+    if (DARK && heroH) {
+      d.line(M, heroH - 30, M + 42, heroH - 30, { color: C.gold, width: 1.1 });
+      d.text('UNIT OFFER  ·  ' + fmtDate(offerDate).toUpperCase(), M, heroH - 42,
+             { font: 'F1', size: 7.4, color: C.gold });
+      d.text(project.name, M, heroH - 60, { font: 'F3', size: 20, color: C.white });
+      d.text((showCode ? 'Unit ' + unit.code : '') + (unit.area ? '  ·  ' + fmtMoney(unit.area) + ' m²' : ''),
+             RIGHT, heroH - 42, { font: 'F1', size: 8.6, color: C.ink, align: 'right' });
+      d.line(M, heroH + 29, RIGHT, heroH + 29, { color: C.softgold, width: 0.5 });
+      ySec = heroH + 29 + 24;
+    } else {
+      var yLogo = yTop + 20;
+      if (logoW) logoAt(M, yLogo, logoW, logoH);
+      else d.text('TAJ MISR', M, yLogo + 22, { font: 'F3', size: 15, color: C.gold });
 
-    d.text('UNIT OFFER', RIGHT, yLogo + 13, { font: 'F3', size: 16, color: C.gold, align: 'right' });
-    d.text(showCode ? 'Unit ' + unit.code : project.name, RIGHT, yLogo + 27,
-           { font: 'F2', size: 9.5, color: C.ink, align: 'right' });
-    d.text(fmtDate(offerDate), RIGHT, yLogo + 39, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
+      d.text('UNIT OFFER', RIGHT, yLogo + 13, { font: 'F3', size: 16, color: C.gold, align: 'right' });
+      d.text(showCode ? 'Unit ' + unit.code : project.name, RIGHT, yLogo + 27,
+             { font: 'F2', size: 9.5, color: C.ink, align: 'right' });
+      d.text(fmtDate(offerDate), RIGHT, yLogo + 39, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
 
-    var yRule = yLogo + logoH + 12;
-    d.line(M, yRule, RIGHT, yRule, { color: C.rule, width: 0.8 });
+      var yRule = yLogo + logoH + 12;
+      d.line(M, yRule, RIGHT, yRule, { color: C.rule, width: 0.8 });
+      ySec = yRule + 22;
+    }
 
     /* ---- unit facts ---- */
-    var ySec = yRule + 22;
     d.text('PROJECT & UNIT', M, ySec, { font: 'F2', size: 8.5, color: C.gold });
 
     var typeLabel = titleCase(unit.type || '');
@@ -389,7 +460,7 @@ var OfferPDF = (function () {
       ['Status', unit.status || '—']
     ];
 
-    var colX = [M, 306], y0 = ySec + 18, rowH = 31;
+    var colX = [M, 306], y0 = ySec + 18;
     for (var i = 0; i < facts.length; i++) {
       var col = i % 2, row = Math.floor(i / 2);
       var x = colX[col], y = y0 + row * rowH;
@@ -405,6 +476,8 @@ var OfferPDF = (function () {
     var cPlan = M, cPrice = M + 214, cDown = M + 310, cSecond = M + 398,
         cQ = M + 454, cM = RIGHT;
     var hY = yPT + 20;
+    /* في الغامق: الأرقام على لوحة واحدة هادية، من غير صناديق لكل صف */
+    if (DARK) d.rect(M - 12, hY - 15, RIGHT - M + 24, 27 + plans.length * rH, { fill: C.band });
     d.text('PLAN', cPlan, hY, { font: 'F1', size: 6.4, color: C.gray });
     d.text('PRICE (EGP)', cPrice, hY, { font: 'F1', size: 6.4, color: C.gray, align: 'right' });
     d.text('DOWN PAYMENT', cDown, hY, { font: 'F1', size: 6.4, color: C.gray, align: 'right' });
@@ -413,9 +486,9 @@ var OfferPDF = (function () {
     d.text('MONTHLY', cM, hY, { font: 'F1', size: 6.4, color: C.gray, align: 'right' });
     d.line(M, hY + 6, RIGHT, hY + 6, { color: C.softgold, width: 0.7 });
 
-    var ry = hY + 10, rH = 56;
+    var ry = hY + 10;
     plans.forEach(function (plan, pi) {
-      if (pi % 2 === 1) d.rect(M - 4, ry, RIGHT - M + 8, rH, { fill: [0.988, 0.984, 0.972] });
+      if (!DARK && pi % 2 === 1) d.rect(M - 4, ry, RIGHT - M + 8, rH, { fill: C.rowAlt });
       var ty = ry + 16;
       d.text(plan.name, cPlan, ty, { font: 'F2', size: 10.5, color: C.ink });
       d.text(fmtMoney(plan.price), cPrice, ty, { font: 'F2', size: 10.5, color: C.gold, align: 'right' });
@@ -468,15 +541,16 @@ var OfferPDF = (function () {
 
     /* ---- prepared by + QR ---- */
     var ySign = 716;
-    d.line(M, ySign, RIGHT, ySign, { color: C.rule, width: 0.8 });
+    d.line(M, ySign, RIGHT, ySign, { color: DARK ? C.softgold : C.rule, width: DARK ? 0.5 : 0.8 });
     d.text('PREPARED BY', M, ySign + 12, { font: 'F1', size: 7, color: C.gray });
     d.text('Abdelrahman Elmansy', M, ySign + 26, { font: 'F2', size: 12, color: C.ink });
     d.text('01224222718', M, ySign + 39, { font: 'F1', size: 9.5, color: C.soft });
 
     if (qr) {
       var qs = 40;
+      d.rect(RIGHT - qs - 6, ySign - 2, qs + 12, qs + 12, { fill: [1, 1, 1] });
       d.image('Qr', RIGHT - qs, ySign + 4, qs, qs);
-      d.text('Scan to talk on WhatsApp', RIGHT, ySign + 53, { font: 'F1', size: 6.6, color: C.gray, align: 'right' });
+      d.text('Scan to talk on WhatsApp', RIGHT, ySign + (DARK ? 60 : 53), { font: 'F1', size: 6.6, color: C.gray, align: 'right' });
     } else {
       d.text('TAJ MISR', RIGHT, ySign + 26, { font: 'F3', size: 12.5, color: C.gold, align: 'right' });
       d.text('Developments', RIGHT, ySign + 39, { font: 'F1', size: 7.5, color: C.gray, align: 'right' });
@@ -495,7 +569,7 @@ var OfferPDF = (function () {
     /* ---- الماستر بلان: الموقع العام + تكبير حول مبنى الوحدة ---- */
     if (master && master.plain) {
       d.newPage();
-      if (logoW) d.image('Logo', M, 30, logoW * 0.9, logoH * 0.9);
+      if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
       d.text('LOCATION MAP', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
       d.text(project.name + (project.location ? ' · ' + project.location : ''), RIGHT, 58,
              { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
@@ -505,17 +579,19 @@ var OfferPDF = (function () {
       var mapW = RIGHT - M;
       var mapH = mapW * master.h / master.w;
       var mapY = 100;
+      d.panel(M, mapY, mapW, mapH);
       d.image('Map', M, mapY, mapW, mapH);
       d.rect(M, mapY, mapW, mapH, { stroke: C.rule, lineWidth: 0.5 });
-      if (master.caption) d.text(master.caption, M, mapY + mapH + 14, { font: 'F1', size: 7.8, color: C.gray });
+      if (master.caption) d.text(master.caption, M, mapY + mapH + (DARK ? 24 : 14), { font: 'F1', size: 7.8, color: C.gray });
 
       if (master.extra && master.extra.bytes) {
         var exY = mapY + mapH + 30;
         var exH = mapW * master.extra.h / master.extra.w;
         if (exY + exH > 770) { exH = 770 - exY; }
+        d.panel(M, exY, mapW, exH);
         d.image('MapCtx', M, exY, mapW, exH);
         d.rect(M, exY, mapW, exH, { stroke: C.rule, lineWidth: 0.5 });
-        if (master.extra.caption) d.text(master.extra.caption, M, exY + exH + 14, { font: 'F1', size: 7.8, color: C.gray });
+        if (master.extra.caption) d.text(master.extra.caption, M, exY + exH + (DARK ? 24 : 14), { font: 'F1', size: 7.8, color: C.gray });
       }
 
       footer(d, 2, totalPages);
@@ -523,7 +599,7 @@ var OfferPDF = (function () {
       d.newPage();
       var pageNoM = 2;
 
-      if (logoW) d.image('Logo', M, 30, logoW * 0.9, logoH * 0.9);
+      if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
       d.text('LOCATION ON MASTER PLAN', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
       d.text(project.name + ' · ' + (master.label || ''), RIGHT, 58, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
       if (showCode) d.text('Unit ' + unit.code, RIGHT, 70, { font: 'F1', size: 8, color: C.soft, align: 'right' });
@@ -534,6 +610,7 @@ var OfferPDF = (function () {
       var lw = zoom ? 168 : (RIGHT - M);
       var lh = lw * master.h / master.w;
       var lx = M, ly = 100;
+      d.panel(lx, ly, lw, lh);
       d.image('Master', lx, ly, lw, lh);
       d.rect(lx, ly, lw, lh, { stroke: C.rule, lineWidth: 0.5 });
 
@@ -561,19 +638,20 @@ var OfferPDF = (function () {
 
         var zw = RIGHT - M, zy = ly + lh + 20;
         var zh = zw * zoom.h / zoom.w;
+        d.panel(M, zy, zw, zh);
         d.image('Zoom', M, zy, zw, zh);
         d.rect(M, zy, zw, zh, { stroke: C.rule, lineWidth: 0.5 });
 
         var mx = M + zoom.mx * zw, my = zy + zoom.my * zh;
-        d.circle(mx, my, 13, { stroke: C.white, lineWidth: 4.2 });
+        d.circle(mx, my, 13, { stroke: C.halo, lineWidth: 4.2 });
         d.circle(mx, my, 13, { stroke: C.gold, lineWidth: 2.2 });
         d.circle(mx, my, 4, { fill: C.gold });
 
         var tag = master.label || 'Building';
         var tw3 = d.width(tag, 'F2', 8) + 13;
         var tx3 = (mx + 19 + tw3 < M + zw) ? mx + 19 : mx - 19 - tw3;
-        d.rect(tx3, my - 8, tw3, 16, { fill: C.dark });
-        d.text(tag, tx3 + 6.5, my + 3, { font: 'F2', size: 8, color: C.white });
+        d.rect(tx3, my - 8, tw3, 16, { fill: C.tagFill });
+        d.text(tag, tx3 + 6.5, my + 3, { font: 'F2', size: 8, color: C.tagText });
 
         d.text('Enlarged around ' + (master.label || 'the building') + ' · master plan shown as supplied by the developer.',
                M, zy + zh + 14, { font: 'F1', size: 7.6, color: C.gray });
@@ -593,7 +671,7 @@ var OfferPDF = (function () {
         d.newPage();
         var pageNo = pageCursor + pg + 1;
 
-        if (logoW) d.image('Logo', M, 30, logoW * 0.9, logoH * 0.9);
+        if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
         d.text('PAYMENT SCHEDULE', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
         d.text(project.name + ' · ' + (unit.area ? fmtMoney(unit.area) + ' m²' : '') + ' · ' + plan.name,
                RIGHT, 58, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
@@ -615,7 +693,7 @@ var OfferPDF = (function () {
           for (var q = 0; q < slice.length; q++) {
             var row = slice[q];
             var label = row.kind === 'down' ? 'DP' : row.kind === 'second' ? '2nd' : String(row.no);
-            if (q % 2 === 0) d.rect(cx, rry - 8, colW, 15.5, { fill: [0.988, 0.984, 0.972] });
+            if (q % 2 === 0) d.rect(cx, rry - 8, colW, 15.5, { fill: C.rowAlt });
             d.text(label, cx, rry, { font: 'F1', size: 7.8, color: C.gray });
             d.text(fmtDate(row.date), cx + 32, rry, { font: 'F1', size: 8.3, color: C.ink });
             d.text(fmtMoney(row.amount), cx + colW, rry, { font: 'F2', size: 8.3, color: C.ink, align: 'right' });
@@ -649,7 +727,7 @@ var OfferPDF = (function () {
       d.newPage();
       var pageNo = 1 + masterPages + schedTotal + i + 1;
 
-      if (logoW) d.image('Logo', M, 30, logoW * 0.9, logoH * 0.9);
+      if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
       d.text(p.heading || 'UNIT PLAN', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
       d.text(p.subtitle || (project.name + ' · ' + (unit.area ? fmtMoney(unit.area) + ' m²' : '') + (showCode ? ' · Unit ' + unit.code : '')),
              RIGHT, 58, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
@@ -671,12 +749,13 @@ var OfferPDF = (function () {
       var blockH = dh2 + (capH ? 16 + capH : 0);
       var dy2 = top2 + Math.max(0, (availH2 - blockH) / 2);
 
+      d.panel(dx2, dy2, dw2, dh2);
       d.image('Plan' + i, dx2, dy2, dw2, dh2);
 
       /* علامة الوحدة: دايرة ذهبي + تاج بكود الوحدة، فوق رسم المطوّر من غير أي تعديل عليه */
       if (p.mark) {
         var mkx = dx2 + p.mark.x * dw2, mky = dy2 + p.mark.y * dh2;
-        d.circle(mkx, mky, 8.5, { stroke: C.white, lineWidth: 3.8 });
+        d.circle(mkx, mky, 8.5, { stroke: C.halo, lineWidth: 3.8 });
         d.circle(mkx, mky, 8.5, { stroke: C.gold, lineWidth: 1.7 });
         d.circle(mkx, mky, 1.3, { fill: C.gold });
         var mlbl = p.mark.code || '';
@@ -688,12 +767,12 @@ var OfferPDF = (function () {
           if (mtx + mtw > RIGHT) mtx = mkx - 8 - mtw;
           if (mtx < M) mtx = M;
           d.line(mkx + 6, mky - (above ? 8 : -8), mtx + 4, mty + (above ? 16 : 0), { color: C.gold, width: 0.7 });
-          d.rect(mtx, mty, mtw, 16, { fill: C.dark });
-          d.text(mlbl, mtx + 6, mty + 11, { font: 'F2', size: 8, color: C.white });
+          d.rect(mtx, mty, mtw, 16, { fill: C.tagFill });
+          d.text(mlbl, mtx + 6, mty + 11, { font: 'F2', size: 8, color: C.tagText });
         }
       }
 
-      var capY = dy2 + dh2 + 16;
+      var capY = dy2 + dh2 + (DARK ? 26 : 16);
       capLines.forEach(function (l) {
         if (l === null) { capY += 4; return; }
         d.text(l, M, capY, { font: 'F1', size: 8, color: C.gray });
@@ -706,5 +785,5 @@ var OfferPDF = (function () {
     return d.toBytes();
   }
 
-  return { build: build, fmtMoney: fmtMoney, fmtDate: fmtDate, Doc: Doc, W: W, H: H };
+  return { build: build, setTheme: setTheme, fmtMoney: fmtMoney, fmtDate: fmtDate, Doc: Doc, W: W, H: H };
 })();

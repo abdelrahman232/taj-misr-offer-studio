@@ -21,6 +21,7 @@
     planStates: {},        // مفتاح الخطة -> { on, price, down, second, per, monthly, touched }
     contractDate: new Date(),
     showCode: true,
+    theme: 'dark',         /* ستايل ملف الأوفر: أسود وذهبي (الافتراضي) أو أبيض */
     listLimit: 200
   };
 
@@ -42,15 +43,16 @@
   }
 
   function allowedKeys(project, unit) {
-    return ['y15', 'y10', 'y4', 'y7', 'cash'].filter(function (k) {
+    return ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].filter(function (k) {
       if (!PLANS.planAllowed(project.id, k)) return false;
       if (k === 'cash') return true;          // الكاش بيتحسب من نسبة الشيت، وممكن يتكتب بيده
+      if (k === 'y8') return true;            // 8 سنين: بيتعرض دايمًا، ولو الشيت مفيهوش سعر بيتكتب بيده
       return !!unit.prices[k];
     });
   }
 
   function unitPrice(u) {
-    var order = ['y15', 'y10', 'y4', 'y7', 'cash'];
+    var order = ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'];
     for (var i = 0; i < order.length; i++) if (u.prices[order[i]]) return u.prices[order[i]];
     return null;
   }
@@ -326,6 +328,69 @@
     });
   }
 
+  /* ---------- صورة الغلاف في الثيم الغامق: قص + تعتيم + لوجو أبيض ---------- */
+  function loadImage(uri) {
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { res(null); };
+      im.src = uri;
+    });
+  }
+
+  function whiteLogoCanvas(lg, w) {
+    var lw = Math.round(w), lh = Math.round(lw * lg.naturalHeight / lg.naturalWidth);
+    var c = document.createElement('canvas'); c.width = lw; c.height = lh;
+    var g = c.getContext('2d');
+    g.drawImage(lg, 0, 0, lw, lh);
+    var id = g.getImageData(0, 0, lw, lh), px = id.data;
+    for (var i = 0; i < px.length; i += 4) {
+      var lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+      px[i] = 255; px[i + 1] = 255; px[i + 2] = 255;
+      px[i + 3] = Math.max(0, Math.min(255, Math.round((255 - lum) * 1.7)));
+    }
+    g.putImageData(id, 0, 0);
+    return c;
+  }
+
+  async function heroAsset(uri, theme, planCount) {
+    var plain = imageAsset(uri);
+    if (!plain || theme !== 'dark') return plain;
+    try {
+      var im = await loadImage(uri);
+      if (!im) return plain;
+      var heroH = (planCount >= 4) ? 190 : (planCount === 3 ? 214 : 248);
+      var aspect = 595.28 / heroH;
+      var sh = im.naturalHeight, sw = Math.round(sh * aspect);
+      if (sw > im.naturalWidth) { sw = im.naturalWidth; sh = Math.round(sw / aspect); }
+      var sx = Math.round((im.naturalWidth - sw) / 2), sy = Math.round((im.naturalHeight - sh) / 2);
+
+      var c = document.createElement('canvas'); c.width = sw; c.height = sh;
+      var g = c.getContext('2d');
+      g.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      /* تعتيم من تحت (عشان العنوان) ومن فوق (عشان اللوجو الأبيض) */
+      var grad = g.createLinearGradient(0, sh * 0.28, 0, sh);
+      grad.addColorStop(0, 'rgba(14,13,11,0)');
+      grad.addColorStop(0.55, 'rgba(14,13,11,0.66)');
+      grad.addColorStop(1, 'rgba(14,13,11,0.97)');
+      g.fillStyle = grad; g.fillRect(0, 0, sw, sh);
+      var top = g.createLinearGradient(0, 0, 0, sh * 0.46);
+      top.addColorStop(0, 'rgba(14,13,11,0.72)');
+      top.addColorStop(1, 'rgba(14,13,11,0)');
+      g.fillStyle = top; g.fillRect(0, 0, sw, Math.round(sh * 0.46));
+
+      if (LOGO) {
+        var lg = await loadImage(LOGO);
+        if (lg) {
+          var lc = whiteLogoCanvas(lg, sw * 0.20);
+          g.drawImage(lc, Math.round(sw * 0.062), Math.round(sh * 0.075));
+        }
+      }
+      return imageAsset(c.toDataURL('image/jpeg', 0.9));
+    } catch (e) { return plain; }
+  }
+
   function imageAsset(uri) {
     if (!uri) return null;
     var bytes = dataUriToBytes(uri);
@@ -491,6 +556,7 @@
     $('offerBody').hidden = false;
     renderUnit();
     renderPlaceCard();
+    updatePdfHint();
     renderPlanCards();
     renderPreview();
     renderList();
@@ -575,6 +641,8 @@
     var preset = presetOf(key);
     var price = unit.prices[preset.priceKey] || 0;
     st.price = price;
+    st.noSheet = !(price > 0);
+    if (st.noSheet) { st.on = false; price = 0; }   // مفيش سعر في الشيت: مبيتحسبش غير لما يكتبه بيده
     st.downPct = preset.down; st.secondPct = preset.second;
     st.freq = preset.freq; st.years = preset.years;
     st.n = preset.years * (preset.freq === 'monthly' ? 12 : 4);
@@ -605,6 +673,7 @@
     var p = st.price || 0;
 
     if (field === 'price') {
+      if (v > 0 && st.noSheet) { st.noSheet = false; st.on = true; }
       if (!st.touched.down && st.downPct) st.down = r2(p * st.downPct / 100);
       if (!st.touched.second && st.secondPct) st.second = r2(p * st.secondPct / 100);
       var rest = Math.max(0, r2(p - st.down - st.second));
@@ -664,7 +733,7 @@
     if (!state.selected) return [];
     var p = state.selected.project, u = state.selected.unit;
     var out = [];
-    ['y15', 'y10', 'y4', 'y7', 'cash'].forEach(function (k) {
+    ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].forEach(function (k) {
       var st = state.planStates[k];
       if (!st || !st.on) return;
       if (!PLANS.planAllowed(p.id, k)) return;
@@ -696,6 +765,8 @@
       if (k === 'cash') {
         if (st.noSheet) note = 'الشيت مفيهوش سعر 15 سنة للوحدة دي، فمفيش سعر كاش محسوب — اكتبه بيدك.';
         else if (st.cashDiscount != null) note = 'خصم ' + trimPct(st.cashDiscount) + '% على سعر ' + st.cashBase + '.';
+      } else if (k === 'y8' && st.noSheet) {
+        note = 'الشيت مفيهوش سعر 8 سنين للوحدة دي — اكتب السعر بيدك وهوشّ عليه.';
       } else if (st.n) {
         note = st.n + ' قسط ربع سنوي · إجمالي التعاقد ' + fmt(st.price);
       }
@@ -834,7 +905,8 @@
       date: new Date(),
       dataDate: INV.generated ? PLANS.fmtDate(new Date(INV.generated + 'T00:00:00')) : '',
       showCode: state.showCode,
-      hero: imageAsset(heroFor(p, u)),
+      theme: state.theme,
+      hero: await heroAsset(heroFor(p, u), state.theme, plans.filter(function (x) { return x && x.price; }).length),
       logo: imageAsset(LOGO),
       qr: imageAsset(IMAGES['qr-whatsapp']),
       anyManual: plans.some(function (x) { return x.manual; }),
@@ -844,10 +916,38 @@
     return OfferPDF.build(doc, measure);
   }
 
+  /* اسم الملف هو اللي العميل بيشوفه في واتساب: مستند، مش اسم داخلي */
+  function docName(s) {
+    return String(s || '')
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/[·–—]+/g, '-')
+      .replace(/\s+/g, ' ')
+      .replace(/-{2,}/g, '-')
+      .replace(/^[ -]+|[ -]+$/g, '');
+  }
   function fileName() {
     var p = state.selected.project, u = state.selected.unit;
-    var keys = planList().map(function (x) { return x.planKey; }).join('-');
-    return 'Offer-' + slug(p.name) + '-' + slug(u.code) + '-' + (keys || 'none') + '.pdf';
+    var name = 'Offer - ' + docName(p.name) + ' - Unit ' + docName(u.code);
+    return name + (state.theme === 'light' ? ' - white' : '') + '.pdf';
+  }
+
+  function hintText() {
+    var base = state.theme === 'dark'
+      ? 'الستايل الأساسي: أسود وذهبي. صفحة A4، بيتحمل على جهازك مباشرة، من غير أي نت.'
+      : 'النسخة البيضا للطبع على ورق أبيض. صفحة A4، بيتحمل على جهازك مباشرة، من غير أي نت.';
+    if (!state.selected) return base;
+    return base + ' هيتحمل باسم ' + '\u2066' + fileName() + '\u2069';
+  }
+  function updatePdfHint() { if ($('pdfHint')) $('pdfHint').textContent = hintText(); }
+
+  function setTheme(name) {
+    state.theme = (name === 'dark') ? 'dark' : 'light';
+    var wrap = $('optTheme');
+    if (wrap) Array.prototype.forEach.call(wrap.querySelectorAll('.seg-btn'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-theme') === state.theme);
+    });
+    updatePdfHint();
+    return state.theme;
   }
 
   async function download() {
@@ -925,6 +1025,13 @@
     });
 
     $('optCode').addEventListener('change', function (e) { state.showCode = e.target.checked; });
+
+    if ($('optTheme')) {
+      Array.prototype.forEach.call($('optTheme').querySelectorAll('.seg-btn'), function (b) {
+        b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme')); });
+      });
+    }
+    setTheme(state.theme);
 
     if ($('placeWrap')) $('placeWrap').addEventListener('click', function (ev) { placeAt(ev); });
     if ($('btnPlaceClear')) $('btnPlaceClear').addEventListener('click', function () {
@@ -1022,6 +1129,8 @@
       renderPlanCards(); renderPreview();
     },
     buildPdf: buildPdf,
+    setTheme: setTheme,
+    fileName: fileName,
     placePlanFor: placePlanFor,
     getPos: getPos,
     setPos: setPos,

@@ -9,18 +9,19 @@ var PLANS = (function () {
   var PRESETS = [
     { id:'y15', label:'15 سنة', long:'15-Year Plan', years:15, down:5,  second:5, freq:'quarterly', priceKey:'y15' },
     { id:'y10', label:'10 سنين', long:'10-Year Plan', years:10, down:5,  second:5, freq:'quarterly', priceKey:'y10' },
-    { id:'y4',  label:'4 سنين',  long:'4-Year Plan',  years:4,  down:10, second:0, freq:'quarterly', priceKey:'y4'  },
+    { id:'y8',  label:'8 سنين',  long:'8-Year Plan',  years:8,  down:5,  second:5, freq:'quarterly', priceKey:'y8'  },
+    { id:'y4',  label:'4 سنين',  long:'4-Year Plan',  years:4,  down:5,  second:5, freq:'quarterly', priceKey:'y4'  },
     { id:'y7',  label:'7 سنين',  long:'7-Year Plan',  years:7,  down:20, second:0, freq:'quarterly', priceKey:'y7'  },
     { id:'cash',label:'كاش',     long:'Cash Payment', years:0,  down:100,second:0, freq:'none',      priceKey:'cash'}
   ];
 
-  var PRICE_LABEL = { y15:'سعر 15 سنة', y10:'سعر 10 سنين', y4:'سعر 4 سنين', y7:'سعر 7 سنين', cash:'سعر كاش' };
-  var PRICE_LABEL_EN = { y15:'15-year price', y10:'10-year price', y4:'4-year price', y7:'7-year price', cash:'cash price' };
+  var PRICE_LABEL = { y15:'سعر 15 سنة', y10:'سعر 10 سنين', y8:'سعر 8 سنين', y4:'سعر 4 سنين', y7:'سعر 7 سنين', cash:'سعر كاش' };
+  var PRICE_LABEL_EN = { y15:'15-year price', y10:'10-year price', y8:'8-year price', y4:'4-year price', y7:'7-year price', cash:'cash price' };
 
   /* خطط ممنوعة على مشاريع معينة.
      De Joya 3: عمود "10% 10 Years Semi" — شروط الخطة "Semi" لسه مش متأكدين منها،
      فالمشروع ده 15 سنة بس لحد ما تتأكد. ممنوع تتولد منه خطة 10 سنين بأي طريق. */
-  var PLAN_BLOCKS = { 'dejoya-3': { y10: 'Semi terms not confirmed' } };
+  var PLAN_BLOCKS = { 'dejoya-3': { y10: 'Semi terms not confirmed', y8: 'Semi terms not confirmed', y4: 'Semi terms not confirmed' } };
 
   function planAllowed(projectId, key){
     var b = PLAN_BLOCKS[projectId];

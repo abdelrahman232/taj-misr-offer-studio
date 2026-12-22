@@ -159,7 +159,15 @@ input[type=search]{font-size:15px;padding:11px 13px}
 .preview-table td.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 .preview-table tr.total td{font-weight:700;border-top:1px solid var(--line)}
 
-.options{margin:6px 0 14px}
+.options{margin:6px 0 14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+/* اختيار ستايل ملف الأوفر */
+.seg{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--white)}
+.seg-label{font-size:11.5px;color:var(--muted);padding:0 10px 0 12px}
+.seg-btn{font:inherit;font-size:12.5px;color:var(--ink-soft);background:transparent;border:0;padding:7px 13px;cursor:pointer}
+.seg-btn+.seg-btn{border-inline-start:1px solid var(--line)}
+.seg-btn.active{background:var(--ink);color:#fff}
+.seg-btn[data-theme="dark"].active{background:#171512;color:#e0bf7f}
 .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);cursor:pointer}
 .check input{width:16px;height:16px;accent-color:var(--gold)}
 
