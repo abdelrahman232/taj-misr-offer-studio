@@ -399,6 +399,75 @@ window.TAJ_CUTPLANS = {
      "file": "assets/cutplans/dejoya-3/dj3-09.js"
     }
    ]
+  },
+  "taj-tower-2-admin": {
+   "name": "Taj Tower 2 · Admin",
+   "source": "Floor 7 - 39.pdf - developer plate, 7th to 39th low-rise floor plan",
+   "matchOn": [
+    "floorBand"
+   ],
+   "bands": [
+    {
+     "id": "tt2-admin-lowrise",
+     "from": 7,
+     "to": 39,
+     "exclude": [
+      16
+     ],
+     "file": "assets/plans/tt2-admin-lowrise.js",
+     "heading": "FLOOR PLATE",
+     "title": "7th – 39th floor band · low-rise floor plan",
+     "caption": [
+      "Floor plate for the 7th – 39th floor band · the specific unit is not marked on this plate.",
+      "Developer's drawing, shown as supplied; the offices on it carry the developer's own floor, unit and area labels."
+     ],
+     "captionMarked": [
+      "The marked unit is the unit this offer is for - gold ring, tagged with its code.",
+      "Developer's drawing, shown as supplied; the offices on it carry the developer's own floor, unit and area labels."
+     ]
+    }
+   ],
+   "plans": [],
+   "masterPlan": {
+    "img": "tt2-map",
+    "plain": true,
+    "caption": "Taj Tower 2 on the developer's location map of the New Capital CBD, shown as supplied.",
+    "extraImg": "tt2-aerial",
+    "extraCaption": "Taj Tower 2 and its podium · developer's render."
+   }
+  },
+  "taj-tower-2-commercial": {
+   "name": "Taj Tower 2 · Commercial",
+   "source": "Floor 1 - 3 (1).pdf - developer plate, 1st to 3rd floor plan",
+   "matchOn": [
+    "floorBand"
+   ],
+   "bands": [
+    {
+     "id": "tt2-commercial-1-3",
+     "from": 1,
+     "to": 3,
+     "file": "assets/plans/tt2-commercial-1-3.js",
+     "heading": "FLOOR PLATE",
+     "title": "1st – 3rd floors · commercial floor plan",
+     "caption": [
+      "Floor plate for the 1st – 3rd floors · the specific unit is not marked on this plate.",
+      "Developer's drawing, shown as supplied; the shops, F&B and terraces on it carry the developer's own unit labels."
+     ],
+     "captionMarked": [
+      "The marked unit is the unit this offer is for - gold ring, tagged with its code.",
+      "Developer's drawing, shown as supplied; the shops, F&B and terraces on it carry the developer's own unit labels."
+     ]
+    }
+   ],
+   "plans": [],
+   "masterPlan": {
+    "img": "tt2-map",
+    "plain": true,
+    "caption": "Taj Tower 2 on the developer's location map of the New Capital CBD, shown as supplied.",
+    "extraImg": "tt2-aerial",
+    "extraCaption": "Taj Tower 2 and its podium · developer's render."
+   }
   }
  }
 };
