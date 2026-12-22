@@ -1224,16 +1224,22 @@
       if (!uri) continue;
       var asset = imageAsset(uri);
       var mpos = (m.pos && m.pos[u.code]) || null;
+      /* خطة مكتوب عليها crop:false بتتعرض كاملة مع علامة على الدكان نفسه — أطول من إنها تتقص */
+      var cropMode = !!(mpos && m.crop !== false);
       planPages.push({
         bytes: asset.bytes, w: asset.w, h: asset.h,
-        pos: mpos,
+        pos: cropMode ? mpos : null,
+        mark: (!cropMode && mpos) ? { x: mpos[0], y: mpos[1], code: u.code } : null,
         marks: (m.marks && m.marks.length) ? m.marks.map(function (mk) { return { x: mk.x, y: mk.y, code: u.code }; }) : null,
         title: m.floor + ' Floor Plan · ' + (m.label || ''),
         mirror: false,   /* الفليب الكامل بيقلب نص الورقة كمان — بيتقص على الرسم بس بعدين */
-        caption: mpos
+        caption: cropMode
           ? 'The drawing is cropped to this unit\'s own shop on the developer\'s ' + (m.label || '') + ' ' +
             m.floor + ' sheet, shown as supplied. The locator shows where the crop sits on the whole sheet.'
-          : (m.marks && m.marks.length
+          : ((!cropMode && mpos)
+              ? 'The developer\'s whole ' + m.floor + ' floor plate, shown as supplied. ' +
+                'The gold ring is this offer\'s shop' + (state.showCode ? ', tagged with its code.' : '.')
+              : (m.marks && m.marks.length
               ? 'The developer\'s whole ' + m.floor + ' floor plate, shown as supplied. ' +
                 'The ringed ' + (m.marks.length > 1 ? 'units are' : 'unit is') + ' this offer\'s unit at ' +
                 fmt(m.area) + ' m².'
@@ -1244,7 +1250,7 @@
               : (m.area
                   ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
                   : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
-                    (state.showCode ? ' · the unit code is printed on the sheet.' : ''))))
+                    (state.showCode ? ' · the unit code is printed on the sheet.' : '')))))
       });
     }
 
