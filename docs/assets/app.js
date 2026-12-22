@@ -522,6 +522,37 @@
         selectUnit(projectById(state.projectId), u);
       });
     });
+
+    updateFilterWarn();
+  }
+
+  /* الوحدة المفتوحة في الأوفر لو خرجت من الفلاتر: تتعلّم بوضوح، مش تفضل ساكتة */
+  function updateFilterWarn() {
+    var host = document.querySelector('#offerBody .unit-head');
+    if (!host) return;
+    var el = document.getElementById('filterWarn');
+    var u = state.selected && state.selected.unit;
+    if (!u || matches(u)) { if (el) el.hidden = true; return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'filterWarn';
+      el.className = 'filter-warn';
+      host.parentNode.insertBefore(el, host.nextSibling);
+    }
+    el.hidden = false;
+    el.innerHTML = '<span>الوحدة المفتوحة <b>' + esc(u.code) + '</b> (' + esc(u.status) +
+      ') خارج الفلاتر الحالية — مش ظاهرة في القايمة.</span>' +
+      '<button type="button" class="link" id="filterWarnClose">اقفلها</button>';
+    var btn = document.getElementById('filterWarnClose');
+    if (btn) btn.addEventListener('click', closeSelection);
+  }
+
+  function closeSelection() {
+    state.selected = null;
+    state.planStates = {};
+    $('offerBody').hidden = true;
+    $('emptyState').hidden = false;
+    renderList();
   }
 
   /* ---------- البحث بالكود ---------- */
@@ -529,10 +560,12 @@
     var box = $('searchResults');
     var nq = norm(q);
     if (!nq) { box.hidden = true; box.innerHTML = ''; return; }
-    var hits = [];
+    var hits = [], hidden = 0;
     allUnits().forEach(function (row) {
       var c = norm(row.unit.code);
       if (c.indexOf(nq) >= 0) {
+        /* البحث بيحترم الفلاتر الشغالة — الوحدة اللي بره الفلاتر مش بتظهر */
+        if (!matches(row.unit)) { hidden++; return; }
         var exact = String(row.unit.code || '').trim().toLowerCase() === String(q || '').trim().toLowerCase();
         var score = exact ? -1 : (c === nq ? 0 : (c.indexOf(nq) === 0 ? 1 : 2));
         hits.push({ row: row, score: score });
@@ -542,7 +575,10 @@
     hits = hits.slice(0, 12);
     box.hidden = false;
     if (!hits.length) {
-      box.innerHTML = '<div class="none">مفيش كود فيه «' + esc(q) + '». جرّب جزء من الكود بس، زي T-01.</div>';
+      box.innerHTML = '<div class="none">' + (hidden
+        ? 'مفيش وحدة بالكود «' + esc(q) + '» مطابقة للفلاتر الحالية. فيه ' + hidden +
+          ' وحدة بالكود ده بس خارج الفلاتر — غيّر الحالة أو امسح الفلاتر.'
+        : 'مفيش كود فيه «' + esc(q) + '». جرّب جزء من الكود بس، زي T-01.') + '</div>';
       return;
     }
     box.innerHTML = hits.map(function (h, i) {
@@ -555,6 +591,10 @@
              '<div class="price" style="font-weight:700;color:#a9853f">' + (price ? fmt(price) : '—') + '</div>' +
              '</div>';
     }).join('');
+    if (hidden) {
+      box.insertAdjacentHTML('beforeend', '<div class="none">' + hidden +
+        ' وحدة تانية بالكود ده خارج الفلاتر الحالية — مش معروضة.</div>');
+    }
     Array.prototype.forEach.call(box.querySelectorAll('.row'), function (row) {
       row.addEventListener('click', function () {
         var h = hits[+row.getAttribute('data-i')];
@@ -1349,7 +1389,7 @@
 
 
   /* ---------- شكل الواجهة: غامق (افتراضي) أو فاتح ---------- */
-  var SHELL_KEY = 'taj-misr-offer-shell-v1';
+  var SHELL_KEY = 'taj-misr-offer-shell-v2';
   var LOGO_WHITE = null;
 
   function shellNow() {

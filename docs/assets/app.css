@@ -119,6 +119,8 @@ input[type=search]{font-size:17.5px;padding:13px 15px}
 .unit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
 .unit-head h2{font-size:26px;line-height:1.25}
 .muted{color:var(--muted);font-size:15px}
+.filter-warn{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid #e6cf9a;border-radius:10px;background:#fbf4e2;color:#8a5a12;font-size:14px;line-height:1.45}
+.filter-warn .link{font-size:14px;white-space:nowrap}
 .badge{font-size:13.5px;font-weight:700;padding:5px 12px;border-radius:20px;background:#eef6f0;color:var(--good);white-space:nowrap}
 .badge.off{background:#f7f1e4;color:var(--warn)}
 .badge.no{background:#f7eded;color:var(--bad)}
