@@ -120,40 +120,33 @@ input[type=search]{font-size:15px;padding:11px 13px}
 .facts dt{font-size:10.5px;color:var(--muted);letter-spacing:.3px}
 .facts dd{margin:0;font-size:14px;font-weight:700}
 
-.prices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .plan-ok{color:#1f6b45;margin-bottom:14px}
 .plan-no{color:#8a5a12;margin-bottom:14px}
-.prices .chip{
-  border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;color:var(--ink-soft);
-  display:flex;flex-direction:column;gap:1px;min-width:118px;
-}
-.prices .chip b{font-size:14px;color:var(--ink);direction:ltr;text-align:right}
-.prices .chip.cur{border-color:var(--gold-soft);background:#fbf6ea}
 
 .section-title{font-size:12px;color:var(--gold);letter-spacing:.6px;margin:0 0 10px;font-weight:700}
 
-.plan-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.plan-tabs button{
-  font:inherit;font-size:13px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);
-  background:var(--white);cursor:pointer;color:var(--ink-soft);
+/* كروت الخطط */
+.plan-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--white)}
+.pcard.on{border-color:var(--gold-soft);background:#fdfbf5}
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.phead .pon{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer;flex:1}
+.phead .pon input{width:16px;height:16px;accent-color:var(--gold)}
+.pmanual{
+  font-size:10.5px;color:#8a5a12;background:#fdf1d8;border:1px solid #f0dfb6;
+  border-radius:20px;padding:2px 8px;
 }
-.plan-tabs button[aria-pressed=true]{border-color:var(--gold);background:#fbf6ea;color:var(--ink);font-weight:700}
-.plan-tabs button:disabled{opacity:.4;cursor:not-allowed}
+.pcard .link{font-size:11px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:0 10px}
+.pgrid label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--muted)}
+.pgrid input{
+  font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
+  direction:ltr;text-align:right;color:var(--ink);background:#fff;
+}
+.pgrid input:focus{outline:none;border-color:var(--gold-soft);box-shadow:0 0 0 2px #fbf1d9}
+.pnote{margin:8px 0 0;font-size:11px;color:var(--muted)}
 
-.custom-plan{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 12px;
-  padding:14px;border:1px dashed var(--gold-soft);border-radius:12px;margin-bottom:14px;background:#fdfbf5;
-}
 .field.inline{max-width:220px}
-
-.math{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;
-  padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:18px;background:var(--white);
-}
-.math .k{font-size:10.5px;color:var(--muted)}
-.math .v{font-size:17px;font-weight:700;direction:ltr;text-align:right}
-.math .v.gold{color:var(--gold)}
-.math .v small{font-size:11px;font-weight:400;color:var(--muted);direction:rtl;display:block}
 
 .preview-wrap{margin-bottom:16px}
 .preview-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -185,8 +178,21 @@ button.ghost:hover{border-color:var(--gold-soft)}
 
 /* print: only the offer preview area would matter; the PDF button is the main path */
 @media print{
-  .topbar,.panel-search,.actions,.options,.plan-tabs,.custom-plan{display:none!important}
+  .topbar,.panel-search,.actions,.options,.plan-cards{display:none!important}
   body{background:#fff}
   .layout{display:block;padding:0}
   .panel{border:0;padding:0}
 }
+
+/* ---------- مكان الوحدة على الخطة ---------- */
+.place-card { border: 1px solid var(--rule, #e3ddd2); border-radius: 12px; padding: 14px 16px; margin: 18px 0 22px; background: #fff; }
+.place-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.place-head .section-title { margin: 0; }
+.place-head .muted { font-size: 12px; color: #8a8377; }
+.place-wrap { position: relative; margin-top: 10px; border: 1px solid #eee7db; border-radius: 8px; overflow: hidden; cursor: crosshair; line-height: 0; }
+.place-wrap img { display: block; width: 100%; height: auto; }
+.place-mark { position: absolute; transform: translate(-50%, -50%); pointer-events: none; width: 0; height: 0; }
+.place-mark::before { content: ''; position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #b08d3f; box-shadow: 0 0 0 2px #fff; background: rgba(176,141,63,.18); box-sizing: border-box; }
+.place-mark span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); background: #2b2b2b; color: #fff; font-size: 11px; line-height: 1; padding: 4px 6px; border-radius: 3px; white-space: nowrap; }
+.place-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+button.small { font-size: 12px; padding: 6px 10px; }

@@ -45,6 +45,27 @@ var PLANS = (function () {
   /* أول قسط بيستحق بعد كام شهر من التعاقد (ربع سنوي: 3 شهور، زي ما العميل أكد) */
   function defaultFirstDue(freq){ return freq === 'monthly' ? 4 : 3; }
 
+  /* نسب الكاش: المشاريع العادية 40% من سعر 15 سنة (= خصم 60% كاش)،
+     و De Joya Villas بتتحسب على سعر 10 سنين: 70% (= خصم 30%).
+     لو الشيت فيه عمود كاش للوحدة، بنستخدمه هو الأول. */
+  var CASH_RULE = {
+    standard: { base:'y15', ratio:0.40 },
+    'dejoya-villas': { base:'y10', ratio:0.70 }
+  };
+
+  function cashQuote(projectId, unit){
+    if (!unit || !unit.prices) return null;
+    var rule = CASH_RULE[projectId] || CASH_RULE.standard;
+    var basePrice = unit.prices[rule.base];
+    if (unit.prices.cash){
+      var disc = basePrice ? round2(100 - (unit.prices.cash / basePrice) * 100) : null;
+      return { price: unit.prices.cash, baseKey: rule.base, discount: disc, fromSheet: true };
+    }
+    if (!basePrice) return null;                 // مفيش سعر أساس نحسب منه — منخترعش رقم
+    return { price: round2(basePrice * rule.ratio), baseKey: rule.base,
+             discount: round2(100 - rule.ratio * 100), fromSheet: false };
+  }
+
   /* يبني جدول السداد كامل */
   function build(price, cfg, contractDate, firstDueMonths){
     price = Number(price) || 0;
@@ -55,14 +76,19 @@ var PLANS = (function () {
     var step      = stepMonths(freq);
     var n         = years > 0 ? years * (freq === 'monthly' ? 12 : 4) : 0;
 
-    var down   = round2(price * downPct / 100);
-    var second = round2(price * secondPct / 100);
+    /* مبالغ معدّلة بيد المستخدم بتغلب النسبة */
+    var down   = cfg.downAmount != null ? round2(Number(cfg.downAmount) || 0) : round2(price * downPct / 100);
+    var second = cfg.secondAmount != null ? round2(Number(cfg.secondAmount) || 0) : round2(price * secondPct / 100);
+    if (price > 0){
+      if (cfg.downAmount != null) downPct = round2(down / price * 100);
+      if (cfg.secondAmount != null) secondPct = round2(second / price * 100);
+    }
     var rest   = round2(price - down - second);
     if (rest < 0) rest = 0;
 
     var per = 0, last = 0;
     if (n > 0){
-      per  = round2(rest / n);
+      per  = cfg.per != null ? round2(Number(cfg.per) || 0) : round2(rest / n);
       last = round2(rest - per * (n - 1));
     }
 
@@ -93,6 +119,7 @@ var PLANS = (function () {
 
     return {
       price:price, downPct:downPct, secondPct:secondPct, freq:freq, years:years, n:n, step:step,
+      explicitPer: cfg.per != null,
       down:down, second:second, rest:rest, per:per, last:last,
       monthly: freq === 'monthly' ? per : round2(per / 3),
       firstDue: first,
@@ -146,7 +173,8 @@ var PLANS = (function () {
     PRICE_LABEL: PRICE_LABEL,
     PRICE_LABEL_EN: PRICE_LABEL_EN,
     round2: round2, addMonths: addMonths, stepMonths: stepMonths, defaultFirstDue: defaultFirstDue,
-    build: build, fmt: fmt, fmtDate: fmtDate, fmtDateShort: fmtDateShort,
+    build: build, cashQuote: cashQuote, CASH_RULE: CASH_RULE,
+    fmt: fmt, fmtDate: fmtDate, fmtDateShort: fmtDateShort,
     planAllowed: planAllowed, PLAN_BLOCKS: PLAN_BLOCKS,
     planLabel: planLabel, planLabelAr: planLabelAr
   };

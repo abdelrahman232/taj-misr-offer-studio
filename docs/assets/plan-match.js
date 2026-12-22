@@ -73,10 +73,32 @@ var PlanMatch = (function () {
     return [];
   }
 
-  function hasSet(projectId) {
-    var set = sets()[projectId];
-    return !!(set && set.plans && set.plans.length);
+  /* رقم الدور من نص الجدول ("12" / "12th" / "Ground") — بيرجع null لو مش رقم */
+  function floorNo(value) {
+    var m = /^(\d+)\s*(st|nd|rd|th)?$/i.exec(String(value == null ? '' : value).trim());
+    return m ? +m[1] : null;
   }
 
-  return { forUnit: forUnit, hasSet: hasSet, parseDJ4: parseDJ4, parseDJ3: parseDJ3 };
+  /* بلاطة الدور (floor plate): مشروع بيربط الدور ببلاطة معينة.
+     مفيش علامة على الوحدة — الصفحة بتقول إنها بلاطة الدور بس. */
+  function bandFor(projectId, unit) {
+    var set = sets()[projectId];
+    if (!set || !set.bands || !set.bands.length || !unit) return [];
+    var f = floorNo(unit.floor);
+    if (f == null) return [];
+    var hits = set.bands.filter(function (b) {
+      if (f < b.from || f > b.to) return false;
+      if (b.exclude && b.exclude.indexOf(f) >= 0) return false;
+      return true;
+    });
+    return hits.length === 1 ? hits : [];
+  }
+
+  function hasSet(projectId) {
+    var set = sets()[projectId];
+    return !!(set && ((set.plans && set.plans.length) || (set.bands && set.bands.length)));
+  }
+
+  return { forUnit: forUnit, bandFor: bandFor, hasSet: hasSet, floorNo: floorNo,
+           parseDJ4: parseDJ4, parseDJ3: parseDJ3 };
 })();
