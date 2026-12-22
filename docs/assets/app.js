@@ -468,6 +468,7 @@
       if (!isNaN(na) && !isNaN(nb)) return na - nb;
       return a.localeCompare(b);
     });
+    if ($('projectFilter')) $('projectFilter').value = state.projectId;
     fillSelect($('floorFilter'), floorOrder);
     fillSelect($('viewFilter'), Object.keys(views).sort());
     fillSelect($('typeFilter'), Object.keys(types).sort());
@@ -954,7 +955,7 @@
               '<label>المقدم %<input type="number" min="0" max="100" step="0.5" data-f="downPct" value="' + trimPct(st.downPct) + '"' + (st.rows ? ' disabled' : '') + '></label>' +
               '<label>بعد 3 شهور %<input type="number" min="0" max="100" step="0.5" data-f="secondPct" value="' + trimPct(st.secondPct) + '"' + (st.rows ? ' disabled' : '') + '></label>' +
               '<label>عدد الأقساط<input type="number" min="0" step="1" data-f="n" value="' + (st.n || 0) + '"' + (st.rows ? ' disabled' : '') + '></label>' +
-              '<label>تاريخ التعاقد<input type="date" data-f="contractDate" value="' + esc(st.contractDate || isoDate(state.contractDate)) + '"></label>' +
+              '<label class="wide">تاريخ التعاقد<input type="date" data-f="contractDate" value="' + esc(st.contractDate || isoDate(state.contractDate)) + '"></label>' +
             '</div>' +
             '<button type="button" class="link prow-toggle" data-rows="' + k + '">' +
               (openRows[k] ? 'اقفل الدفعات' : 'الدفعات (' + rowCount(st) + ')') + '</button>' +
@@ -1256,6 +1257,12 @@
     }
     setTheme(state.theme);
 
+    if ($('shellTheme')) {
+      Array.prototype.forEach.call($('shellTheme').querySelectorAll('.seg-btn'), function (b) {
+        b.addEventListener('click', function () { setShell(b.getAttribute('data-shell')); });
+      });
+    }
+
     if ($('placeWrap')) $('placeWrap').addEventListener('click', function (ev) { placeAt(ev); });
     if ($('btnPlaceClear')) $('btnPlaceClear').addEventListener('click', function () {
       var sel = state.selected;
@@ -1279,6 +1286,66 @@
     $('btnPreview').addEventListener('click', function () { preview(); });
   }
 
+
+  /* ---------- شكل الواجهة: غامق (افتراضي) أو فاتح ---------- */
+  var SHELL_KEY = 'taj-misr-offer-shell-v1';
+  var LOGO_WHITE = null;
+
+  function shellNow() {
+    var v = document.documentElement.getAttribute('data-skin');
+    return (v === 'light' || !v) ? 'light' : v;
+  }
+
+  function whitenLogo() {
+    if (LOGO_WHITE) return LOGO_WHITE;
+    var src = $('brandLogo');
+    if (!src || !LOGO || !src.naturalWidth) return null;
+    var w = 520, h = Math.round(w * src.naturalHeight / src.naturalWidth);
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var g = c.getContext('2d');
+    g.drawImage(src, 0, 0, w, h);
+    var d = g.getImageData(0, 0, w, h), px = d.data;
+    for (var i = 0; i < px.length; i += 4) {
+      var lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+      px[i] = 255; px[i + 1] = 255; px[i + 2] = 255;
+      px[i + 3] = Math.max(0, Math.min(255, Math.round((255 - lum) * 1.7)));
+    }
+    g.putImageData(d, 0, 0);
+    LOGO_WHITE = c.toDataURL('image/png');
+    return LOGO_WHITE;
+  }
+
+  function paintLogo() {
+    var img = $('brandLogo');
+    if (!img || !LOGO) return;
+    if (shellNow() === 'light') { img.src = LOGO; return; }
+    var white = whitenLogo();
+    img.src = white || LOGO;
+  }
+
+  function setShell(v) {
+    var val = (v === 'light') ? 'light' : 'a';
+    if (val === 'light') document.documentElement.removeAttribute('data-skin');
+    else document.documentElement.setAttribute('data-skin', val);
+    try { window.localStorage.setItem(SHELL_KEY, val); } catch (e) {}
+    if ($('shellTheme')) {
+      Array.prototype.forEach.call($('shellTheme').querySelectorAll('.seg-btn'), function (b) {
+        b.classList.toggle('active', b.getAttribute('data-shell') === val);
+      });
+    }
+    paintLogo();
+    return val;
+  }
+
+  function shellFromStore() {
+    try {
+      var v = window.localStorage.getItem(SHELL_KEY);
+      if (v === 'light' || v === 'a') return v;
+    } catch (e) {}
+    return shellNow();
+  }
+
   /* ---------- إقلاع ---------- */
   function init() {
     if (!INV || !INV.projects || !INV.projects.length) {
@@ -1286,7 +1353,12 @@
         '<div style="padding:20px;background:#fff3cd;color:#663c00">ملف البيانات data/inventory.js مش موجود أو فاضي.</div>');
       return;
     }
-    if (LOGO) $('brandLogo').src = LOGO;
+    setShell(shellFromStore());
+    if (LOGO && $('brandLogo')) {
+      $('brandLogo').src = LOGO;
+      $('brandLogo').addEventListener('load', paintLogo, { once: true });
+      paintLogo();
+    }
     $('dataStamp').textContent = 'البيانات: ' + (INV.generated || '') + ' · ' +
       INV.projects.reduce(function (n, p) { return n + p.units.length; }, 0) + ' وحدة';
 
@@ -1359,6 +1431,8 @@
     },
     buildPdf: buildPdf,
     setTheme: setTheme,
+    setShell: setShell,
+    shellNow: shellNow,
     fileName: fileName,
     placePlanFor: placePlanFor,
     getPos: getPos,

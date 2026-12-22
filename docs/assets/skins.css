@@ -1,0 +1,170 @@
+/* ------------------------------------------------------------------
+   skins.css — الواجهة الغامقة.
+   الافتراضي دلوقتي هو A: <html data-skin="a"> في index.html.
+   مفتاح «الواجهة» فوق بيشيل السمة دي ويرجّع الواجهة البيضا (فاتح)،
+   وبيحفظ الاختيار في localStorage.
+   B و C لسه موجودين لو احتاجنا نغيّر الاتجاه: data-skin="b" أو "c".
+   ------------------------------------------------------------------ */
+
+/* ============ أساس مشترك لكل الاتجاهات الغامقة ============ */
+html[data-skin] .facts{background:rgba(255,255,255,.035);border-color:var(--line)}
+html[data-skin] .facts dd{color:var(--ink)}
+html[data-skin] .facts dt{color:var(--muted)}
+html[data-skin] .badge{background:rgba(111,193,148,.15);color:var(--good)}
+html[data-skin] .badge.off{background:rgba(220,176,114,.15);color:var(--warn)}
+html[data-skin] .badge.no{background:rgba(224,139,131,.15);color:var(--bad)}
+html[data-skin] .unit-list .st{background:rgba(255,255,255,.06);color:var(--ink-soft)}
+html[data-skin] .unit-list li:hover{background:rgba(255,255,255,.05)}
+html[data-skin] .unit-list li.sel{background:rgba(201,163,90,.13);box-shadow:inset 3px 0 0 var(--gold)}
+html[data-skin] .place-card{background:transparent;border-color:var(--line)}
+html[data-skin] .place-mark span{background:var(--gold);color:#0b0b0b}
+html[data-skin] button.primary{background:var(--gold);color:#0b0b0b}
+html[data-skin] button.primary:hover{background:var(--gold-soft)}
+html[data-skin] .seg-btn.active{background:var(--gold);color:#0b0b0b}
+html[data-skin] .link{color:var(--gold)}
+html[data-skin] .plan-ok{color:var(--good)}
+html[data-skin] .plan-no{color:var(--warn)}
+html[data-skin] .section-title{color:var(--gold)}
+html[data-skin] .pcard.on{background:rgba(201,163,90,.06)}
+html[data-skin] .pgrid input,
+html[data-skin] .pgrid2 input{background:rgba(255,255,255,.045);color:var(--ink);border-color:var(--line)}
+html[data-skin] .pgrid2 input:disabled{background:rgba(255,255,255,.02);color:var(--muted)}
+html[data-skin] .prows-box{background:transparent}
+html[data-skin] .prows th{background:rgba(255,255,255,.05);color:var(--muted)}
+html[data-skin] .prows td{border-bottom-color:rgba(255,255,255,.06)}
+html[data-skin] .prows input{background:rgba(255,255,255,.045);color:var(--ink);border-color:var(--line)}
+html[data-skin] .preview-table td{border-bottom-color:rgba(255,255,255,.07)}
+html[data-skin] .list-more,html[data-skin] .unit-list .list-more{color:var(--muted)}
+html[data-skin] .topbar-meta,html[data-skin] .brand-text p{color:var(--muted)}
+
+/* ============ A — أسود قريب من الصفر، وخطوط ذهب رفيعة ============ */
+html[data-skin="a"]{
+  --ink:#f4f1ea;
+  --ink-soft:#d7d1c4;
+  --muted:#8d8677;
+  --gold:#c9a35a;
+  --gold-soft:#d8b878;
+  --line:#2a2620;
+  --paper:#0a0a0a;
+  --white:#0f0f0f;
+  --good:#63b98a;
+  --warn:#d3a45e;
+  --bad:#d3776f;
+}
+html[data-skin="a"] body{background:#0a0a0a;color:#f4f1ea}
+html[data-skin="a"] .topbar{background:#0a0a0a;border-bottom:1px solid #241f18}
+html[data-skin="a"] .panel{background:transparent;border:0;border-top:1px solid #241f18;border-radius:0;box-shadow:none;padding:18px 2px 20px}
+html[data-skin="a"] .panel-search{border-color:#2b2419}
+html[data-skin="a"] input[type=search],
+html[data-skin="a"] input[type=number],
+html[data-skin="a"] input[type=date],
+html[data-skin="a"] select{background:#0c0c0c;border:1px solid #2a251e;color:#f4f1ea;border-radius:4px}
+html[data-skin="a"] input:focus,
+html[data-skin="a"] select:focus{border-color:#c9a35a;box-shadow:0 0 0 2px rgba(201,163,90,.16)}
+html[data-skin="a"] .pcard{background:transparent;border:0;border-top:1px solid #262019;border-radius:0;padding:14px 2px}
+html[data-skin="a"] .pcard.on{background:transparent;border-top-color:#4a3a20}
+html[data-skin="a"] .phead .pon{color:#f4f1ea}
+html[data-skin="a"] .pmanual{background:#221a0c;border-color:#3a2f1d;color:#d8b878}
+html[data-skin="a"] .pnote,html[data-skin="a"] .hint{color:#8d8677}
+html[data-skin="a"] .preview-table th{color:#8d8677;border-bottom:1px solid #241f18}
+html[data-skin="a"] .preview-table td{border-bottom:1px solid #1b1813}
+html[data-skin="a"] .preview-table tr.total td{border-top:1px solid #3a2f1d}
+html[data-skin="a"] .seg{background:#0c0c0c;border:1px solid #2a251e;border-radius:4px}
+html[data-skin="a"] .seg-btn{color:#cfc8ba}
+html[data-skin="a"] .seg-btn.active{background:#c9a35a;color:#0a0a0a}
+html[data-skin="a"] .seg-btn+.seg-btn{border-inline-start:1px solid #241f18}
+html[data-skin="a"] .results{background:#0c0c0c;border:1px solid #241f18;border-radius:4px}
+html[data-skin="a"] .results .row{border-bottom:1px solid #1b1813}
+html[data-skin="a"] .results .row:hover{background:#141210}
+html[data-skin="a"] .prows-box,html[data-skin="a"] .prows table{background:#0c0c0c}
+html[data-skin="a"] .prows th{background:#121110;color:#8d8677;border-bottom:1px solid #241f18}
+html[data-skin="a"] .prows td{border-bottom:1px solid #1b1813}
+html[data-skin="a"] .prows input{background:#0a0a0a;border:1px solid #2a251e;color:#f4f1ea}
+html[data-skin="a"] .uFacts dd,html[data-skin="a"] .facts dd{color:#f4f1ea}
+
+/* ============ B — فحمي غامق بأسطح ناعمة وظلال خفيفة ============ */
+html[data-skin="b"]{
+  --ink:#eceae5;
+  --ink-soft:#c3c6cb;
+  --muted:#959ba3;
+  --gold:#d0aa63;
+  --gold-soft:#e0c184;
+  --line:#2d3238;
+  --paper:#15171a;
+  --white:#1e2126;
+  --good:#6fc194;
+  --warn:#dcb072;
+  --bad:#e08b83;
+}
+html[data-skin="b"] body{background:#15171a;color:#eceae5}
+html[data-skin="b"] .topbar{background:#1b1e22;border-bottom:1px solid #2a2f35}
+html[data-skin="b"] .panel{background:#1e2228;border:1px solid #2e343c;border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+html[data-skin="b"] input[type=search],
+html[data-skin="b"] input[type=number],
+html[data-skin="b"] input[type=date],
+html[data-skin="b"] select{background:#262a30;border:1px solid #343a42;color:#eceae5;border-radius:11px}
+html[data-skin="b"] input:focus,
+html[data-skin="b"] select:focus{border-color:#d0aa63;box-shadow:0 0 0 3px rgba(208,170,99,.18)}
+html[data-skin="b"] .pcard{background:#252a32;border:1px solid #343b44;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.34);padding:16px 16px 18px}
+html[data-skin="b"] .pcard.on{background:#282c33;border-color:#5a4a2a}
+html[data-skin="b"] .pmanual{background:#33280f;border-color:#5a4a2a;color:#e0c184}
+html[data-skin="b"] .pnote,html[data-skin="b"] .hint{color:#959ba3}
+html[data-skin="b"] .preview-table th{color:#959ba3;border-bottom:1px solid #2d3238}
+html[data-skin="b"] .preview-table td{border-bottom:1px solid #282c33}
+html[data-skin="b"] .seg{background:#242830;border:1px solid #343a42;border-radius:11px}
+html[data-skin="b"] .seg-btn{color:#c3c6cb}
+html[data-skin="b"] .seg-btn.active{background:#d0aa63;color:#15171a}
+html[data-skin="b"] .seg-btn+.seg-btn{border-inline-start:1px solid #343a42}
+html[data-skin="b"] .results{background:#242830;border:1px solid #31373f;border-radius:12px}
+html[data-skin="b"] .results .row{border-bottom:1px solid #2b3037}
+html[data-skin="b"] .results .row:hover{background:#2a2f36}
+html[data-skin="b"] .prows-box,html[data-skin="b"] .prows table{background:#20242a}
+html[data-skin="b"] .prows th{background:#262a31;color:#959ba3;border-bottom:1px solid #31373f}
+html[data-skin="b"] .prows td{border-bottom:1px solid #2a2f36}
+html[data-skin="b"] .prows input{background:#1a1e23;border:1px solid #343a42;color:#eceae5}
+
+/* ============ C — أسود، ولوحة النتائج أفتح من لوحة التحكم ============ */
+html[data-skin="c"]{
+  --ink:#f2f0ec;
+  --ink-soft:#d3d6da;
+  --muted:#8b9096;
+  --gold:#c9a35a;
+  --gold-soft:#dcbd80;
+  --line:#26292d;
+  --paper:#08090a;
+  --white:#141619;
+  --good:#66bd90;
+  --warn:#d6a967;
+  --bad:#d98a82;
+}
+html[data-skin="c"] body{background:#08090a;color:#f2f0ec}
+html[data-skin="c"] .topbar{background:#0c0d0f;border-bottom:1px solid #23262a}
+html[data-skin="c"] .panel{background:#141619;border:1px solid #26292d;border-radius:10px}
+html[data-skin="c"] .panel-search{background:#0d0e10;border-color:#212429}
+html[data-skin="c"] .panel-offer{background:#221f19;border-color:#3a3327;box-shadow:inset 0 0 0 1px rgba(201,163,90,.10)}
+html[data-skin="c"] .panel-offer .pcard{background:#2a2620;border:1px solid #3d3628;border-radius:12px}
+html[data-skin="c"] .pcard.on{background:#302b23;border-color:#5d4c2c}
+html[data-skin="c"] input[type=search],
+html[data-skin="c"] input[type=number],
+html[data-skin="c"] input[type=date],
+html[data-skin="c"] select{background:#101214;border:1px solid #2b2f34;color:#f2f0ec;border-radius:8px}
+html[data-skin="c"] input:focus,
+html[data-skin="c"] select:focus{border-color:#c9a35a;box-shadow:0 0 0 2px rgba(201,163,90,.18)}
+html[data-skin="c"] .pmanual{background:#2c2210;border-color:#54452a;color:#dcbd80}
+html[data-skin="c"] .pnote,html[data-skin="c"] .hint{color:#8b9096}
+html[data-skin="c"] .preview-table th{color:#8b9096;border-bottom:1px solid #2b2f34}
+html[data-skin="c"] .preview-table td{border-bottom:1px solid #23262b}
+html[data-skin="c"] .seg{background:#101214;border:1px solid #2b2f34;border-radius:8px}
+html[data-skin="c"] .seg-btn{color:#d3d6da}
+html[data-skin="c"] .seg-btn.active{background:#c9a35a;color:#08090a}
+html[data-skin="c"] .seg-btn+.seg-btn{border-inline-start:1px solid #2b2f34}
+html[data-skin="c"] .results{background:#101214;border:1px solid #26292d;border-radius:8px}
+html[data-skin="c"] .results .row{border-bottom:1px solid #1f2226}
+html[data-skin="c"] .results .row:hover{background:#161a1e}
+html[data-skin="c"] .prows-box,html[data-skin="c"] .prows table{background:#1a1e22}
+html[data-skin="c"] .prows th{background:#1f2429;color:#8b9096;border-bottom:1px solid #2b2f34}
+html[data-skin="c"] .prows td{border-bottom:1px solid #23282d}
+html[data-skin="c"] .prows input{background:#12161a;border:1px solid #2f343a;color:#f2f0ec}
+
+/* مشترك: اللوجو الغامق مش بيبان على أسود — بنخلي اللوجو الأبيض */
+html[data-skin] .brand img{filter:none}
