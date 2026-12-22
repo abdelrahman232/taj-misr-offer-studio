@@ -380,13 +380,13 @@ var OfferPDF = (function () {
     if (doc.hero && doc.hero.bytes) {
       d.addImage('Hero', doc.hero.bytes, doc.hero.w, doc.hero.h);
       /* الثيم الغامق بياخد صورة أطول، فالليجن الداخلي بيقلّ لو الخطط كتير */
-      heroH = DARK ? (nP >= 4 ? 190 : (nP === 3 ? 214 : 248)) : (nP >= 4 ? 148 : 172);
+      heroH = DARK ? 320 : (nP >= 4 ? 148 : 172);
     }
     var logo = doc.logo;
     var logoH = 30, logoW = 0;
     if (logo && logo.bytes) { d.addImage('Logo', logo.bytes, logo.w, logo.h); logoW = logoH * (logo.w / logo.h); }
     function logoAt(x, y, w, h) {
-      if (C.panel) d.rect(x - 7, y - 5, w + 14, h + 10, { fill: C.panel });
+      if (C.panel && !(logo && logo.chip === false)) d.rect(x - 7, y - 5, w + 14, h + 10, { fill: C.panel });
       d.image('Logo', x, y, w, h);
     }
 
@@ -404,6 +404,111 @@ var OfferPDF = (function () {
 
     var qr = doc.qr && doc.qr.bytes ? doc.qr : null;
     if (qr) d.addImage('Qr', qr.bytes, qr.w, qr.h);
+
+    var typeLabel = titleCase(unit.type || '');
+    if (unit.design) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.design;
+    if (unit.coShare) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.coShare + '% co-share';
+
+    /* ================= صفحة 1 ================= */
+    if (DARK) {
+      /* صفحة 1 على لغة الريفيرنس: اسم المشروع فوق شمال، المطوّر فوق يمين،
+         عنوان الوحدة بحرف كبير، سطر بيانات، الأرقام، والصورة تحت. */
+
+      /* ---- فوق: المشروع والمطوّر ---- */
+      d.text(project.name, M, 46, { font: 'F3', size: 20, color: C.ink });
+      d.text('Taj Misr', RIGHT, 36, { font: 'F2', size: 7.4, color: C.ink, align: 'right' });
+      d.text('Developments', RIGHT, 45, { font: 'F1', size: 7, color: C.gray, align: 'right' });
+      if (project.location) d.text(project.location.toUpperCase(), M, 60, { font: 'F1', size: 7.2, color: C.gold });
+
+      /* ---- عنوان الوحدة: مش بيكرر اللي في سطر المشروع فوق ---- */
+      var head1 = [];
+      var pname = String(project.name || '').toLowerCase();
+      if (unit.type && pname.indexOf(String(unit.type).toLowerCase()) < 0) head1.push(titleCase(unit.type));
+      if (unit.design) head1.push(unit.design);
+      if (unit.coShare) head1.push(unit.coShare + '% co-share');
+      var head2 = [];
+      if (unit.area) head2.push(fmtMoney(unit.area) + ' m²');
+      if (unit.floor || unit.zone) head2.push('Floor ' + (unit.floor || unit.zone));
+
+      var titleSize = 25;
+      var t1 = head1.join('  ·  ');
+      while (titleSize > 15 && d.width(t1, 'F3', titleSize) > RIGHT - M) titleSize -= 1;
+      var ty1 = 104;
+      if (t1) { d.text(t1, M, ty1, { font: 'F3', size: titleSize, color: C.white }); ty1 += 24; }
+      if (head2.length) d.text(head2.join('  ·  '), M, ty1, { font: 'F3', size: titleSize, color: C.white });
+
+      d.line(M, ty1 + 14, M + 44, ty1 + 14, { color: C.gold, width: 1.2 });
+
+      /* ---- سطر البيانات: 5 خانات زي الريفيرنس ---- */
+      var fy = ty1 + 36;
+      var fx = [M, M + 104, M + 196, M + 268, M + 386];
+      var flabels = ['UNIT', 'FLOOR', 'GROSS AREA', 'VIEW', 'STATUS'];
+      var fvals = [
+        showCode ? unit.code : '—',
+        String(unit.floor || unit.zone || '—'),
+        unit.area ? fmtMoney(unit.area) + ' m²' : '—',
+        unit.view || '—',
+        unit.status || '—'
+      ];
+      for (var fi = 0; fi < flabels.length; fi++) {
+        d.text(flabels[fi], fx[fi], fy, { font: 'F1', size: 6.2, color: C.gray });
+        var vs = 9.2;
+        while (vs > 6.6 && d.width(String(fvals[fi]), 'F2', vs) > (fi === 4 ? RIGHT - fx[4] : 96)) vs -= 0.2;
+        d.text(String(fvals[fi]), fx[fi], fy + 13, { font: 'F2', size: vs, color: C.ink });
+      }
+
+      /* ---- الأرقام: أربع خطط، من غير كلام تحت الأسماء ---- */
+      d.text('PLANS & PRICES', M, fy + 38, { font: 'F1', size: 7, color: C.gold });
+      var kx = [M, M + 176, M + 292, M + 380, M + 458, RIGHT];
+      var ky = fy + 54, krh = 50;
+      d.text('PLAN', kx[0], ky, { font: 'F1', size: 6, color: C.gray });
+      d.text('PRICE (EGP)', kx[1], ky, { font: 'F1', size: 6, color: C.gray, align: 'right' });
+      d.text('DOWN PAYMENT', kx[2], ky, { font: 'F1', size: 6, color: C.gray, align: 'right' });
+      d.text('AFTER 3 MONTHS', kx[3], ky, { font: 'F1', size: 6, color: C.gray, align: 'right' });
+      d.text('QUARTERLY', kx[4], ky, { font: 'F1', size: 6, color: C.gray, align: 'right' });
+      d.text('MONTHLY', kx[5], ky, { font: 'F1', size: 6, color: C.gray, align: 'right' });
+      d.line(M, ky + 7, RIGHT, ky + 7, { color: C.softgold, width: 0.6 });
+
+      var kry = ky + 12;
+      plans.forEach(function (plan) {
+        var tyy = kry + 22;
+        d.text(plan.name, kx[0], tyy, { font: 'F2', size: 10.5, color: C.ink });
+        d.text(fmtMoney(plan.price), kx[1], tyy, { font: 'F2', size: 10.5, color: C.gold, align: 'right' });
+        var cells2 = [
+          [kx[2], plan.down ? fmtMoney(plan.down) : '—'],
+          [kx[3], plan.second ? fmtMoney(plan.second) : '—'],
+          [kx[4], plan.per ? fmtMoney(plan.per) : '—'],
+          [kx[5], plan.monthly ? fmtMoney(plan.monthly) : '—']
+        ];
+        cells2.forEach(function (c) {
+          d.text(c[1], c[0], tyy, { font: 'F1', size: 8.4, color: c[1] === '—' ? C.rule : C.ink, align: 'right' });
+        });
+        d.line(M, kry + krh - 6, RIGHT, kry + krh - 6, { color: C.rule, width: 0.4 });
+        kry += krh;
+      });
+
+      /* ---- سطر واحد صغير: الجراج والحافز وأساس السعر ---- */
+      var oneNote = 'Garage & club included' +
+        (project.incentive ? ' · Incentive ' + trimNum(project.incentive) + '% on spot payment' : '') +
+        ' · ' + (doc.anyManual ? 'figures as agreed, base list per the sheet of ' : 'prices per the availability sheet of ') + dataDate;
+      d.text(oneNote, M, kry + 12, { font: 'F1', size: 7, color: C.soft });
+
+      /* ---- سطر تحت: اسمك + الـQR ---- */
+      var yS = kry + 30;
+      d.line(M, yS, RIGHT, yS, { color: C.softgold, width: 0.5 });
+      d.text('Abdelrahman Elmansy  ·  01224222718', M, yS + 14, { font: 'F2', size: 9.5, color: C.ink });
+      if (qr) {
+        var qs1 = 34;
+        d.rect(RIGHT - qs1 - 4, yS + 6, qs1 + 8, qs1 + 8, { fill: [1, 1, 1] });
+        d.image('Qr', RIGHT - qs1, yS + 10, qs1, qs1);
+      }
+
+      /* ---- الصورة تحت، بعرض الصفحة ---- */
+      if (heroH) {
+        d.image('Hero', 0, H - heroH, W, heroH);          /* الصورة لآخر الصفحة، من غير شريط فاضي تحتها */
+        d.line(0, H - heroH, W, H - heroH, { color: C.softgold, width: 0.5 });
+      }
+    } else {
 
     /* ---- hero band ---- */
     var yTop = 0;
@@ -444,10 +549,6 @@ var OfferPDF = (function () {
 
     /* ---- unit facts ---- */
     d.text('PROJECT & UNIT', M, ySec, { font: 'F2', size: 8.5, color: C.gold });
-
-    var typeLabel = titleCase(unit.type || '');
-    if (unit.design) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.design;
-    if (unit.coShare) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.coShare + '% co-share';
 
     var facts = [
       ['Project', project.name],
@@ -556,18 +657,24 @@ var OfferPDF = (function () {
       d.text('Developments', RIGHT, ySign + 39, { font: 'F1', size: 7.5, color: C.gray, align: 'right' });
     }
 
-    /* ---- ترتيب الصفحات: أوفر، ماستر بلان، جداول السداد، خطة الوحدة ---- */
-    var perCol = 34, colCount = 2;
-    var schedPlans = plans.filter(function (p) { return p.rows && p.rows.length > 1; });
-    var schedPagesOf = schedPlans.map(function (p) { return Math.ceil(p.rows.length / (perCol * colCount)); });
-    var schedTotal = schedPagesOf.reduce(function (a, b) { return a + b; }, 0);
-    var masterPages = master ? 1 : 0;
-    var totalPages = 1 + masterPages + schedTotal + planPages.length;
+    }
 
-    footer(d, 1, totalPages);
+    /* ---- ترتيب الصفحات: أوفر، صفحة الرسم (الوحدة متعلّم عليها)، وبعدها جداول السداد ---- */
+    var schedPlans = plans.filter(function (p) {
+      return p.rows && p.rows.length > 1 && (p.planKey === 'y15' || p.planKey === 'y10');
+    });
+    var schedPages = schedPlans.length;
+    /* صفحات الرسم: الماستر بلان (المبنى متعلّم عليه) وبعده بلاطة/رسمة الوحدة.
+       خريطة الموقع العامة (plain) بتطلع لوحدها بس لما مفيش بلاطة، زي البرج. */
+    var showMaster = !!(master && (master.plain ? !planPages.length : true));
+    var masterPages = showMaster ? 1 : 0;
+    var platePages = masterPages + planPages.length;   /* صفحة الرسم بتيجي على طول بعد الأوفر */
+    var totalPages = 1 + platePages + schedPages;
+
+    if (!DARK) footer(d, 1, totalPages);   /* في الغامق اسمه ورقمه فوق الصورة، مش محتاجين فوتر */
 
     /* ---- الماستر بلان: الموقع العام + تكبير حول مبنى الوحدة ---- */
-    if (master && master.plain) {
+    if (showMaster && master.plain) {
       d.newPage();
       if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
       d.text('LOCATION MAP', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
@@ -595,7 +702,7 @@ var OfferPDF = (function () {
       }
 
       footer(d, 2, totalPages);
-    } else if (master) {
+    } else if (showMaster) {
       d.newPage();
       var pageNoM = 2;
 
@@ -605,11 +712,17 @@ var OfferPDF = (function () {
       if (showCode) d.text('Unit ' + unit.code, RIGHT, 70, { font: 'F1', size: 8, color: C.soft, align: 'right' });
       d.line(M, 84, RIGHT, 84, { color: C.rule, width: 0.8 });
 
+      /* شريط بالوحدة والمبنى زي الريفيرنس */
+      var barTxt2 = (showCode ? 'Unit ' + unit.code + '  ·  ' : '') + project.name;
+      var barW2 = d.width(barTxt2, 'F2', 8) + 18;
+      d.rect(M, 92, barW2, 18, { fill: C.tagFill });
+      d.text(barTxt2, M + 9, 104.5, { font: 'F2', size: 8, color: C.tagText });
+
       var zoom = master.zoom && master.zoom.bytes ? master.zoom : null;
 
       var lw = zoom ? 168 : (RIGHT - M);
       var lh = lw * master.h / master.w;
-      var lx = M, ly = 100;
+      var lx = M, ly = 122;
       d.panel(lx, ly, lw, lh);
       d.image('Master', lx, ly, lw, lh);
       d.rect(lx, ly, lw, lh, { stroke: C.rule, lineWidth: 0.5 });
@@ -654,7 +767,7 @@ var OfferPDF = (function () {
         d.text(tag, tx3 + 6.5, my + 3, { font: 'F2', size: 8, color: C.tagText });
 
         d.text('Enlarged around ' + (master.label || 'the building') + ' · master plan shown as supplied by the developer.',
-               M, zy + zh + 14, { font: 'F1', size: 7.6, color: C.gray });
+               M, zy + zh + 22, { font: 'F1', size: 7.6, color: C.gray });
       } else {
         d.text('Building ' + (master.building || '') + ' on the developer\'s master plan.',
                M, ly + lh + 16, { font: 'F1', size: 7.6, color: C.gray });
@@ -663,69 +776,11 @@ var OfferPDF = (function () {
       footer(d, pageNoM, totalPages);
     }
 
-    /* ---- جداول السداد: صفحة أو أكتر لكل خطة داخلة في الأوفر ---- */
-    var pageCursor = 1 + masterPages;
-    schedPlans.forEach(function (plan, planIdx) {
-      var rows = plan.rows;
-      for (var start = 0, pg = 0; start < rows.length; start += perCol * colCount, pg++) {
-        d.newPage();
-        var pageNo = pageCursor + pg + 1;
-
-        if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
-        d.text('PAYMENT SCHEDULE', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
-        d.text(project.name + ' · ' + (unit.area ? fmtMoney(unit.area) + ' m²' : '') + ' · ' + plan.name,
-               RIGHT, 58, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
-        if (showCode) d.text('Unit ' + unit.code, RIGHT, 70, { font: 'F1', size: 8, color: C.soft, align: 'right' });
-        d.line(M, 84, RIGHT, 84, { color: C.rule, width: 0.8 });
-
-        var colW = 243, gap = RIGHT - (M + colW * 2), colXs = [M, M + colW + gap];
-
-        for (var c2 = 0; c2 < colCount; c2++) {
-          var slice = rows.slice(start + c2 * perCol, start + (c2 + 1) * perCol);
-          if (!slice.length) continue;
-          var cx = colXs[c2], yh = 102;
-          d.text('#', cx, yh, { font: 'F1', size: 7, color: C.gray });
-          d.text('DUE DATE', cx + 32, yh, { font: 'F1', size: 7, color: C.gray });
-          d.text('AMOUNT (EGP)', cx + colW, yh, { font: 'F1', size: 7, color: C.gray, align: 'right' });
-          d.line(cx, yh + 5, cx + colW, yh + 5, { color: C.softgold, width: 0.7 });
-
-          var rry = yh + 19;
-          for (var q = 0; q < slice.length; q++) {
-            var row = slice[q];
-            var label = row.kind === 'down' ? 'DP' : row.kind === 'second' ? '2nd' : String(row.no);
-            if (q % 2 === 0) d.rect(cx, rry - 8, colW, 15.5, { fill: C.rowAlt });
-            d.text(label, cx, rry, { font: 'F1', size: 7.8, color: C.gray });
-            d.text(fmtDate(row.date), cx + 32, rry, { font: 'F1', size: 8.3, color: C.ink });
-            d.text(fmtMoney(row.amount), cx + colW, rry, { font: 'F2', size: 8.3, color: C.ink, align: 'right' });
-            rry += 15.5;
-          }
-        }
-
-        if (start + perCol * colCount >= rows.length) {
-          var tyTot = 102 + 19 + perCol * 15.5 + 10;
-          if (tyTot < 760) {
-            d.line(M, tyTot - 4, RIGHT, tyTot - 4, { color: C.rule, width: 0.8 });
-            d.text('Total contract value', M, tyTot + 12, { font: 'F2', size: 9, color: C.ink });
-            d.text('EGP ' + fmtMoney(plan.price), RIGHT, tyTot + 12, { font: 'F2', size: 10, color: C.gold, align: 'right' });
-            d.text('Down payment and the after-3-months payment are included in the schedule above.',
-                   M, tyTot + 26, { font: 'F1', size: 7.8, color: C.gray });
-
-            var firstRow = rows[0], lastRow = rows[rows.length - 1];
-            var summary = rows.length + ' payments in total, from ' + fmtDate(firstRow.date) +
-                          ' to ' + fmtDate(lastRow.date) + '.';
-            d.text(summary, M, tyTot + 44, { font: 'F1', size: 8, color: C.soft });
-          }
-        }
-
-        footer(d, pageNo, totalPages);
-      }
-      pageCursor += schedPagesOf[planIdx];
-    });
 
     /* ---- صفحات خطة الوحدة / بلاطة الدور (رسم المطوّر كما هو) ---- */
     planPages.forEach(function (p, i) {
       d.newPage();
-      var pageNo = 1 + masterPages + schedTotal + i + 1;
+      var pageNo = 1 + masterPages + i + 1;
 
       if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
       d.text(p.heading || 'UNIT PLAN', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
@@ -734,20 +789,30 @@ var OfferPDF = (function () {
       d.text(p.title || '', RIGHT, 70, { font: 'F1', size: 8, color: C.soft, align: 'right' });
       d.line(M, 84, RIGHT, 84, { color: C.rule, width: 0.8 });
 
-      var availW2 = RIGHT - M, availH2 = 632, top2 = 100;
-      var scale2 = Math.min(availW2 / p.w, availH2 / p.h);
-      var dw2 = p.w * scale2, dh2 = p.h * scale2;
-      var dx2 = M + (availW2 - dw2) / 2;
+      /* شريط بعرض الصفحة: الوحدة والمشروع شمال، والمساحة والدور يمين */
+      var barTxt = (showCode ? 'Unit ' + unit.code + '  ·  ' : '') + project.name;
+      var barRight = (unit.area ? fmtMoney(unit.area) + ' m²' : '') +
+                     ((unit.floor || unit.zone) ? '  ·  Floor ' + (unit.floor || unit.zone) : '');
+      d.rect(M, 92, RIGHT - M, 20, { fill: DARK ? C.band : [0.973, 0.961, 0.933] });
+      d.rect(M, 92, RIGHT - M, 20, { stroke: C.softgold, lineWidth: 0.5 });
+      d.text(barTxt, M + 10, 105.5, { font: 'F2', size: 8.4, color: C.gold });
+      if (barRight) d.text(barRight, RIGHT - 10, 105.5, { font: 'F1', size: 8.4, color: C.soft, align: 'right' });
 
       var caps = Array.isArray(p.caption) ? p.caption : (p.caption ? [p.caption] : []);
       var capLines = [];
       caps.forEach(function (line) {
-        d.wrap(line, 'F1', 8, availW2).forEach(function (l) { capLines.push(l); });
+        d.wrap(line, 'F1', 8, W).forEach(function (l) { capLines.push(l); });
         capLines.push(null);
       });
       var capH = capLines.length * 10;
-      var blockH = dh2 + (capH ? 16 + capH : 0);
-      var dy2 = top2 + Math.max(0, (availH2 - blockH) / 2);
+      var factsH = 62;
+      /* ارتفاع الرسم بياخد اللي فاضل بعد الكابشن وبيانات الوحدة، فالرسمة الطويلة تفضل جوه الصفحة */
+      var availW2 = W, availH2 = 646 - (capH ? 16 + capH : 0) - factsH, top2 = 124;
+      var scale2 = Math.min(availW2 / p.w, availH2 / p.h);
+      var dw2 = p.w * scale2, dh2 = p.h * scale2;
+      var dx2 = (W - dw2) / 2;
+      var blockH = dh2 + (capH ? 16 + capH : 0) + factsH;
+      var dy2 = top2 + Math.max(0, (646 - blockH) / 2);
 
       d.panel(dx2, dy2, dw2, dh2);
       d.image('Plan' + i, dx2, dy2, dw2, dh2);
@@ -779,7 +844,84 @@ var OfferPDF = (function () {
         capY += 10;
       });
 
+      /* بيانات الوحدة تحت الرسم، زي بلوك الحقائق في صفحة الماستر بلان بالريفيرنس */
+      var pfy = capY + 18;
+      d.line(M, pfy, RIGHT, pfy, { color: DARK ? C.softgold : C.rule, width: 0.5 });
+      var pfx = [M, M + 104, M + 196, M + 268, M + 386];
+      var pfl = ['UNIT', 'FLOOR', 'GROSS AREA', 'VIEW', 'STATUS'];
+      var pfv = [
+        showCode ? unit.code : '—',
+        String(unit.floor || unit.zone || '—'),
+        unit.area ? fmtMoney(unit.area) + ' m²' : '—',
+        unit.view || '—',
+        unit.status || '—'
+      ];
+      for (var pfi = 0; pfi < pfl.length; pfi++) {
+        d.text(pfl[pfi], pfx[pfi], pfy + 16, { font: 'F1', size: 6.2, color: C.gray });
+        d.text(String(pfv[pfi]), pfx[pfi], pfy + 29, { font: 'F2', size: 9, color: C.ink });
+      }
+
       footer(d, pageNo, totalPages);
+    });
+
+    /* ============ صفحات السداد: 15 سنة، 10 سنين، 8 سنين — كل واحدة في صفحة ============ */
+    schedPlans.forEach(function (plan, si) {
+      var pageNoS = 2 + platePages + si;
+      var perColS = Math.min(34, Math.ceil(plan.rows.length / 2)), colCountS = 2;
+
+      d.newPage();
+      if (logoW) logoAt(M, 30, logoW * 0.9, logoH * 0.9);
+      d.text('PAYMENT SCHEDULE', RIGHT, 44, { font: 'F3', size: 14, color: C.gold, align: 'right' });
+      d.text(project.name + ' · ' + (unit.area ? fmtMoney(unit.area) + ' m²' : '') +
+             (showCode ? ' · Unit ' + unit.code : '') + ' · ' + plan.name,
+             RIGHT, 58, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
+      d.line(M, 74, RIGHT, 74, { color: DARK ? C.softgold : C.rule, width: 0.6 });
+
+      /* سطر واحد بالأرقام الأساسية تحت العنوان */
+      d.text('Total contract value', M, 94, { font: 'F1', size: 7.4, color: C.gray });
+      d.text('EGP ' + fmtMoney(plan.price), M + 96, 94, { font: 'F2', size: 9, color: C.gold });
+      d.text((plan.n ? plan.n + ' quarterly instalments' : '') +
+             (plan.per ? ' of ' + fmtMoney(plan.per) : '') +
+             (plan.monthly ? '  ·  monthly equivalent ' + fmtMoney(plan.monthly) : ''),
+             RIGHT, 94, { font: 'F1', size: 7.4, color: C.soft, align: 'right' });
+      d.line(M, 102, RIGHT, 102, { color: C.rule, width: 0.5 });
+
+      var colW = 243, gap = RIGHT - (M + colW * 2), colXs = [M, M + colW + gap];
+      var rows = plan.rows;
+
+      for (var c2 = 0; c2 < colCountS; c2++) {
+        var slice = rows.slice(c2 * perColS, (c2 + 1) * perColS);
+        if (!slice.length) continue;
+        var cx = colXs[c2], yh = 120;
+        d.text('#', cx, yh, { font: 'F1', size: 7, color: C.gray });
+        d.text('DUE DATE', cx + 32, yh, { font: 'F1', size: 7, color: C.gray });
+        d.text('AMOUNT (EGP)', cx + colW, yh, { font: 'F1', size: 7, color: C.gray, align: 'right' });
+        d.line(cx, yh + 5, cx + colW, yh + 5, { color: C.softgold, width: 0.6 });
+
+        var rry = yh + 21;
+        for (var q = 0; q < slice.length; q++) {
+          var row = slice[q];
+          var label = row.kind === 'down' ? 'DP' : row.kind === 'second' ? '2nd' : String(row.no);
+          if (!DARK && q % 2 === 0) d.rect(cx, rry - 8, colW, 15.5, { fill: C.rowAlt });
+          d.text(label, cx, rry, { font: 'F1', size: 7.8, color: C.gray });
+          d.text(fmtDate(row.date), cx + 32, rry, { font: 'F1', size: 8.3, color: C.ink });
+          d.text(fmtMoney(row.amount), cx + colW, rry, { font: 'F2', size: 8.3, color: C.ink, align: 'right' });
+          rry += 15.5;
+        }
+      }
+
+      /* لو الجدول أطول من عمودين، نكمّل في صفحة تانية بنفس الخطة */
+      var tyTot = 120 + 21 + perColS * 15.5 + 12;
+      if (tyTot < 760) {
+        d.line(M, tyTot, RIGHT, tyTot, { color: DARK ? C.softgold : C.rule, width: 0.6 });
+        d.text('Down payment and the after-3-months payment are included in the schedule above.',
+               M, tyTot + 14, { font: 'F1', size: 7.6, color: C.gray });
+        var firstRow = rows[0], lastRow = rows[rows.length - 1];
+        d.text(rows.length + ' payments in total, from ' + fmtDate(firstRow.date) + ' to ' + fmtDate(lastRow.date) + '.',
+               M, tyTot + 26, { font: 'F1', size: 7.6, color: C.soft });
+      }
+
+      footer(d, pageNoS, totalPages);
     });
 
     return d.toBytes();

@@ -353,13 +353,31 @@
     return c;
   }
 
+  async function logoAsset(theme) {
+    var plain = imageAsset(LOGO);
+    if (!plain || theme !== 'dark') return plain;
+    try {
+      var lg = await loadImage(LOGO);
+      if (!lg) return plain;
+      var lc = whiteLogoCanvas(lg, 470);
+      var c = document.createElement('canvas');
+      c.width = lc.width; c.height = lc.height;
+      var g = c.getContext('2d');
+      g.fillStyle = '#0E0D0B'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(lc, 0, 0);
+      var a = imageAsset(c.toDataURL('image/jpeg', 0.92));
+      a.chip = false;
+      return a;
+    } catch (e) { return plain; }
+  }
+
   async function heroAsset(uri, theme, planCount) {
     var plain = imageAsset(uri);
     if (!plain || theme !== 'dark') return plain;
     try {
       var im = await loadImage(uri);
       if (!im) return plain;
-      var heroH = (planCount >= 4) ? 190 : (planCount === 3 ? 214 : 248);
+      var heroH = 320;                      /* شريط الصورة تحت صفحة 1، لآخر الصفحة */
       var aspect = 595.28 / heroH;
       var sh = im.naturalHeight, sw = Math.round(sh * aspect);
       if (sw > im.naturalWidth) { sw = im.naturalWidth; sh = Math.round(sw / aspect); }
@@ -380,13 +398,11 @@
       top.addColorStop(1, 'rgba(14,13,11,0)');
       g.fillStyle = top; g.fillRect(0, 0, sw, Math.round(sh * 0.46));
 
-      if (LOGO) {
-        var lg = await loadImage(LOGO);
-        if (lg) {
-          var lc = whiteLogoCanvas(lg, sw * 0.20);
-          g.drawImage(lc, Math.round(sw * 0.062), Math.round(sh * 0.075));
-        }
-      }
+      /* الصورة تحت الصفحة، فمش محتاجة تعتيم تحت: بس تلاشي بسيط من فوق عشان تندمج */
+      var fade = g.createLinearGradient(0, 0, 0, sh * 0.18);
+      fade.addColorStop(0, 'rgba(14,13,11,0.85)');
+      fade.addColorStop(1, 'rgba(14,13,11,0)');
+      g.fillStyle = fade; g.fillRect(0, 0, sw, Math.round(sh * 0.18));
       return imageAsset(c.toDataURL('image/jpeg', 0.9));
     } catch (e) { return plain; }
   }
@@ -907,7 +923,7 @@
       showCode: state.showCode,
       theme: state.theme,
       hero: await heroAsset(heroFor(p, u), state.theme, plans.filter(function (x) { return x && x.price; }).length),
-      logo: imageAsset(LOGO),
+      logo: await logoAsset(state.theme),
       qr: imageAsset(IMAGES['qr-whatsapp']),
       anyManual: plans.some(function (x) { return x.manual; }),
       masterPlan: masterPlanFor(p, u),
