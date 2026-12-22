@@ -32,11 +32,14 @@ var PlanMatch = (function () {
 
   function near(a, b) { return Math.abs(Number(a) - Number(b)) < 0.5; }
 
-  /* De Joya 4: الدور + المساحة، مع التحقق من نوع المبنى (المرايا مش مغطاة) */
+  /* De Joya 4: الدور + المساحة + نوع المبنى (المرايا بتاخد نفس الخطة معكوسة) */
   function matchDJ4(set, unit) {
     var info = parseDJ4(unit.code);
     if (!info) return [];
-    if (set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(info.btype) < 0) return [];
+    var bt = info.btype;
+    var mirror = /M$/.test(bt);
+    var base = bt.replace(/M$/, '');
+    if (set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(base) < 0) return [];
 
     var floors;
     if (unit.floor === 'Sixth-Seventh') floors = ['Sixth', 'Seventh'];   // دوبلكس: دورين
@@ -45,10 +48,14 @@ var PlanMatch = (function () {
     var out = [];
     for (var i = 0; i < floors.length; i++) {
       var cands = set.plans.filter(function (p) {
-        return p.floor === floors[i] && near(p.area, unit.area);
+        return (p.t || 'B') === base && p.floor === floors[i] && near(p.area, unit.area);
       });
-      if (cands.length === 1) out.push(cands[0]);
-      else if (cands.length > 1) return [];        // مش مؤكد
+      if (cands.length === 1) {
+        var hit = {};
+        for (var k in cands[0]) if (Object.prototype.hasOwnProperty.call(cands[0], k)) hit[k] = cands[0][k];
+        hit.mirror = mirror;
+        out.push(hit);
+      } else if (cands.length > 1) return [];        // مش مؤكد
     }
     return out;
   }

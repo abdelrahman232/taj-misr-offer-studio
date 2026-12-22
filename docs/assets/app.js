@@ -1155,13 +1155,18 @@
         bytes: asset.bytes, w: asset.w, h: asset.h,
         pos: mpos,
         title: m.floor + ' Floor Plan · ' + (m.label || ''),
+        mirror: false,   /* الفليب الكامل بيقلب نص الورقة كمان — بيتقص على الرسم بس بعدين */
         caption: mpos
           ? 'The drawing is cropped to this unit\'s own shop on the developer\'s ' + (m.label || '') + ' ' +
             m.floor + ' sheet, shown as supplied. The locator shows where the crop sits on the whole sheet.'
-          : m.area
-            ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
-            : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
-              (state.showCode ? ' · the unit code is printed on the sheet.' : '')
+          : (m.mirror
+              ? 'Mirrored layout · this unit is the mirror of the ' + (m.label ? m.label + ' ' : '') + m.floor +
+                ' type: same layout and same ' + fmt(m.area) + ' m², handed the other way. ' +
+                'The developer\'s drawing is shown unflipped.'
+              : (m.area
+                  ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
+                  : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
+                    (state.showCode ? ' · the unit code is printed on the sheet.' : '')))
       });
     }
 

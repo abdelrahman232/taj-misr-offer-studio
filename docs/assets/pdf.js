@@ -178,8 +178,11 @@ var OfferPDF = (function () {
     this.rect(x - pad, y - pad, w + pad * 2, h + pad * 2, { stroke: C.panelStroke, lineWidth: 0.6 });
   };
 
-  Doc.prototype.image = function (name, x, y, w, h) {
-    this._op('q ' + num(w) + ' 0 0 ' + num(h) + ' ' + num(x) + ' ' + num(H - y - h) + ' cm /' + name + ' Do Q');
+  Doc.prototype.image = function (name, x, y, w, h, flipX) {
+    var m = flipX
+      ? ('-' + num(w) + ' 0 0 ' + num(h) + ' ' + num(x + w) + ' ' + num(H - y - h))
+      : (num(w) + ' 0 0 ' + num(h) + ' ' + num(x) + ' ' + num(H - y - h));
+    this._op('q ' + m + ' cm /' + name + ' Do Q');
   };
 
   /* صورة مقصوصة: بترسم الجزء (sx,sy,sw,sh) من الصورة — بإحداثيات نسبية من فوق شمال —
@@ -848,7 +851,7 @@ var OfferPDF = (function () {
         d.rect(dx2, dy2, dw2, dh2, { stroke: C.rule, lineWidth: 0.5 });
         p._crop = { sx: sx, sy: sy, sw: sw, sh: sh };
       } else {
-        d.image('Plan' + i, dx2, dy2, dw2, dh2);
+        d.image('Plan' + i, dx2, dy2, dw2, dh2, !!p.mirror);
       }
 
       /* علامة الوحدة: دايرة ذهبي + تاج بكود الوحدة، فوق رسم المطوّر من غير أي تعديل عليه */
