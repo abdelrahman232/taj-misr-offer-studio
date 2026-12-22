@@ -40,7 +40,50 @@ p{margin:0}
   display:grid;grid-template-columns:minmax(400px,520px) 1fr;gap:20px;
   padding:20px 24px 70px;align-items:start;max-width:1500px;margin:0 auto;
 }
-@media (max-width:980px){ .layout{grid-template-columns:1fr} }
+@media (max-width:700px){
+  .topbar{flex-wrap:wrap;padding:10px 14px;gap:8px;position:static}
+  .brand{flex:1 1 100%;min-width:0;gap:10px}
+  .brand img{height:38px}
+  .brand-text h1{font-size:18px}
+  .brand-text p{font-size:12px}
+  .topbar-meta{width:100%;justify-content:space-between;gap:8px;font-size:12px}
+  #dataStamp{white-space:normal;text-align:right}
+}
+html,body{max-width:100%;overflow-x:hidden}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;padding:14px 14px 90px}
+  #offerBody{left:0;right:0;width:100%;box-sizing:border-box}
+  #offerBody *{min-width:0}
+  .facts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .prows{display:block;overflow-x:auto}
+  .plan-cards,.place-card,.preview-table{max-width:100%}
+  /* القايمة مش بتفضل ملزوقة فوق الأوفر: صفحة واحدة تحت التانية */
+  .panel-search{position:static;max-height:none;overflow:visible}
+  /* الأوفر بيبقى شيت كامل الشاشة لما تتختار وحدة */
+  #offerBody{
+    position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;
+    background:var(--white);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:0 14px 40px;
+  }
+  body.sheet-open{overflow:hidden}
+  .sheet-close{
+    position:sticky;top:0;z-index:61;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 0;background:var(--white);border-bottom:1px solid var(--line);margin-bottom:12px;
+  }
+  .sheet-close button{
+    font:inherit;font-size:15px;font-weight:700;color:#151310;background:#f1ede2;border:0;
+    border-radius:10px;padding:10px 16px;cursor:pointer;
+  }
+  .sheet-close .muted{color:#8a8378}
+  .unit-head{flex-wrap:wrap;gap:8px}
+  .unit-head #uStatus{flex:0 0 auto}
+  /* زرار التحميل يفضل في متناول الإيد */
+  #offerBody .actions{
+    position:sticky;bottom:0;background:var(--white);padding:10px 0 14px;
+    box-shadow:0 -8px 16px rgba(0,0,0,.07);
+  }
+}
+@media (min-width:981px){ .sheet-close{display:none} }
 
 .panel{
   background:var(--white);border:1px solid var(--line);border-radius:14px;

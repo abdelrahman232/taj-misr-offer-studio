@@ -680,6 +680,8 @@
 
     $('emptyState').hidden = true;
     $('offerBody').hidden = false;
+    document.body.classList.add('sheet-open');
+    if ($('sheetTitle')) $('sheetTitle').textContent = 'أوفر ' + unit.code;
     renderUnit();
     renderPlaceCard();
     updatePdfHint();
@@ -1503,6 +1505,12 @@
     if ($('btnPlaceExport')) $('btnPlaceExport').addEventListener('click', function () { exportPositions(); });
 
     $('btnPdf').addEventListener('click', function () { download(); });
+    if ($('btnSheetClose')) $('btnSheetClose').addEventListener('click', function () {
+      $('offerBody').hidden = true;
+      $('emptyState').hidden = false;
+      document.body.classList.remove('sheet-open');
+      renderList();
+    });
     $('btnPreview').addEventListener('click', function () { preview(); });
   }
 
