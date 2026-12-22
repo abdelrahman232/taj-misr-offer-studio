@@ -546,6 +546,22 @@
       ul.insertAdjacentHTML('beforeend', '<li class="list-more">معروض ' + shown.length + ' من ' + list.length + ' — ضيّق الفلاتر أكتر</li>');
     }
 
+    /* الوحدة المختارة تفضل ظاهرة حتى لو مكانها بعد أول ٢٠٠ صف */
+    if (state.selected) {
+      var su = state.selected.unit;
+      var inside = shown.some(function (x) { return x === su; });
+      if (!inside) {
+        var sp = unitPrice(su);
+        var ssub = [su.area ? fmt(su.area) + ' م²' : '', su.floor ? 'دور ' + su.floor : '', su.view || '', su.type || '']
+          .filter(Boolean).join(' · ');
+        ul.insertAdjacentHTML('afterbegin',
+          '<li class="sel pinned"><span class="l1">' + esc(su.code) + '</span>' +
+          '<span class="price">' + (sp ? fmt(sp) : '—') + '</span>' +
+          '<span class="l2">' + esc(ssub) + '</span>' +
+          '<span class="st">' + esc(su.status) + '</span></li>');
+      }
+    }
+
     Array.prototype.forEach.call(ul.querySelectorAll('li[data-i]'), function (li) {
       li.addEventListener('click', function () {
         var u = shown[+li.getAttribute('data-i')];
@@ -640,8 +656,22 @@
   }
 
   /* ---------- اختيار وحدة ---------- */
+  /* اختيار وحدة بيمسح الفلاتر كلها — القايمة ترجع كاملة والوحدة المختارة تبان فيها */
+  function clearFilters() {
+    state.status = '__all';
+    state.areaMin = state.areaMax = null;
+    state.floor = state.view = state.type = '';
+    if ($('statusFilter')) $('statusFilter').value = '__all';
+    if ($('areaMin')) $('areaMin').value = '';
+    if ($('areaMax')) $('areaMax').value = '';
+    if ($('floorFilter')) $('floorFilter').value = '';
+    if ($('viewFilter')) $('viewFilter').value = '';
+    if ($('typeFilter')) $('typeFilter').value = '';
+  }
+
   function selectUnit(project, unit) {
     state.selected = { project: project, unit: unit };
+    clearFilters();
     state.planStates = {};
     allowedKeys(project, unit).forEach(function (k) {
       state.planStates[k] = defaultPlanState(project, unit, k);
@@ -1315,29 +1345,77 @@
     });
   }
 
+  /* الفلاتر بتحكم القايمة بس. الوحدة المختارة بتتصدّر دايماً —
+     الحاجة الوحيدة اللي تمنع التصدير هي إن مفيش سعر للخطة المختارة. */
   async function download() {
     var btn = $('btnPdf');
     var old = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'بيجهّز الملف…'; }
+    var hint0 = $('pdfHint');
+    if (hint0) { hint0.className = 'hint'; hint0.textContent = 'بنجهّز الملف… الرسمات بتتحمّل، ثانية أو اتنين.'; }
     var bytes = null;
     try { bytes = await buildPdf(); } catch (e) { bytes = null; }
-    if (btn) { btn.disabled = false; btn.textContent = old; }
-    if (!bytes) { offerPlans(state.selected.project, state.selected.unit); return; }
+    finally {
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+    }
+    if (!bytes) {
+      if (state.selected) offerPlans(state.selected.project, state.selected.unit);
+      return;
+    }
     var blob = new Blob([bytes], { type: 'application/pdf' });
     var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = fileName();
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    var name = fileName();
+
+    /* متصفح عادي: تحميل مباشر. ويب فيو (تطبيق الموبايل): تاب جديد بعرض الملف. */
+    var inApp = /Instinct|wv\)|; wv/i.test(navigator.userAgent || '');
+    if (!inApp) {
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a);
+      try { a.click(); } catch (e) {}
+      a.remove();
+    }
+    showOpenFallback(url, name, inApp);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+  }
+
+  /* سطر صغير تحت الزرار: يفتح الملف في تاب جديد لو التحميل ما اشتغلش */
+  function showOpenFallback(url, name, autoOpen) {
+    var hint = $('pdfHint');
+    if (!hint) return;
+    hint.className = 'hint plan-ok';
+    hint.innerHTML = 'الملف جاهز. لو التحميل ما بدأش، ' +
+      '<button type="button" class="link" id="pdfOpen">افتح الملف في تاب جديد</button> ' +
+      'وسجّله من هناك.';
+    var b = document.getElementById('pdfOpen');
+    if (b) b.addEventListener('click', function () {
+      var w = window.open(url, '_blank');
+      if (!w) hint.innerHTML = 'المتصفح منع فتح التاب. جرّب من زرار «معاينة».';
+    });
+    if (autoOpen) {
+      var w = window.open(url, '_blank');
+      if (w) hint.innerHTML = 'الملف اتفتح في تاب جديد — احفظه أو شاركه من هناك.';
+    }
   }
 
   async function preview() {
-    var bytes = await buildPdf();
-    if (!bytes) { offerPlans(state.selected.project, state.selected.unit); return; }
+    /* التاب بيتفتح جوه نفس ضغطة الزرار، وبعدين بيتحط فيه الملف */
+    var win = window.open('', '_blank');
+    if (win) {
+      try { win.document.write('<p style="font:16px system-ui;padding:24px">بيجهّز المعاينة…</p>'); } catch (e) {}
+    }
+    var bytes = null;
+    try { bytes = await buildPdf(); } catch (e) { bytes = null; }
+    if (!bytes) {
+      if (win) win.close();
+      if (state.selected) offerPlans(state.selected.project, state.selected.unit);
+      return;
+    }
     var blob = new Blob([bytes], { type: 'application/pdf' });
     var url = URL.createObjectURL(blob);
-    window.open(url, '_blank');
-    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    if (win) { try { win.location.href = url; } catch (e) { window.open(url, '_blank'); } }
+    else window.open(url, '_blank');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
   }
 
   /* ---------- ربط الأحداث ---------- */
