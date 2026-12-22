@@ -292,3 +292,8 @@ button.small { font-size:14px; padding: 6px 10px; }
 .seg-shell .seg-label{font-size:13px}
 .seg-shell .seg-btn{font-size:13.5px;padding:7px 12px}
 .seg-shell .seg-btn.active{background:var(--ink);color:var(--paper)}
+
+/* أكواد الوحدات تتكتب LTR معزولة عن اتجاه الصفحة */
+bdi[dir="ltr"]{unicode-bidi:isolate}
+#codeSearch{direction:ltr;text-align:right}
+#uSub bdi,#sheetTitle bdi,.l1 bdi,.code bdi,.facts dd bdi{unicode-bidi:isolate}

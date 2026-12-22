@@ -35,6 +35,15 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  /* كود الوحدة يتكتب LTR معزول — صفحة عربي كانت بتقلب 16/B-86 لـ B-86/16 */
+  function codeHTML(c) { return '<bdi dir="ltr" style="unicode-bidi:isolate">' + esc(c) + '</bdi>'; }
+  function setCodeText(el, c) {
+    if (!el) return;
+    el.textContent = c;
+    el.setAttribute('dir', 'ltr');
+    el.style.unicodeBidi = 'isolate';
+    el.style.display = 'inline-block';
+  }
   var fmt = PLANS.fmt;
 
   function projectById(id) {
@@ -294,7 +303,7 @@
       mark.hidden = false;
       mark.style.left = (pos.x * 100) + '%';
       mark.style.top = (pos.y * 100) + '%';
-      if (tag) tag.textContent = u.code;
+      if (tag) setCodeText(tag, u.code);
       if (st) st.textContent = 'العلامة متسجلة';
       if (hint) { hint.textContent = 'العلامة محفوظة للوحدة دي وهتطلع في كل أوفر. دوس على أي مكان تاني على الخطة لو عايز تنقلها.'; hint.className = 'hint plan-ok'; }
       if (clrBtn) clrBtn.hidden = false;
@@ -535,7 +544,7 @@
         .filter(Boolean).join(' · ');
       var sel = state.selected && state.selected.unit === u ? ' class="sel"' : '';
       return '<li data-i="' + i + '"' + sel + '>' +
-             '<span class="l1">' + esc(u.code) + '</span>' +
+             '<span class="l1">' + codeHTML(u.code) + '</span>' +
              '<span class="price">' + (price ? fmt(price) : '—') + '</span>' +
              '<span class="l2">' + esc(sub) + '</span>' +
              '<span class="st">' + esc(u.status) + '</span>' +
@@ -555,7 +564,7 @@
         var ssub = [su.area ? fmt(su.area) + ' م²' : '', su.floor ? 'دور ' + su.floor : '', su.view || '', su.type || '']
           .filter(Boolean).join(' · ');
         ul.insertAdjacentHTML('afterbegin',
-          '<li class="sel pinned"><span class="l1">' + esc(su.code) + '</span>' +
+          '<li class="sel pinned"><span class="l1">' + codeHTML(su.code) + '</span>' +
           '<span class="price">' + (sp ? fmt(sp) : '—') + '</span>' +
           '<span class="l2">' + esc(ssub) + '</span>' +
           '<span class="st">' + esc(su.status) + '</span></li>');
@@ -587,7 +596,7 @@
       host.parentNode.insertBefore(el, host.nextSibling);
     }
     el.hidden = false;
-    el.innerHTML = '<span>الوحدة المفتوحة <b>' + esc(u.code) + '</b> (' + esc(u.status) +
+    el.innerHTML = '<span>الوحدة المفتوحة <b>' + codeHTML(u.code) + '</b> (' + esc(u.status) +
       ') خارج الفلاتر الحالية — مش ظاهرة في القايمة.</span>' +
       '<button type="button" class="link" id="filterWarnClose">اقفلها</button>';
     var btn = document.getElementById('filterWarnClose');
@@ -623,16 +632,16 @@
     box.hidden = false;
     if (!hits.length) {
       box.innerHTML = '<div class="none">' + (hidden
-        ? 'مفيش وحدة بالكود «' + esc(q) + '» مطابقة للفلاتر الحالية. فيه ' + hidden +
+        ? 'مفيش وحدة بالكود «' + codeHTML(q) + '» مطابقة للفلاتر الحالية. فيه ' + hidden +
           ' وحدة بالكود ده بس خارج الفلاتر — غيّر الحالة أو امسح الفلاتر.'
-        : 'مفيش كود فيه «' + esc(q) + '». جرّب جزء من الكود بس، زي T-01.') + '</div>';
+        : 'مفيش كود فيه «' + codeHTML(q) + '». جرّب جزء من الكود بس، زي ' + codeHTML('T-01') + '.') + '</div>';
       return;
     }
     box.innerHTML = hits.map(function (h, i) {
       var u = h.row.unit, p = h.row.project;
       var price = unitPrice(u);
       return '<div class="row" data-i="' + i + '">' +
-             '<div><div class="code">' + esc(u.code) + '</div>' +
+             '<div><div class="code">' + codeHTML(u.code) + '</div>' +
              '<div class="meta">' + esc(p.name) + ' · ' + esc(u.area ? fmt(u.area) + ' م²' : '') +
              (u.status !== 'Available' ? ' · ' + esc(u.status) : '') + '</div></div>' +
              '<div class="price" style="font-weight:700;color:#a9853f">' + (price ? fmt(price) : '—') + '</div>' +
@@ -681,7 +690,7 @@
     $('emptyState').hidden = true;
     $('offerBody').hidden = false;
     document.body.classList.add('sheet-open');
-    if ($('sheetTitle')) $('sheetTitle').textContent = 'أوفر ' + unit.code;
+    if ($('sheetTitle')) $('sheetTitle').innerHTML = 'أوفر ' + codeHTML(unit.code);
     renderUnit();
     renderPlaceCard();
     updatePdfHint();
@@ -695,7 +704,7 @@
     $('uTitle').textContent = p.name;
     var bits = [u.area ? fmt(u.area) + ' م²' : '', u.type || '', u.floor ? 'دور ' + u.floor : '', u.view || '']
       .filter(Boolean).join(' · ');
-    $('uSub').textContent = 'كود ' + u.code + (bits ? ' · ' + bits : '');
+    $('uSub').innerHTML = 'كود ' + codeHTML(u.code) + (bits ? ' · ' + esc(bits) : '');
     var badge = $('uStatus');
     badge.textContent = u.status;
     badge.className = 'badge' + (u.status === 'Available' ? '' : (u.status === 'Contracted' || u.status === 'Block') ? ' no' : ' off');
@@ -711,7 +720,8 @@
       ['الحالة', u.status]
     ];
     $('uFacts').innerHTML = facts.map(function (f) {
-      return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>';
+      var v = (f[0] === 'كود الوحدة') ? codeHTML(f[1]) : esc(f[1]);
+      return '<div><dt>' + esc(f[0]) + '</dt><dd>' + v + '</dd></div>';
     }).join('');
 
     var matched = (window.PlanMatch ? PlanMatch.forUnit(p.id, u) : []);
@@ -1330,7 +1340,13 @@
       hint.textContent = 'الوحدة دي مفيهاش أي سعر في الشيت — اكتب السعر بيدك في الخطة اللي عايزها، وبعدها الملف هيطلع.';
       return;
     }
-    hint.appendChild(document.createTextNode('الوحدة ' + u.code + ' مفيهاش سعر للخطة المختارة. عندها سعر في: '));
+    hint.appendChild(document.createTextNode('الوحدة '));
+    var codeEl = document.createElement('bdi');
+    codeEl.setAttribute('dir', 'ltr');
+    codeEl.style.unicodeBidi = 'isolate';
+    codeEl.textContent = u.code;
+    hint.appendChild(codeEl);
+    hint.appendChild(document.createTextNode(' مفيهاش سعر للخطة المختارة. عندها سعر في: '));
     opts.forEach(function (o, i) {
       if (i) hint.appendChild(document.createTextNode(' · '));
       var b = document.createElement('button');
