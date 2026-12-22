@@ -719,13 +719,14 @@ var OfferPDF = (function () {
       var lh = lw * master.h / master.w;
       var lx = M, ly = 122;
 
-      /* من غير تكبير: الخطة تاخد طول الصفحة المتاح، وتتوسّط */
+      /* من غير تكبير: الخطة تاخد عرض الصفحة كلها تقريباً، وتقعد على طول تحت الشريط،
+         والكابشن يلزق فيها — مفيش فراغ فوق ولا تحت غير هامش الصفحة */
       if (!zoom) {
-        var maxH = 700 - ly;
-        if (lh > maxH) { lh = maxH; lw = lh * master.w / master.h; }
+        var mpW = W - 24, mpH = 646 - ly - 34;
+        lw = mpW; lh = lw * master.h / master.w;
+        if (lh > mpH) { lh = mpH; lw = lh * master.w / master.h; }
         lx = M + ((RIGHT - M) - lw) / 2;
-        /* نوسّط الخطة والكابشن في نص الصفحة بدل ما يبقى فاضي تحت */
-        ly = 104 + Math.max(0, (636 - (lh + 74)) / 2);
+        ly = 118;
       }
       d.panel(lx, ly, lw, lh);
       d.image('Master', lx, ly, lw, lh);
@@ -818,13 +819,13 @@ var OfferPDF = (function () {
       });
       var capH = capLines.length * 10;
       var factsH = 62;
-      /* ارتفاع الرسم بياخد اللي فاضل بعد الكابشن وبيانات الوحدة، فالرسمة الطويلة تفضل جوه الصفحة */
-      var availW2 = W, availH2 = 646 - (capH ? 16 + capH : 0) - factsH, top2 = 124;
+      /* الرسم بياخد عرض الصفحة كلها تقريباً، والبلوك كله (رسم + كابشن + بيانات) بيقعد
+         على طول تحت الشريط — مفيش فراغ فوق الرسم ولا تحته */
+      var availW2 = W - 24, availH2 = 646 - 124 - (capH ? 16 + capH : 0) - factsH, top2 = 124;
       var scale2 = Math.min(availW2 / p.w, availH2 / p.h);
       var dw2 = p.w * scale2, dh2 = p.h * scale2;
       var dx2 = (W - dw2) / 2;
-      var blockH = dh2 + (capH ? 16 + capH : 0) + factsH;
-      var dy2 = top2 + Math.max(0, (646 - blockH) / 2);
+      var dy2 = top2;
 
       d.panel(dx2, dy2, dw2, dh2);
       d.image('Plan' + i, dx2, dy2, dw2, dh2);
@@ -849,7 +850,7 @@ var OfferPDF = (function () {
         }
       }
 
-      var capY = dy2 + dh2 + (DARK ? 26 : 16);
+      var capY = dy2 + dh2 + (DARK ? 18 : 12);
       capLines.forEach(function (l) {
         if (l === null) { capY += 4; return; }
         d.text(l, M, capY, { font: 'F1', size: 8, color: C.gray });
