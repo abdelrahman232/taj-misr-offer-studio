@@ -182,6 +182,16 @@ var OfferPDF = (function () {
     this._op('q ' + num(w) + ' 0 0 ' + num(h) + ' ' + num(x) + ' ' + num(H - y - h) + ' cm /' + name + ' Do Q');
   };
 
+  /* صورة مقصوصة: بترسم الجزء (sx,sy,sw,sh) من الصورة — بإحداثيات نسبية من فوق شمال —
+     جوه المستطيل (dx,dy,dw,dh)، والباقي بيتقص بالـ clip */
+  Doc.prototype.imageCrop = function (name, sx, sy, sw, sh, dx, dy, dw, dh) {
+    var fw = dw / sw, fh = dh / sh;
+    var X = dx - sx * fw;
+    var Ytop = dy - sy * fh;
+    this._op('q ' + num(dx) + ' ' + num(H - dy - dh) + ' ' + num(dw) + ' ' + num(dh) + ' re W n');
+    this._op(num(fw) + ' 0 0 ' + num(fh) + ' ' + num(X) + ' ' + num(H - Ytop - fh) + ' cm /' + name + ' Do Q');
+  };
+
   Doc.prototype.wrap = function (text, font, size, maxW) {
     var words = String(text).split(/\s+/), lines = [], line = '';
     for (var i = 0; i < words.length; i++) {
@@ -814,7 +824,7 @@ var OfferPDF = (function () {
       var caps = Array.isArray(p.caption) ? p.caption : (p.caption ? [p.caption] : []);
       var capLines = [];
       caps.forEach(function (line) {
-        d.wrap(line, 'F1', 8, W).forEach(function (l) { capLines.push(l); });
+        d.wrap(line, 'F1', 8, RIGHT - M).forEach(function (l) { capLines.push(l); });
         capLines.push(null);
       });
       var capH = capLines.length * 10;
@@ -828,7 +838,18 @@ var OfferPDF = (function () {
       var dy2 = top2;
 
       d.panel(dx2, dy2, dw2, dh2);
-      d.image('Plan' + i, dx2, dy2, dw2, dh2);
+      if (p.pos) {
+        /* الصفحة بتقص على دكان الوحدة نفسه، والكود بيطلع كبير — واللوكيتور بيوضّح مكان القص */
+        var sw = 0.2;
+        var sh = sw * (p.w / p.h) * (dh2 / dw2);
+        var sx = Math.min(Math.max(p.pos[0] - sw / 2, 0), 1 - sw);
+        var sy = Math.min(Math.max(p.pos[1] - sh / 2, 0), 1 - sh);
+        d.imageCrop('Plan' + i, sx, sy, sw, sh, dx2, dy2, dw2, dh2);
+        d.rect(dx2, dy2, dw2, dh2, { stroke: C.rule, lineWidth: 0.5 });
+        p._crop = { sx: sx, sy: sy, sw: sw, sh: sh };
+      } else {
+        d.image('Plan' + i, dx2, dy2, dw2, dh2);
+      }
 
       /* علامة الوحدة: دايرة ذهبي + تاج بكود الوحدة، فوق رسم المطوّر من غير أي تعديل عليه */
       if (p.mark) {
@@ -872,6 +893,17 @@ var OfferPDF = (function () {
       for (var pfi = 0; pfi < pfl.length; pfi++) {
         d.text(pfl[pfi], pfx[pfi], pfy + 16, { font: 'F1', size: 6.2, color: C.gray });
         d.text(String(pfv[pfi]), pfx[pfi], pfy + 29, { font: 'F2', size: 9, color: C.ink });
+      }
+
+      /* اللوكيتور: الورقة الكاملة صغيرة في الركن، ومستطيل بيوضّح مكان القص */
+      if (p._crop) {
+        var lw3 = 236, lh3 = lw3 * p.h / p.w;
+        var lx3 = RIGHT - lw3, ly3 = Math.min(pfy + 96, 646 - lh3 - 18);
+        d.text('WHERE THIS CROP SITS ON THE SHEET', lx3, ly3 - 12, { font: 'F1', size: 6.2, color: C.gray });
+        d.panel(lx3, ly3, lw3, lh3);
+        d.image('Plan' + i, lx3, ly3, lw3, lh3);
+        d.rect(lx3 + p._crop.sx * lw3, ly3 + p._crop.sy * lh3,
+               p._crop.sw * lw3, p._crop.sh * lh3, { stroke: C.gold, lineWidth: 1.2 });
       }
 
       footer(d, pageNo, totalPages);

@@ -1047,11 +1047,17 @@
     var plan = plans[0];
     if (!plan) {
       box.innerHTML = '';
-      $('previewNote').textContent = 'مفيش خطة داخلة في الأوفر';
-      $('btnPdf').disabled = true;
+      var opts = state.selected ? planOptions(state.selected.project, state.selected.unit) : [];
+      $('previewNote').textContent = !state.selected ? 'اختار وحدة الأول'
+        : opts.length
+          ? 'الوحدة دي مفيهاش سعر للخطة المختارة — ليها سعر في: ' + opts.map(function (o) { return o.label; }).join(' · ')
+          : 'الوحدة دي مفيهاش أي سعر في الشيت — اكتب السعر بيدك';
+      $('btnPdf').disabled = false;
+      if (state.selected && opts.length) offerPlans(state.selected.project, state.selected.unit);
       return;
     }
     $('btnPdf').disabled = false;
+    updatePdfHint();
     var rows = plan.rows;
     var head = '<tr><th>#</th><th>الاستحقاق</th><th>البيان</th><th>المبلغ</th></tr>';
     var body = '';
@@ -1104,13 +1110,18 @@
       var uri = await loadPlanImage(m);
       if (!uri) continue;
       var asset = imageAsset(uri);
+      var mpos = (m.pos && m.pos[u.code]) || null;
       planPages.push({
         bytes: asset.bytes, w: asset.w, h: asset.h,
+        pos: mpos,
         title: m.floor + ' Floor Plan · ' + (m.label || ''),
-        caption: m.area
-          ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
-          : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
-            (state.showCode ? ' · the unit code is printed on the sheet.' : '')
+        caption: mpos
+          ? 'The drawing is cropped to this unit\'s own shop on the developer\'s ' + (m.label || '') + ' ' +
+            m.floor + ' sheet, shown as supplied. The locator shows where the crop sits on the whole sheet.'
+          : m.area
+            ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
+            : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
+              (state.showCode ? ' · the unit code is printed on the sheet.' : '')
       });
     }
 
@@ -1184,6 +1195,46 @@
     return state.theme;
   }
 
+  /* الوحدة دي مفيهاش سعر للخطة المختارة؟ نقول له الخطط اللي ليها سعر ونديله زرار يختار منها */
+  var PLAN_LABEL_AR = { y15: '15 سنة', y10: '10 سنين', y8: '8 سنين', y4: '4 سنين', y7: '7 سنين', cash: 'كاش' };
+
+  function planOptions(p, u) {
+    var out = [];
+    ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].forEach(function (k) {
+      if (!PLANS.planAllowed(p.id, k)) return;
+      var st = defaultPlanState(p, u, k);
+      if (st && st.price > 0) out.push({ k: k, label: PLAN_LABEL_AR[k] || k });
+    });
+    return out;
+  }
+
+  function offerPlans(p, u) {
+    var hint = $('pdfHint');
+    if (!hint || !p || !u) return;
+    var opts = planOptions(p, u);
+    hint.textContent = '';
+    if (!opts.length) {
+      hint.textContent = 'الوحدة دي مفيهاش أي سعر في الشيت — اكتب السعر بيدك في الخطة اللي عايزها، وبعدها الملف هيطلع.';
+      return;
+    }
+    hint.appendChild(document.createTextNode('الوحدة ' + u.code + ' مفيهاش سعر للخطة المختارة. عندها سعر في: '));
+    opts.forEach(function (o, i) {
+      if (i) hint.appendChild(document.createTextNode(' · '));
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'خطة ' + o.label;
+      b.style.cssText = 'margin:0 2px;padding:1px 8px;border:1px solid #c9a227;border-radius:10px;' +
+                        'background:transparent;color:inherit;font:inherit;cursor:pointer;';
+      b.addEventListener('click', function () {
+        includeOnly([o.k]);
+        renderPlanCards();
+        updatePdfHint();
+        download();
+      });
+      hint.appendChild(b);
+    });
+  }
+
   async function download() {
     var btn = $('btnPdf');
     var old = btn ? btn.textContent : '';
@@ -1191,7 +1242,7 @@
     var bytes = null;
     try { bytes = await buildPdf(); } catch (e) { bytes = null; }
     if (btn) { btn.disabled = false; btn.textContent = old; }
-    if (!bytes) { if ($('pdfHint')) $('pdfHint').textContent = 'مش قادر أطلع الملف للوحدة دي.'; return; }
+    if (!bytes) { offerPlans(state.selected.project, state.selected.unit); return; }
     var blob = new Blob([bytes], { type: 'application/pdf' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -1202,7 +1253,7 @@
 
   async function preview() {
     var bytes = await buildPdf();
-    if (!bytes) return;
+    if (!bytes) { offerPlans(state.selected.project, state.selected.unit); return; }
     var blob = new Blob([bytes], { type: 'application/pdf' });
     var url = URL.createObjectURL(blob);
     window.open(url, '_blank');
