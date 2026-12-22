@@ -97,44 +97,34 @@
 
       <dl class="facts" id="uFacts"></dl>
 
-      <div class="prices" id="uPrices"></div>
       <p class="hint" id="planNote"></p>
 
-      <h3 class="section-title">نظام التقسيط</h3>
-      <div class="plan-tabs" id="planTabs"></div>
-
-      <div class="custom-plan" id="customPlan" hidden>
-        <div class="field">
-          <label for="cBase">سعر الأساس</label>
-          <select id="cBase"></select>
+      <div class="place-card">
+        <div class="place-head">
+          <h3 class="section-title">مكان الوحدة على الخطة</h3>
+          <span class="muted" id="placeState">—</span>
         </div>
-        <div class="field">
-          <label for="cDown">مقدم %</label>
-          <input id="cDown" type="number" step="0.5" min="0" max="100" value="5">
+        <p class="hint" id="placeHint"></p>
+        <div id="placeWrap" class="place-wrap" hidden>
+          <img id="placeImg" alt="خطة المشروع">
+          <div id="placeMark" class="place-mark" hidden><span id="placeMarkTag">—</span></div>
         </div>
-        <div class="field">
-          <label for="cSecond">بعد ٣ شهور %</label>
-          <input id="cSecond" type="number" step="0.5" min="0" max="100" value="5">
-        </div>
-        <div class="field">
-          <label for="cYears">عدد سنين</label>
-          <input id="cYears" type="number" step="1" min="1" max="30" value="10">
-        </div>
-        <div class="field">
-          <label for="cFreq">التقسيط</label>
-          <select id="cFreq">
-            <option value="quarterly" selected>كل ٣ شهور</option>
-            <option value="monthly">شهري</option>
-          </select>
+        <div class="place-actions">
+          <button id="btnPlaceAdd" class="ghost small" type="button" hidden>أضف خريطة المشروع</button>
+          <button id="btnPlaceClear" class="ghost small" type="button" hidden>امسح العلامة</button>
+          <button id="btnPlaceExport" class="ghost small" type="button">نزّل كل المواقع</button>
+          <input id="placeFile" type="file" accept="image/*" hidden>
         </div>
       </div>
+
+      <h3 class="section-title">الخطط في الأوفر</h3>
+      <p class="hint">علّم على الخطط اللي تحب تطلع في الأوفر، وعدّل أي رقم بيدك — اللي تكتبه هو اللي بيتطبع.</p>
+      <div id="planCards" class="plan-cards"></div>
 
       <div class="field inline">
         <label for="contractDate">تاريخ التعاقد</label>
         <input id="contractDate" type="date">
       </div>
-
-      <div class="math" id="mathBox"></div>
 
       <div class="preview-wrap">
         <div class="preview-head">
