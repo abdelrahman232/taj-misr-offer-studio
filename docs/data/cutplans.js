@@ -863,7 +863,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p01-189",
      "t": "C",
      "floor": "Ground",
-     "label": "C · Ground",
+     "label": "C",
      "area": 189,
      "file": "assets/cutplans/dejoya-4/dj4c-p01.js",
      "marks": [
@@ -878,7 +878,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p01-190",
      "t": "C",
      "floor": "Ground",
-     "label": "C · Ground",
+     "label": "C",
      "area": 190,
      "file": "assets/cutplans/dejoya-4/dj4c-p01.js",
      "marks": [
@@ -893,7 +893,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p01-160",
      "t": "C",
      "floor": "Ground",
-     "label": "C · Ground",
+     "label": "C",
      "area": 160,
      "file": "assets/cutplans/dejoya-4/dj4c-p01.js",
      "marks": [
@@ -908,7 +908,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p01-193",
      "t": "C",
      "floor": "Ground",
-     "label": "C · Ground",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p01.js",
      "marks": [
@@ -923,7 +923,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p02-189",
      "t": "C",
      "floor": "First",
-     "label": "C · First",
+     "label": "C",
      "area": 189,
      "file": "assets/cutplans/dejoya-4/dj4c-p02.js",
      "marks": [
@@ -938,7 +938,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p02-192",
      "t": "C",
      "floor": "First",
-     "label": "C · First",
+     "label": "C",
      "area": 192,
      "file": "assets/cutplans/dejoya-4/dj4c-p02.js",
      "marks": [
@@ -953,7 +953,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p02-190",
      "t": "C",
      "floor": "First",
-     "label": "C · First",
+     "label": "C",
      "area": 190,
      "file": "assets/cutplans/dejoya-4/dj4c-p02.js",
      "marks": [
@@ -968,7 +968,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p02-193",
      "t": "C",
      "floor": "First",
-     "label": "C · First",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p02.js",
      "marks": [
@@ -983,7 +983,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p03-193",
      "t": "C",
      "floor": "Second",
-     "label": "C · Second",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p03.js",
      "marks": [
@@ -1002,7 +1002,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p03-196",
      "t": "C",
      "floor": "Second",
-     "label": "C · Second",
+     "label": "C",
      "area": 196,
      "file": "assets/cutplans/dejoya-4/dj4c-p03.js",
      "marks": [
@@ -1021,7 +1021,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p04-192",
      "t": "C",
      "floor": "Third",
-     "label": "C · Third",
+     "label": "C",
      "area": 192,
      "file": "assets/cutplans/dejoya-4/dj4c-p04.js",
      "marks": [
@@ -1036,7 +1036,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p04-194",
      "t": "C",
      "floor": "Third",
-     "label": "C · Third",
+     "label": "C",
      "area": 194,
      "file": "assets/cutplans/dejoya-4/dj4c-p04.js",
      "marks": [
@@ -1051,7 +1051,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p04-193",
      "t": "C",
      "floor": "Third",
-     "label": "C · Third",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p04.js",
      "marks": [
@@ -1066,7 +1066,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p04-196",
      "t": "C",
      "floor": "Third",
-     "label": "C · Third",
+     "label": "C",
      "area": 196,
      "file": "assets/cutplans/dejoya-4/dj4c-p04.js",
      "marks": [
@@ -1081,7 +1081,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p05-189",
      "t": "C",
      "floor": "Fourth",
-     "label": "C · Fourth",
+     "label": "C",
      "area": 189,
      "file": "assets/cutplans/dejoya-4/dj4c-p05.js",
      "marks": [
@@ -1096,7 +1096,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p05-192",
      "t": "C",
      "floor": "Fourth",
-     "label": "C · Fourth",
+     "label": "C",
      "area": 192,
      "file": "assets/cutplans/dejoya-4/dj4c-p05.js",
      "marks": [
@@ -1111,7 +1111,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p05-190",
      "t": "C",
      "floor": "Fourth",
-     "label": "C · Fourth",
+     "label": "C",
      "area": 190,
      "file": "assets/cutplans/dejoya-4/dj4c-p05.js",
      "marks": [
@@ -1126,7 +1126,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p05-193",
      "t": "C",
      "floor": "Fourth",
-     "label": "C · Fourth",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p05.js",
      "marks": [
@@ -1141,7 +1141,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p06-193",
      "t": "C",
      "floor": "Fifth",
-     "label": "C · Fifth",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p06.js",
      "marks": [
@@ -1160,7 +1160,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p06-196",
      "t": "C",
      "floor": "Fifth",
-     "label": "C · Fifth",
+     "label": "C",
      "area": 196,
      "file": "assets/cutplans/dejoya-4/dj4c-p06.js",
      "marks": [
@@ -1179,7 +1179,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p07-192",
      "t": "C",
      "floor": "Sixth",
-     "label": "C · Sixth",
+     "label": "C",
      "area": 192,
      "file": "assets/cutplans/dejoya-4/dj4c-p07.js",
      "marks": [
@@ -1194,7 +1194,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p07-194",
      "t": "C",
      "floor": "Sixth",
-     "label": "C · Sixth",
+     "label": "C",
      "area": 194,
      "file": "assets/cutplans/dejoya-4/dj4c-p07.js",
      "marks": [
@@ -1209,7 +1209,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p07-193",
      "t": "C",
      "floor": "Sixth",
-     "label": "C · Sixth",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p07.js",
      "marks": [
@@ -1224,7 +1224,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p07-196",
      "t": "C",
      "floor": "Sixth",
-     "label": "C · Sixth",
+     "label": "C",
      "area": 196,
      "file": "assets/cutplans/dejoya-4/dj4c-p07.js",
      "marks": [
@@ -1239,7 +1239,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p08-189",
      "t": "C",
      "floor": "Seventh",
-     "label": "C · Seventh",
+     "label": "C",
      "area": 189,
      "file": "assets/cutplans/dejoya-4/dj4c-p08.js",
      "marks": [
@@ -1254,7 +1254,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p08-192",
      "t": "C",
      "floor": "Seventh",
-     "label": "C · Seventh",
+     "label": "C",
      "area": 192,
      "file": "assets/cutplans/dejoya-4/dj4c-p08.js",
      "marks": [
@@ -1269,7 +1269,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p08-190",
      "t": "C",
      "floor": "Seventh",
-     "label": "C · Seventh",
+     "label": "C",
      "area": 190,
      "file": "assets/cutplans/dejoya-4/dj4c-p08.js",
      "marks": [
@@ -1284,7 +1284,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p08-193",
      "t": "C",
      "floor": "Seventh",
-     "label": "C · Seventh",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p08.js",
      "marks": [
@@ -1299,7 +1299,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p09-193",
      "t": "C",
      "floor": "Eighth",
-     "label": "C · Eighth",
+     "label": "C",
      "area": 193,
      "file": "assets/cutplans/dejoya-4/dj4c-p09.js",
      "marks": [
@@ -1318,7 +1318,7 @@ window.TAJ_CUTPLANS = {
      "id": "dj4c-p09-196",
      "t": "C",
      "floor": "Eighth",
-     "label": "C · Eighth",
+     "label": "C",
      "area": 196,
      "file": "assets/cutplans/dejoya-4/dj4c-p09.js",
      "marks": [

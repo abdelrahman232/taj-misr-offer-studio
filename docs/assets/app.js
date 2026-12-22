@@ -214,6 +214,29 @@
     return null;
   }
 
+  /* اللي الملف هيعرضه فعلاً للوحدة دي — نفس اللي بيتبني في الـPDF */
+  function offerPagesSummary(project, unit) {
+    var bits = [];
+    var mp = masterPlanFor(project, unit);
+    var b = buildingNo(project.id, unit.code);
+    if (mp && mp.plain) {
+      bits.push('خريطة المشروع');
+    } else if (mp && mp.noRing) {
+      bits.push('خريطة الموقع وفيها اسم المبنى ' + (b || '') + ' من غير دايرة (مكانه على الخريطة لسه مش متأكد)');
+    } else if (mp) {
+      bits.push('خريطة الموقع ودايرة على المبنى ' + (b || ''));
+    }
+    var ms = (window.PlanMatch ? PlanMatch.forUnit(project.id, unit) : []);
+    if (ms.length) {
+      var lab = ms[0].label && String(ms[0].label).indexOf(ms[0].floor) < 0 ? ms[0].label + ' · ' : '';
+      var ar = ms[0].area || unit.area;
+      bits.push('خطة الوحدة (' + lab + ms[0].floor + (ar ? ' · ' + fmt(ar) + ' م²' : '') + ')');
+    }
+    var bands = (window.PlanMatch ? PlanMatch.bandFor(project.id, unit) : []);
+    if (bands.length) bits.push('بلاطة الدور');
+    return bits.length ? 'الملف فيه: ' + bits.join('، ') + '.' : '';
+  }
+
   function placeMessage(project, unit) {
     var set = cutSet(project);
     if (set && set.bands && set.bands.length) {
@@ -241,8 +264,14 @@
     if (!plan) {
       wrap.hidden = true;
       img.removeAttribute('src');
-      if (st) st.textContent = 'مفيش خطة';
-      if (hint) { hint.textContent = placeMessage(p, u); hint.className = 'hint plan-no'; }
+      var sum = offerPagesSummary(p, u);
+      if (st) st.textContent = sum ? 'الصفحات اللي هتطلع' : 'مفيش خطة';
+      if (hint) {
+        hint.textContent = sum
+          ? sum + ' مفيش خريطة تحدد عليها في اللوحة، وتقدر تضيفها من الزرار لو حبيت.'
+          : placeMessage(p, u);
+        hint.className = sum ? 'hint plan-ok' : 'hint plan-no';
+      }
       if (addBtn) { addBtn.hidden = false; addBtn.textContent = projectPlan(p) ? 'غيّر خريطة المشروع' : 'أضف خريطة المشروع'; }
       if (clrBtn) clrBtn.hidden = true;
       return;
