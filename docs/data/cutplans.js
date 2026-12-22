@@ -2678,6 +2678,110 @@ window.TAJ_CUTPLANS = {
        "y": 0.6581
       }
      ]
+    },
+    {
+     "id": "dj4e-ground-189",
+     "t": "E",
+     "floor": "Ground+First",
+     "area": 189,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-ground-189.js"
+    },
+    {
+     "id": "dj4e-ground-208",
+     "t": "E",
+     "floor": "Ground+First",
+     "area": 208,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-ground-208.js"
+    },
+    {
+     "id": "dj4e-ground-192",
+     "t": "E",
+     "floor": "Ground+First",
+     "area": 192,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-ground-192.js"
+    },
+    {
+     "id": "dj4e-second-210",
+     "t": "E",
+     "floor": "Second+Third",
+     "area": 210,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-second-210.js"
+    },
+    {
+     "id": "dj4e-second-194",
+     "t": "E",
+     "floor": "Second+Third",
+     "area": 194,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-second-194.js"
+    },
+    {
+     "id": "dj4e-fourth-210",
+     "t": "E",
+     "floor": "Fourth+Fifth",
+     "area": 210,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-fourth-210.js"
+    },
+    {
+     "id": "dj4e-fourth-194",
+     "t": "E",
+     "floor": "Fourth+Fifth",
+     "area": 194,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-fourth-194.js"
+    },
+    {
+     "id": "dj4e-eighth-214",
+     "t": "E",
+     "floor": "Eighth",
+     "area": 214,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-eighth-214.js"
+    },
+    {
+     "id": "dj4e-eighth-202",
+     "t": "E",
+     "floor": "Eighth",
+     "area": 202,
+     "label": "E",
+     "file": "assets/cutplans/dejoya-4/dj4e-eighth-202.js"
+    },
+    {
+     "id": "dj4ap-299",
+     "t": "A'",
+     "floor": "Eighth",
+     "area": 299,
+     "label": "A'",
+     "file": "assets/cutplans/dejoya-4/dj4ap-299.js"
+    },
+    {
+     "id": "dj4ap-342",
+     "t": "A'",
+     "floor": "Eighth",
+     "area": 342,
+     "label": "A'",
+     "file": "assets/cutplans/dejoya-4/dj4ap-342.js"
+    },
+    {
+     "id": "dj4dp-411",
+     "t": "D'",
+     "floor": "Eighth",
+     "area": 411,
+     "label": "D'",
+     "file": "assets/cutplans/dejoya-4/dj4dp-411.js"
+    },
+    {
+     "id": "dj4dp-394",
+     "t": "D'",
+     "floor": "Eighth",
+     "area": 394,
+     "label": "D'",
+     "file": "assets/cutplans/dejoya-4/dj4dp-394.js"
     }
    ],
    "masterPlan": {
