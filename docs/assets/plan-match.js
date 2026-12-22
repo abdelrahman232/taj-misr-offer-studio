@@ -39,7 +39,11 @@ var PlanMatch = (function () {
     var bt = info.btype;
     var mirror = /M$/.test(bt);
     var base = bt.replace(/M$/, '');
-    if (set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(base) < 0) return [];
+    /* لو النوع ده ليه رسماته هو (زي BM) نستخدمها، وإلا نرجع للرسم الأصلي ونعلّمه كمرآة */
+    var hasOwn = set.plans.some(function (p) { return p.t === bt; });
+    var t = hasOwn ? bt : base;
+    mirror = hasOwn ? false : mirror;
+    if (!hasOwn && set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(base) < 0) return [];
 
     var floors;
     if (unit.floor === 'Sixth-Seventh') floors = ['Sixth', 'Seventh'];   // دوبلكس: دورين
@@ -48,7 +52,7 @@ var PlanMatch = (function () {
     var out = [];
     for (var i = 0; i < floors.length; i++) {
       var cands = set.plans.filter(function (p) {
-        return (p.t || 'B') === base && p.floor === floors[i] && near(p.area, unit.area);
+        return (p.t || 'B') === t && p.floor === floors[i] && near(p.area, unit.area);
       });
       if (cands.length === 1) {
         var hit = {};

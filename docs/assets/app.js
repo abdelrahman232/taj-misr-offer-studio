@@ -579,6 +579,7 @@
     var el = document.getElementById('filterWarn');
     var u = state.selected && state.selected.unit;
     if (!u || matches(u)) { if (el) el.hidden = true; return; }
+    if (state.warnDismissedFor === u.code + '|' + filterSig()) { if (el) el.hidden = true; return; }
     if (!el) {
       el = document.createElement('div');
       el.id = 'filterWarn';
@@ -590,15 +591,15 @@
       ') خارج الفلاتر الحالية — مش ظاهرة في القايمة.</span>' +
       '<button type="button" class="link" id="filterWarnClose">اقفلها</button>';
     var btn = document.getElementById('filterWarnClose');
-    if (btn) btn.addEventListener('click', closeSelection);
+    if (btn) btn.addEventListener('click', function () {
+      /* اقفلها = تقفل التنبيه بس. الوحدة المفتوحة تفضل زي ما هي. */
+      state.warnDismissedFor = u.code + '|' + filterSig();
+      el.hidden = true;
+    });
   }
 
-  function closeSelection() {
-    state.selected = null;
-    state.planStates = {};
-    $('offerBody').hidden = true;
-    $('emptyState').hidden = false;
-    renderList();
+  function filterSig() {
+    return [state.status, state.areaMin, state.areaMax, state.floor, state.view, state.type].join('~');
   }
 
   /* ---------- البحث بالكود ---------- */

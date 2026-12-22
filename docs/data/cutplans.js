@@ -1332,6 +1332,426 @@ window.TAJ_CUTPLANS = {
       }
      ],
      "img": "dj4c-p09"
+    },
+    {
+     "id": "dj4bm-p01-153",
+     "t": "BM",
+     "img": "dj4bm-p01",
+     "floor": "Ground",
+     "area": 153,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p01.js",
+     "marks": [
+      {
+       "x": 0.7012,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p01-141",
+     "t": "BM",
+     "img": "dj4bm-p01",
+     "floor": "Ground",
+     "area": 141,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p01.js",
+     "marks": [
+      {
+       "x": 0.7938,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p01-125",
+     "t": "BM",
+     "img": "dj4bm-p01",
+     "floor": "Ground",
+     "area": 125,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p01.js",
+     "marks": [
+      {
+       "x": 0.6728,
+       "y": 0.5638
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p01-144",
+     "t": "BM",
+     "img": "dj4bm-p01",
+     "floor": "Ground",
+     "area": 144,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p01.js",
+     "marks": [
+      {
+       "x": 0.7925,
+       "y": 0.6641
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p02-156",
+     "t": "BM",
+     "img": "dj4bm-p02",
+     "floor": "First",
+     "area": 156,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p02.js",
+     "marks": [
+      {
+       "x": 0.7036,
+       "y": 0.314
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p02-145",
+     "t": "BM",
+     "img": "dj4bm-p02",
+     "floor": "First",
+     "area": 145,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p02.js",
+     "marks": [
+      {
+       "x": 0.7921,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p02-157",
+     "t": "BM",
+     "img": "dj4bm-p02",
+     "floor": "First",
+     "area": 157,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p02.js",
+     "marks": [
+      {
+       "x": 0.7015,
+       "y": 0.6652
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p02-146",
+     "t": "BM",
+     "img": "dj4bm-p02",
+     "floor": "First",
+     "area": 146,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p02.js",
+     "marks": [
+      {
+       "x": 0.7923,
+       "y": 0.6658
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p03-156",
+     "t": "BM",
+     "img": "dj4bm-p03",
+     "floor": "Second",
+     "area": 156,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p03.js",
+     "marks": [
+      {
+       "x": 0.7036,
+       "y": 0.314
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p03-148",
+     "t": "BM",
+     "img": "dj4bm-p03",
+     "floor": "Second",
+     "area": 148,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p03.js",
+     "marks": [
+      {
+       "x": 0.7921,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p03-157",
+     "t": "BM",
+     "img": "dj4bm-p03",
+     "floor": "Second",
+     "area": 157,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p03.js",
+     "marks": [
+      {
+       "x": 0.7015,
+       "y": 0.6652
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p03-149",
+     "t": "BM",
+     "img": "dj4bm-p03",
+     "floor": "Second",
+     "area": 149,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p03.js",
+     "marks": [
+      {
+       "x": 0.7923,
+       "y": 0.6658
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p04-155",
+     "t": "BM",
+     "img": "dj4bm-p04",
+     "floor": "Third",
+     "area": 155,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p04.js",
+     "marks": [
+      {
+       "x": 0.7012,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p04-142",
+     "t": "BM",
+     "img": "dj4bm-p04",
+     "floor": "Third",
+     "area": 142,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p04.js",
+     "marks": [
+      {
+       "x": 0.7938,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p04-143",
+     "t": "BM",
+     "img": "dj4bm-p04",
+     "floor": "Third",
+     "area": 143,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p04.js",
+     "marks": [
+      {
+       "x": 0.7925,
+       "y": 0.6642
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p04-156",
+     "t": "BM",
+     "img": "dj4bm-p04",
+     "floor": "Third",
+     "area": 156,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p04.js",
+     "marks": [
+      {
+       "x": 0.7015,
+       "y": 0.6652
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p05-156",
+     "t": "BM",
+     "img": "dj4bm-p05",
+     "floor": "Fourth",
+     "area": 156,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p05.js",
+     "marks": [
+      {
+       "x": 0.7036,
+       "y": 0.314
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p05-145",
+     "t": "BM",
+     "img": "dj4bm-p05",
+     "floor": "Fourth",
+     "area": 145,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p05.js",
+     "marks": [
+      {
+       "x": 0.7921,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p05-157",
+     "t": "BM",
+     "img": "dj4bm-p05",
+     "floor": "Fourth",
+     "area": 157,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p05.js",
+     "marks": [
+      {
+       "x": 0.7015,
+       "y": 0.6652
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p05-146",
+     "t": "BM",
+     "img": "dj4bm-p05",
+     "floor": "Fourth",
+     "area": 146,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p05.js",
+     "marks": [
+      {
+       "x": 0.7923,
+       "y": 0.6658
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p06-156",
+     "t": "BM",
+     "img": "dj4bm-p06",
+     "floor": "Fifth",
+     "area": 156,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p06.js",
+     "marks": [
+      {
+       "x": 0.7036,
+       "y": 0.314
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p06-148",
+     "t": "BM",
+     "img": "dj4bm-p06",
+     "floor": "Fifth",
+     "area": 148,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p06.js",
+     "marks": [
+      {
+       "x": 0.7921,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p06-157",
+     "t": "BM",
+     "img": "dj4bm-p06",
+     "floor": "Fifth",
+     "area": 157,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p06.js",
+     "marks": [
+      {
+       "x": 0.7015,
+       "y": 0.6652
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p06-149",
+     "t": "BM",
+     "img": "dj4bm-p06",
+     "floor": "Fifth",
+     "area": 149,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p06.js",
+     "marks": [
+      {
+       "x": 0.7923,
+       "y": 0.6658
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p09-156",
+     "t": "BM",
+     "img": "dj4bm-p09",
+     "floor": "Eighth",
+     "area": 156,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p09.js",
+     "marks": [
+      {
+       "x": 0.7036,
+       "y": 0.314
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p09-145",
+     "t": "BM",
+     "img": "dj4bm-p09",
+     "floor": "Eighth",
+     "area": 145,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p09.js",
+     "marks": [
+      {
+       "x": 0.7921,
+       "y": 0.3124
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p09-157",
+     "t": "BM",
+     "img": "dj4bm-p09",
+     "floor": "Eighth",
+     "area": 157,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p09.js",
+     "marks": [
+      {
+       "x": 0.7015,
+       "y": 0.6652
+      }
+     ]
+    },
+    {
+     "id": "dj4bm-p09-146",
+     "t": "BM",
+     "img": "dj4bm-p09",
+     "floor": "Eighth",
+     "area": 146,
+     "label": "BM",
+     "file": "assets/cutplans/dejoya-4/dj4bm-p09.js",
+     "marks": [
+      {
+       "x": 0.7923,
+       "y": 0.6658
+      }
+     ]
     }
    ],
    "masterPlan": {
