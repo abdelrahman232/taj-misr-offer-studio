@@ -303,9 +303,8 @@ var OfferPDF = (function () {
   }
 
   function footer(d, pageNo, totalPages) {
+    /* من غير اسم ولا رقم تليفون — الخط ورقم الصفحة بس */
     d.line(M, 786, RIGHT, 786, { color: DARK ? C.softgold : C.rule, width: DARK ? 0.5 : 0.6 });
-    d.text('Abdelrahman Elmansy', M, 799, { font: 'F2', size: 8.5, color: C.ink });
-    d.text('01224222718', M + 108, 799, { font: 'F1', size: 8.5, color: C.soft });
     d.text('Page ' + pageNo + (totalPages ? ' of ' + totalPages : ''), RIGHT, 799,
            { font: 'F1', size: 8, color: C.gray, align: 'right' });
   }
@@ -493,10 +492,9 @@ var OfferPDF = (function () {
         ' · ' + (doc.anyManual ? 'figures as agreed, base list per the sheet of ' : 'prices per the availability sheet of ') + dataDate;
       d.text(oneNote, M, kry + 12, { font: 'F1', size: 7, color: C.soft });
 
-      /* ---- سطر تحت: اسمك + الـQR ---- */
+      /* ---- سطر تحت: الـQR بس، من غير اسم ولا رقم ---- */
       var yS = kry + 30;
       d.line(M, yS, RIGHT, yS, { color: C.softgold, width: 0.5 });
-      d.text('Abdelrahman Elmansy  ·  01224222718', M, yS + 14, { font: 'F2', size: 9.5, color: C.ink });
       if (qr) {
         var qs1 = 34;
         d.rect(RIGHT - qs1 - 4, yS + 6, qs1 + 8, qs1 + 8, { fill: [1, 1, 1] });
@@ -640,12 +638,9 @@ var OfferPDF = (function () {
     d.text('Swimming pools · Club house · Tennis court · Parking', RIGHT, ySrv,
            { font: 'F1', size: 7.4, color: C.gray, align: 'right' });
 
-    /* ---- prepared by + QR ---- */
+    /* ---- الـQR بس، من غير اسم ولا رقم ---- */
     var ySign = 716;
     d.line(M, ySign, RIGHT, ySign, { color: DARK ? C.softgold : C.rule, width: DARK ? 0.5 : 0.8 });
-    d.text('PREPARED BY', M, ySign + 12, { font: 'F1', size: 7, color: C.gray });
-    d.text('Abdelrahman Elmansy', M, ySign + 26, { font: 'F2', size: 12, color: C.ink });
-    d.text('01224222718', M, ySign + 39, { font: 'F1', size: 9.5, color: C.soft });
 
     if (qr) {
       var qs = 40;
@@ -723,6 +718,15 @@ var OfferPDF = (function () {
       var lw = zoom ? 168 : (RIGHT - M);
       var lh = lw * master.h / master.w;
       var lx = M, ly = 122;
+
+      /* من غير تكبير: الخطة تاخد طول الصفحة المتاح، وتتوسّط */
+      if (!zoom) {
+        var maxH = 700 - ly;
+        if (lh > maxH) { lh = maxH; lw = lh * master.w / master.h; }
+        lx = M + ((RIGHT - M) - lw) / 2;
+        /* نوسّط الخطة والكابشن في نص الصفحة بدل ما يبقى فاضي تحت */
+        ly = 104 + Math.max(0, (636 - (lh + 74)) / 2);
+      }
       d.panel(lx, ly, lw, lh);
       d.image('Master', lx, ly, lw, lh);
       d.rect(lx, ly, lw, lh, { stroke: C.rule, lineWidth: 0.5 });
@@ -768,9 +772,17 @@ var OfferPDF = (function () {
 
         d.text('Enlarged around ' + (master.label || 'the building') + ' · master plan shown as supplied by the developer.',
                M, zy + zh + 22, { font: 'F1', size: 7.6, color: C.gray });
+      } else if (master.noRing) {
+        /* المبنى معروف بالرقم بس مكانه على الخطة مش متأكد منه: بنسمّيه ومش بنحط دايرة */
+        d.text('Building ' + (master.building || '') + ' · this unit\'s building on the developer\'s master plan.',
+               M, ly + lh + 26, { font: 'F1', size: 7.6, color: C.soft });
+        d.wrap('The building is named here but not ringed: its position on this plan has not been confirmed, and a ring in the wrong place is worse than no ring.', 'F1', 7.6, RIGHT - M)
+          .forEach(function (l, i) {
+            d.text(l, M, ly + lh + 38 + i * 10, { font: 'F1', size: 7.6, color: C.gray });
+          });
       } else {
         d.text('Building ' + (master.building || '') + ' on the developer\'s master plan.',
-               M, ly + lh + 16, { font: 'F1', size: 7.6, color: C.gray });
+               M, ly + lh + 26, { font: 'F1', size: 7.6, color: C.gray });
       }
 
       footer(d, pageNoM, totalPages);

@@ -149,9 +149,16 @@
 
     var b = buildingNo(project.id, unit.code);
     var mk = b && mp.markers ? mp.markers[b] : null;
-    if (!mk) return null;
     var asset = imageAsset(IMAGES[mp.img]);
     if (!asset) return null;
+
+    /* المبنى مش متعلّم على الخطة: الصفحة بتطلع برضه، والمبنى مكتوب باسمه
+       من غير دايرة. دايرة على مبنى غلط أسوأ من مفيش دايرة. */
+    if (!mk) {
+      return { bytes: asset.bytes, w: asset.w, h: asset.h, building: b,
+               label: b ? ('Building ' + b) : project.name,
+               noRing: true };
+    }
     var out = { bytes: asset.bytes, w: asset.w, h: asset.h, mx: mk.x, my: mk.y, building: b, label: 'Building ' + b };
     if (mk.zoomImg && IMAGES[mk.zoomImg]) {
       var z = imageAsset(IMAGES[mk.zoomImg]);
@@ -1100,7 +1107,10 @@
       planPages.push({
         bytes: asset.bytes, w: asset.w, h: asset.h,
         title: m.floor + ' Floor Plan · ' + (m.label || ''),
-        caption: 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
+        caption: m.area
+          ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
+          : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
+            (state.showCode ? ' · the unit code is printed on the sheet.' : '')
       });
     }
 

@@ -65,9 +65,20 @@ var PlanMatch = (function () {
     return cands.length === 1 ? cands : [];
   }
 
+  /* مطابقة بكود الوحدة نفسه — الشيت مكتوب عليه كود كل وحدة (زي بلازا) */
+  function matchByCode(set, unit) {
+    var code = String(unit.code || '').trim();
+    if (!code) return [];
+    var hits = set.plans.filter(function (p) {
+      return (p.units || []).indexOf(code) >= 0;
+    });
+    return hits.length === 1 ? hits : [];      /* لو الكود في أكتر من شيت: مش مؤكد */
+  }
+
   function forUnit(projectId, unit) {
     var set = sets()[projectId];
     if (!set || !set.plans || !set.plans.length || !unit) return [];
+    if (set.matchOn && set.matchOn.indexOf('unitCode') >= 0) return matchByCode(set, unit);
     if (projectId === 'dejoya-4') return matchDJ4(set, unit);
     if (projectId === 'dejoya-3') return matchDJ3(set, unit);
     return [];
