@@ -1252,6 +1252,11 @@
                   : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
                     (state.showCode ? ' · the unit code is printed on the sheet.' : '')))))
       });
+      /* ملاحظة الخطة: بتتضاف على التعليق زي ما هي — بتقول المطابقة على إيه بالظبط */
+      if (m.note) {
+        var pg = planPages[planPages.length - 1];
+        pg.caption = ((pg.caption || '') + ' ' + m.note).trim();
+      }
     }
 
     /* خريطة المشروع اللي اتضافت من الإعدادات: صفحة خطة + علامة الوحدة */
