@@ -414,8 +414,6 @@ var OfferPDF = (function () {
       if (master.zoom && master.zoom.bytes) d.addImage('Zoom', master.zoom.bytes, master.zoom.w, master.zoom.h);
     }
 
-    var qr = doc.qr && doc.qr.bytes ? doc.qr : null;
-    if (qr) d.addImage('Qr', qr.bytes, qr.w, qr.h);
 
     var typeLabel = titleCase(unit.type || '');
     if (unit.design) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.design;
@@ -505,14 +503,9 @@ var OfferPDF = (function () {
         ' · ' + (doc.anyManual ? 'figures as agreed, base list per the sheet of ' : 'prices per the availability sheet of ') + dataDate;
       d.text(oneNote, M, kry + 12, { font: 'F1', size: 7, color: C.soft });
 
-      /* ---- سطر تحت: الـQR بس، من غير اسم ولا رقم ---- */
-      var yS = kry + 30;
+      /* ---- خط إقفال الصفحة، من غير QR ومن غير اسم أو رقم ---- */
+      var yS = kry + 18;
       d.line(M, yS, RIGHT, yS, { color: C.softgold, width: 0.5 });
-      if (qr) {
-        var qs1 = 34;
-        d.rect(RIGHT - qs1 - 4, yS + 6, qs1 + 8, qs1 + 8, { fill: [1, 1, 1] });
-        d.image('Qr', RIGHT - qs1, yS + 10, qs1, qs1);
-      }
 
       /* ---- الصورة تحت، بعرض الصفحة ---- */
       if (heroH) {
@@ -651,19 +644,11 @@ var OfferPDF = (function () {
     d.text('Swimming pools · Club house · Tennis court · Parking', RIGHT, ySrv,
            { font: 'F1', size: 7.4, color: C.gray, align: 'right' });
 
-    /* ---- الـQR بس، من غير اسم ولا رقم ---- */
+    /* ---- خط إقفال الصفحة والبراند، من غير QR ومن غير اسم أو رقم ---- */
     var ySign = 716;
     d.line(M, ySign, RIGHT, ySign, { color: DARK ? C.softgold : C.rule, width: DARK ? 0.5 : 0.8 });
-
-    if (qr) {
-      var qs = 40;
-      d.rect(RIGHT - qs - 6, ySign - 2, qs + 12, qs + 12, { fill: [1, 1, 1] });
-      d.image('Qr', RIGHT - qs, ySign + 4, qs, qs);
-      d.text('Scan to talk on WhatsApp', RIGHT, ySign + (DARK ? 60 : 53), { font: 'F1', size: 6.6, color: C.gray, align: 'right' });
-    } else {
-      d.text('TAJ MISR', RIGHT, ySign + 26, { font: 'F3', size: 12.5, color: C.gold, align: 'right' });
-      d.text('Developments', RIGHT, ySign + 39, { font: 'F1', size: 7.5, color: C.gray, align: 'right' });
-    }
+    d.text('TAJ MISR', RIGHT, ySign + 26, { font: 'F3', size: 12.5, color: C.gold, align: 'right' });
+    d.text('Developments', RIGHT, ySign + 39, { font: 'F1', size: 7.5, color: C.gray, align: 'right' });
 
     }
 

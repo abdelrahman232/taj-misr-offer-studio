@@ -1287,7 +1287,6 @@
       theme: state.theme,
       hero: await heroAsset(heroFor(p, u), state.theme, plans.filter(function (x) { return x && x.price; }).length),
       logo: await logoAsset(state.theme),
-      qr: imageAsset(IMAGES['qr-whatsapp']),
       anyManual: plans.some(function (x) { return x.manual; }),
       masterPlan: masterPlanFor(p, u),
       planPages: planPages
@@ -1392,6 +1391,11 @@
       if (state.selected) offerPlans(state.selected.project, state.selected.unit);
       return;
     }
+    deliverBytes(bytes);
+  }
+
+  /* تنزيل البايتس: تحميل مباشر، وفي الويب فيو تاب جديد بعرض الملف */
+  function deliverBytes(bytes) {
     var blob = new Blob([bytes], { type: 'application/pdf' });
     var url = URL.createObjectURL(blob);
     var name = fileName();
@@ -1409,7 +1413,130 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
   }
 
-  /* سطر صغير تحت الزرار: يفتح الملف في تاب جديد لو التحميل ما اشتغلش */
+  /* ---------- رقم واتساب: تنظيف وتحقّق ---------- */
+  var WA_KEY = 'taj-misr-wa-number-v1';
+
+  /* بياخد اللي المستخدم كتبه ويرجّع أرقام دولية بس، أو '' لو مش صالح */
+  function waNormalise(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[\s\-().\u00A0\u2013\u2014]/g, '');
+    if (s.charAt(0) === '+') s = s.slice(1);
+    if (s.slice(0, 2) === '00') s = s.slice(2);
+    if (!/^\d+$/.test(s)) return '';
+    if (s.length === 11 && s.charAt(0) === '0') s = '20' + s.slice(1);       /* 01xxxxxxxxx */
+    else if (s.length === 10 && s.charAt(0) === '1') s = '20' + s;           /* 1xxxxxxxxx */
+    if (s.length < 10 || s.length > 13) return '';
+    return s;
+  }
+
+  function waHint(msg, bad) {
+    var h = $('waHint');
+    if (!h) return;
+    h.className = 'hint' + (bad ? ' plan-no' : '');
+    h.textContent = msg || 'الرقم بيتحفظ عندك، مش هتكتبه كل مرة. واتساب بيفتح برسالة فيها تفاصيل الأوفر.';
+  }
+
+  /* الدور في الكابشن: أرقام زي الكروت، والأرضي بلفظه */
+  var FLOOR_WORD = { ground: 'Ground Floor', first: 'Floor 1', second: 'Floor 2', third: 'Floor 3',
+                     fourth: 'Floor 4', fifth: 'Floor 5', sixth: 'Floor 6', seventh: 'Floor 7' };
+  function floorLabel(f) {
+    var k = String(f || '').trim().toLowerCase();
+    return FLOOR_WORD[k] || ('Floor ' + f);
+  }
+
+  function capFirst(s) {
+    s = String(s || '');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  }
+
+  /* نفس كابشن الكروت الإنجليزي اللي بيتبعت للعميل */
+  function waCaption() {
+    var p = state.selected.project, u = state.selected.unit;
+    var plans = planList();
+    var pl = plans[0] || null;
+    var L = [];
+    L.push('🏡 ' + p.name + (p.location ? ' · ' + p.location : ''));
+    var sig = [];
+    if (u.type) sig.push(capFirst(u.type));
+    if (u.area) sig.push(fmt(u.area) + ' m²');
+    if (u.floor) sig.push(floorLabel(u.floor));
+    if (u.view) sig.push(u.view);
+    L.push(sig.join(' · '));
+    if (pl) {
+      L.push('');
+      L.push('Price: ' + fmt(pl.price) + ' EGP');
+      L.push('');
+      if (pl.planKey === 'cash') {
+        L.push('Cash Payment' + (pl.cashDiscount ? ' · ' + trimPct(pl.cashDiscount) + '% cash discount' : ''));
+      } else {
+        L.push(pl.name + ':');
+        if (pl.downPct) L.push('Down Payment ' + trimPct(pl.downPct) + '% = ' + fmt(pl.down));
+        if (pl.secondPct) L.push('After 3 months ' + trimPct(pl.secondPct) + '% = ' + fmt(pl.second));
+        if (pl.per) L.push('Quarterly Instalment = ' + fmt(pl.per));
+        if (pl.monthly) L.push('Monthly Instalment = ' + fmt(pl.monthly));
+      }
+    }
+    L.push('');
+    L.push('Garage & Club included');
+    if (p.incentive) L.push('Incentive ' + trimPct(p.incentive) + '% on spot');
+    L.push('');
+    L.push('Abdelrahman Elmansy');
+    L.push('01224222718');
+    return L.join('\n');
+  }
+
+  function sendWhatsApp() {
+    if (!state.selected) { waHint('اختار وحدة الأول.', true); return; }
+    var inp = $('waNumber');
+    var digits = waNormalise(inp ? inp.value : '');
+    if (!digits) {
+      waHint('الرقم مش مظبوط. اكتبه 01xxxxxxxxx أو 201xxxxxxxxx — من غير مسافات ولا رموز.', true);
+      if (inp) inp.focus();
+      return;
+    }
+    try { window.localStorage.setItem(WA_KEY, digits); } catch (e) {}
+    if (inp) inp.value = digits;
+    var url = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(waCaption());
+    var w = window.open(url, '_blank', 'noopener');
+    if (!w) { waHint('المتصفح منع فتح تاب جديد. اسمح بالنوافذ المنبثقة وجرب تاني.', true); return; }
+    waHint('فاتح واتساب على ' + digits + '. لو المتصفح سأل، اختار واتساب.');
+  }
+
+  /* مشاركة الملف نفسه: شيت المشاركة بتاعة الموبايل، وواتساب بياخد الـPDF */
+  async function shareOffer() {
+    if (!state.selected) return;
+    var btn = $('btnShare');
+    var old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'بيجهّز الملف…'; }
+    waHint('');
+    var bytes = null;
+    try { bytes = await buildPdf(); } catch (e) { bytes = null; }
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+    if (!bytes) {
+      waHint('مش عارف أجهّز الملف للوحدة دي — شوف الخطط المختارة.', true);
+      if (state.selected) offerPlans(state.selected.project, state.selected.unit);
+      return;
+    }
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var file = null;
+    try { file = new File([blob], fileName(), { type: 'application/pdf' }); } catch (e) { file = null; }
+    var canShare = !!(file && navigator.canShare && navigator.share);
+    if (canShare) { try { canShare = navigator.canShare({ files: [file] }); } catch (e) { canShare = false; } }
+    if (canShare) {
+      try {
+        await navigator.share({ files: [file], title: fileName(), text: waCaption() });
+        waHint('الملف اتبعت من شيت المشاركة.');
+        return;
+      } catch (e) {
+        /* المستخدم قفل الشيت أو حصل خطأ: بننزّل الملف بدل ما يفضل بإيده الفاضية */
+        deliverBytes(bytes);
+        waHint('المشاركة اتقفلت — الملف اتنزّل على جهازك بدلها.');
+        return;
+      }
+    }
+    deliverBytes(bytes);
+    waHint('المشاركة مش متاحة على المتصفح ده — الملف اتنزّل على جهازك.');
+  }
+
   function showOpenFallback(url, name, autoOpen) {
     var hint = $('pdfHint');
     if (!hint) return;
@@ -1531,6 +1658,20 @@
     });
     if ($('btnPlaceExport')) $('btnPlaceExport').addEventListener('click', function () { exportPositions(); });
 
+    /* ---------- إرسال الأوفر: واتساب + مشاركة الملف ---------- */
+    try {
+      var lastWa = window.localStorage.getItem(WA_KEY);
+      if (lastWa && $('waNumber')) $('waNumber').value = lastWa;
+    } catch (e) {}
+    if ($('btnWa')) $('btnWa').addEventListener('click', function () { sendWhatsApp(); });
+    if ($('waNumber')) {
+      $('waNumber').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); sendWhatsApp(); }
+      });
+      $('waNumber').addEventListener('input', function () { waHint(''); });
+    }
+    if ($('btnShare')) $('btnShare').addEventListener('click', function () { shareOffer(); });
+
     $('btnPdf').addEventListener('click', function () { download(); });
     if ($('btnSheetClose')) $('btnSheetClose').addEventListener('click', function () {
       $('offerBody').hidden = true;
@@ -1645,6 +1786,9 @@
 
   window.OFFER_APP = {
     state: state,
+    waNormalise: function (v) { return waNormalise(v); },
+    waCaption: function () { return waCaption(); },
+    sendWhatsApp: function () { sendWhatsApp(); },
     selectByCode: function (code) {
       var want = String(code || '').trim().toLowerCase();
       var found = null;

@@ -297,3 +297,21 @@ button.small { font-size:14px; padding: 6px 10px; }
 bdi[dir="ltr"]{unicode-bidi:isolate}
 #codeSearch{direction:ltr;text-align:right}
 #uSub bdi,#sheetTitle bdi,.l1 bdi,.code bdi,.facts dd bdi{unicode-bidi:isolate}
+
+/* ---------- إرسال الأوفر: رقم واتساب + مشاركة الملف ---------- */
+.send-row{display:flex;gap:8px;flex:1 1 100%;min-width:0}
+.send-row input[type=tel]{
+  flex:1 1 auto;min-width:0;box-sizing:border-box;
+  font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--white);color:inherit;letter-spacing:.02em;
+}
+.send-row input[type=tel]:focus{outline:2px solid rgba(0,0,0,.18);outline-offset:1px}
+.send-row .ghost{flex:0 0 auto}
+.send-share{flex:1 1 100%}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:400px){
+  /* على 360px الرقم والزرار يفضلوا في سطر واحد: نصغر الزرار بدل ما نكسّر السطر */
+  .send-row .ghost{padding-left:12px;padding-right:12px;font-size:14px;white-space:nowrap}
+  .send-row input[type=tel]{font-size:14px;padding:10px 10px}
+  .actions{gap:8px}
+}
