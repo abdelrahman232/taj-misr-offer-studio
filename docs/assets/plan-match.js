@@ -142,3 +142,21 @@ var PlanMatch = (function () {
   return { forUnit: forUnit, bandFor: bandFor, hasSet: hasSet, floorNo: floorNo,
            parseDJ4: parseDJ4, parseDJ3: parseDJ3 };
 })();
+
+(function () {
+  /* strip-mall-4 floor plates */
+  var oldFor = PlanMatch.forUnit;
+  PlanMatch.forUnit = function (projectId, unit) {
+    if (projectId === 'strip-mall-4') {
+      var s = (window.TAJ_CUTPLANS && window.TAJ_CUTPLANS.projects || {})['strip-mall-4'];
+      if (!s || !s.plans || !unit) return [];
+      var hit = s.plans.filter(function (p) { return p.floor === unit.floor; });
+      if (hit.length !== 1) return [];
+      var out = {}; for (var k in hit[0]) out[k] = hit[0][k];
+      out.area = unit.area;
+      if (!(out.pos && out.pos[unit.code])) { out.crop = false; out.pos = null; }
+      return [out];
+    }
+    return oldFor(projectId, unit);
+  };
+})();
