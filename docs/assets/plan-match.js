@@ -125,6 +125,14 @@ var PlanMatch = (function () {
     var set = sets()[projectId];
     if (!set || !set.bands || !set.bands.length || !unit) return [];
     var f = floorNo(unit.floor);
+    /* Taj Tower 2: الأرضي مكتوب بالاسم في الشيت */
+    if (projectId.indexOf('taj-tower-2') === 0 && /^ground$/i.test(String(unit.floor || '').trim())) f = 0;
+    /* Taj Tower 1: الأرضي متسجل فاضي في الشيت، و3A دور لوحده */
+    if (projectId === 'taj-tower-1') {
+      var raw = String(unit.floor == null ? '' : unit.floor).trim();
+      if (raw === '') f = 0;
+      else if (/^\d+A$/i.test(raw)) f = parseInt(raw, 10) + 0.5;
+    }
     if (f == null) return [];
     var hits = set.bands.filter(function (b) {
       if (f < b.from || f > b.to) return false;
@@ -158,5 +166,91 @@ var PlanMatch = (function () {
       return [out];
     }
     return oldFor(projectId, unit);
+  };
+})();
+
+(function () {
+  /* dejoya-4 EM: design + duplex half */
+  var oldFor = PlanMatch.forUnit;
+  PlanMatch.forUnit = function (projectId, unit) {
+    if (projectId !== 'dejoya-4' || !unit || unit.code.indexOf(' EM-') < 0) return oldFor(projectId, unit);
+    var s = (window.TAJ_CUTPLANS && window.TAJ_CUTPLANS.projects || {})['dejoya-4'];
+    if (!s || !s.plans) return oldFor(projectId, unit);
+    var m = /EM-(D\d|\d{2})/.exec(unit.code);
+    if (!m) return [];
+    var design = m[1];
+    var cands = s.plans.filter(function (p) {
+      return p.t === 'EM' && p.floor === unit.floor && p.design === design;
+    });
+    if (!cands.length) return [];
+    cands.sort(function (a, b) {
+      var rank = function (x) { return x.half === 'lower' ? 0 : x.half === 'upper' ? 1 : 2; };
+      return rank(a) - rank(b);
+    });
+    var out = [];
+    for (var i = 0; i < cands.length; i++) {
+      var hit = {};
+      for (var k in cands[i]) if (Object.prototype.hasOwnProperty.call(cands[i], k)) hit[k] = cands[i][k];
+      hit.area = unit.area;
+      hit.title = 'Type EM · design ' + design + (cands[i].half === 'lower' ? ' · duplex lower floor'
+                 : cands[i].half === 'upper' ? ' · duplex upper floor' : '');
+      hit.caption = ["Developer's drawing, shown as supplied - type EM, design " + design +
+                     ', ' + (cands[i].half === 'lower' ? 'lower' : cands[i].half === 'upper' ? 'upper' : '') + ' floor sheet.',
+                     "Matched on floor, the design printed on the sheet and the gross area; the sheet's own position label is shown in the page title."];
+      out.push(hit);
+    }
+    return out;
+  };
+})();
+
+(function () {
+  /* dejoya-4 GM: floor + area + duplex half */
+  var oldFor = PlanMatch.forUnit;
+  PlanMatch.forUnit = function (projectId, unit) {
+    if (projectId !== 'dejoya-4' || !unit || unit.code.indexOf(' GM-') < 0) return oldFor(projectId, unit);
+    var s = (window.TAJ_CUTPLANS && window.TAJ_CUTPLANS.projects || {})['dejoya-4'];
+    if (!s || !s.plans) return oldFor(projectId, unit);
+    var cands = s.plans.filter(function (p) {
+      return p.t === 'GM' && p.floor === unit.floor && Math.abs(Number(p.area) - Number(unit.area)) < 0.5;
+    });
+    if (!cands.length) return [];
+    cands.sort(function (a, b) {
+      var rank = function (x) { return x.half === 'lower' ? 0 : x.half === 'upper' ? 1 : 2; };
+      return rank(a) - rank(b);
+    });
+    var out = [];
+    for (var i = 0; i < cands.length; i++) {
+      var hit = {};
+      for (var k in cands[i]) if (Object.prototype.hasOwnProperty.call(cands[i], k)) hit[k] = cands[i][k];
+      hit.area = unit.area;
+      hit.title = 'Type GM' + (cands[i].half === 'lower' ? ' - duplex lower floor'
+                : cands[i].half === 'upper' ? ' - duplex upper floor' : '');
+      out.push(hit);
+    }
+    return out;
+  };
+})();
+
+(function () {
+  /* dejoya-4 G: floor + area */
+  var oldFor = PlanMatch.forUnit;
+  PlanMatch.forUnit = function (projectId, unit) {
+    if (projectId !== 'dejoya-4' || !unit || unit.code.indexOf(' G-') < 0) return oldFor(projectId, unit);
+    var s = (window.TAJ_CUTPLANS && window.TAJ_CUTPLANS.projects || {})['dejoya-4'];
+    if (!s || !s.plans) return oldFor(projectId, unit);
+    var cands = s.plans.filter(function (p) {
+      return p.t === 'G' && p.floor === unit.floor && Math.abs(Number(p.area) - Number(unit.area)) < 0.5;
+    });
+    if (!cands.length) return [];
+    var out = [];
+    for (var i = 0; i < cands.length; i++) {
+      var hit = {};
+      for (var k in cands[i]) if (Object.prototype.hasOwnProperty.call(cands[i], k)) hit[k] = cands[i][k];
+      hit.area = unit.area;
+      hit.title = 'Type G' + (cands[i].half === 'lower' ? ' - duplex lower floor'
+                : cands[i].half === 'upper' ? ' - duplex upper floor' : ' - duplex');
+      out.push(hit);
+    }
+    return out;
   };
 })();
