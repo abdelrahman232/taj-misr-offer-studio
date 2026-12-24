@@ -819,44 +819,55 @@ var OfferPDF = (function () {
       var factsH = 62;
       /* الرسم بياخد عرض الصفحة كلها تقريباً، والبلوك كله (رسم + كابشن + بيانات) بيقعد
          على طول تحت الشريط — مفيش فراغ فوق الرسم ولا تحته */
-      var availW2 = W - 24, availH2 = 646 - 124 - (capH ? 16 + capH : 0) - factsH, top2 = 124;
-      var scale2 = Math.min(availW2 / p.w, availH2 / p.h);
-      var dw2 = p.w * scale2, dh2 = p.h * scale2;
-      var dx2 = (W - dw2) / 2;
-      var dy2 = top2;
+      var lh3 = 236 * p.h / p.w;
+      var locH = p.pos ? (lh3 + 96) : 0;
+      var availW2 = W - 24, availH2 = 786 - 124 - (capH ? 16 + capH : 0) - factsH - locH, top2 = 124;
+      var dw2, dh2, dx2 = (W - availW2) / 2, dy2 = top2;
+      if (p.pos) {
+        /* صفحة مقصوصة: الرسم بيملا المساحة كلها (مش شريط رفيع وفاضل أسود) */
+        dw2 = availW2; dh2 = availH2;
+      } else {
+        var scale2 = Math.min(availW2 / p.w, availH2 / p.h);
+        dw2 = p.w * scale2; dh2 = p.h * scale2;
+        dx2 = (W - dw2) / 2;
+      }
 
       d.panel(dx2, dy2, dw2, dh2);
       if (p.pos) {
-        /* الصفحة بتقص على دكان الوحدة نفسه، والكود بيطلع كبير — واللوكيتور بيوضّح مكان القص */
-        var sw = 0.2;
-        var sh = sw * (p.w / p.h) * (dh2 / dw2);
+        /* القص حوالين رقم الدكان المطبوع، بنسبة تخلّي منطقة القص بنفس نسبة الصندوق */
+        var sw = 0.11;
+        var sh = sw * (p.w / p.h) / (dw2 / dh2);
+        if (sh > 1) { sh = 1; sw = sh * (dw2 / dh2) * (p.h / p.w); }
         var sx = Math.min(Math.max(p.pos[0] - sw / 2, 0), 1 - sw);
         var sy = Math.min(Math.max(p.pos[1] - sh / 2, 0), 1 - sh);
         d.imageCrop('Plan' + i, sx, sy, sw, sh, dx2, dy2, dw2, dh2);
         d.rect(dx2, dy2, dw2, dh2, { stroke: C.rule, lineWidth: 0.5 });
         p._crop = { sx: sx, sy: sy, sw: sw, sh: sh };
+        p._markCrop = { x: (p.pos[0] - sx) / sw, y: (p.pos[1] - sy) / sh, r: Math.max(9, Math.min(64, 120 * dw2 / (sw * p.w))) };
       } else {
         d.image('Plan' + i, dx2, dy2, dw2, dh2, !!p.mirror);
       }
 
       /* علامة الوحدة: دايرة ذهبي + تاج بكود الوحدة، فوق رسم المطوّر من غير أي تعديل عليه */
       var markList = (p.marks && p.marks.length) ? p.marks : (p.mark ? [p.mark] : []);
+      if (p._markCrop) markList = [{ x: p._markCrop.x, y: p._markCrop.y, code: showCode ? unit.code : '', r: p._markCrop.r }];
       markList.forEach(function (mkOne) {
         var mkx = dx2 + mkOne.x * dw2, mky = dy2 + mkOne.y * dh2;
-        d.circle(mkx, mky, 8.5, { stroke: C.halo, lineWidth: 3.8 });
-        d.circle(mkx, mky, 8.5, { stroke: C.gold, lineWidth: 1.7 });
+        var rr = mkOne.r || 8.5, fs = rr > 16 ? 9 : 8, th = rr > 16 ? 17 : 16;
+        d.circle(mkx, mky, rr, { stroke: C.halo, lineWidth: 3.8 });
+        d.circle(mkx, mky, rr, { stroke: C.gold, lineWidth: 1.7 });
         d.circle(mkx, mky, 1.3, { fill: C.gold });
         var mlbl = mkOne.code || '';
         if (mlbl) {
-          var mtw = d.width(mlbl, 'F2', 8) + 12;
-          var above = (mky - 34 > dy2 + 2);
-          var mty = above ? mky - 34 : mky + 20;
-          var mtx = mkx + 8;
-          if (mtx + mtw > RIGHT) mtx = mkx - 8 - mtw;
+          var mtw = d.width(mlbl, 'F2', fs) + 12;
+          var above = (mky - (rr + th + 12) > dy2 + 2);
+          var mty = above ? mky - (rr + th + 12) : mky + rr + 4;
+          var mtx = mkx + rr + 2;
+          if (mtx + mtw > RIGHT) mtx = mkx - rr - 2 - mtw;
           if (mtx < M) mtx = M;
-          d.line(mkx + 6, mky - (above ? 8 : -8), mtx + 4, mty + (above ? 16 : 0), { color: C.gold, width: 0.7 });
-          d.rect(mtx, mty, mtw, 16, { fill: C.tagFill });
-          d.text(mlbl, mtx + 6, mty + 11, { font: 'F2', size: 8, color: C.tagText });
+          d.line(mkx + rr * 0.7, mky - (above ? rr * 0.7 : -rr * 0.7), mtx + 4, mty + (above ? th : 0), { color: C.gold, width: 0.7 });
+          d.rect(mtx, mty, mtw, th, { fill: C.tagFill });
+          d.text(mlbl, mtx + 6, mty + th - 5, { font: 'F2', size: fs, color: C.tagText });
         }
       });
 
@@ -886,8 +897,8 @@ var OfferPDF = (function () {
 
       /* اللوكيتور: الورقة الكاملة صغيرة في الركن، ومستطيل بيوضّح مكان القص */
       if (p._crop) {
-        var lw3 = 236, lh3 = lw3 * p.h / p.w;
-        var lx3 = RIGHT - lw3, ly3 = Math.min(pfy + 96, 646 - lh3 - 18);
+        var lw3 = 236;
+        var lx3 = RIGHT - lw3, ly3 = Math.min(pfy + 74, 786 - lh3 - 18);
         d.text('WHERE THIS CROP SITS ON THE SHEET', lx3, ly3 - 12, { font: 'F1', size: 6.2, color: C.gray });
         d.panel(lx3, ly3, lw3, lh3);
         d.image('Plan' + i, lx3, ly3, lw3, lh3);
