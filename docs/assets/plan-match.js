@@ -71,13 +71,24 @@ var PlanMatch = (function () {
   }
 
   /* De Joya 3: الدور الثامن + رقم الوحدة + المساحة */
+  /* مطابقة المبنى: رقم واحد، أو مدى زي "17-20" */
+  function bmatch(pb, b) {
+    if (!pb) return true;
+    pb = String(pb); b = String(b);
+    if (pb.indexOf('-') >= 0) {
+      var a = pb.split('-');
+      return (+b >= +a[0]) && (+b <= +a[1]);
+    }
+    return pb === b;
+  }
+
   function matchDJ3(set, unit) {
     var info = parseDJ3(unit.code);
     if (!info || info.floorDigit !== 8) return [];
     var label = info.design + '/' + info.unitDigit;
     var cands = set.plans.filter(function (p) {
       return p.floor === 'Eighth' && near(p.area, unit.area) &&
-             (!p.building || String(p.building) === String(info.building)) &&
+             bmatch(p.building, info.building) &&
              (p.units || []).indexOf(label) >= 0;
     });
     return cands.length === 1 ? cands : [];

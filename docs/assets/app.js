@@ -52,16 +52,16 @@
   }
 
   function allowedKeys(project, unit) {
-    return ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].filter(function (k) {
+    /* الأعمدة المعروضة في كل المشاريع: 15 سنة، 10 سنين، كاش (و7 سنين لإزدان لأنها خطتها الوحيدة) */
+    return ['y15', 'y10', 'y7', 'cash'].filter(function (k) {
       if (!PLANS.planAllowed(project.id, k)) return false;
       if (k === 'cash') return true;          // الكاش بيتحسب من نسبة الشيت، وممكن يتكتب بيده
-      if (k === 'y8') return true;            // 8 سنين: بيتعرض دايمًا، ولو الشيت مفيهوش سعر بيتكتب بيده
       return !!unit.prices[k];
     });
   }
 
   function unitPrice(u) {
-    var order = ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'];
+    var order = ['y15', 'y10', 'y7', 'cash'];
     for (var i = 0; i < order.length; i++) if (u.prices[order[i]]) return u.prices[order[i]];
     return null;
   }
@@ -982,7 +982,7 @@
     if (!state.selected) return [];
     var p = state.selected.project, u = state.selected.unit;
     var out = [];
-    ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].forEach(function (k) {
+    ['y15', 'y10', 'y7', 'cash'].forEach(function (k) {
       var st = state.planStates[k];
       if (!st || !st.on) return;
       if (!PLANS.planAllowed(p.id, k)) return;
@@ -1046,8 +1046,6 @@
       if (k === 'cash') {
         if (st.noSheet) note = 'الشيت مفيهوش سعر 15 سنة للوحدة دي، فمفيش سعر كاش محسوب — اكتبه بيدك.';
         else if (st.cashDiscount != null) note = 'خصم ' + trimPct(st.cashDiscount) + '% على سعر ' + st.cashBase + '.';
-      } else if (k === 'y8' && st.noSheet) {
-        note = 'الشيت مفيهوش سعر 8 سنين للوحدة دي — اكتب السعر بيدك وهوشّ عليه.';
       } else if (st.n) {
         note = st.n + ' قسط ربع سنوي · إجمالي التعاقد ' + fmt(st.price);
       }
@@ -1333,7 +1331,7 @@
 
   function planOptions(p, u) {
     var out = [];
-    ['y15', 'y10', 'y8', 'y4', 'y7', 'cash'].forEach(function (k) {
+    ['y15', 'y10', 'y7', 'cash'].forEach(function (k) {
       if (!PLANS.planAllowed(p.id, k)) return;
       var st = defaultPlanState(p, u, k);
       if (st && st.price > 0) out.push({ k: k, label: PLAN_LABEL_AR[k] || k });
