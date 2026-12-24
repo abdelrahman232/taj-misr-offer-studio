@@ -25,9 +25,9 @@ var PlanMatch = (function () {
 
   /* 1/A1-81  →  design A1, دور 8, وحدة 1 */
   function parseDJ3(code) {
-    var m = /^(\d+)\/([A-Z]\d+)-(\d)(\d)$/.exec(String(code || '').trim());
+    var m = /^(\d+)\/([A-Z]\d*)-(\d)(\d+)$/.exec(String(code || '').trim());
     if (!m) return null;
-    return { design: m[2], floorDigit: +m[3], unitDigit: +m[4] };
+    return { building: m[1], design: m[2], floorDigit: +m[3], unitDigit: +m[4] };
   }
 
   function near(a, b) { return Math.abs(Number(a) - Number(b)) < 0.5; }
@@ -77,6 +77,7 @@ var PlanMatch = (function () {
     var label = info.design + '/' + info.unitDigit;
     var cands = set.plans.filter(function (p) {
       return p.floor === 'Eighth' && near(p.area, unit.area) &&
+             (!p.building || String(p.building) === String(info.building)) &&
              (p.units || []).indexOf(label) >= 0;
     });
     return cands.length === 1 ? cands : [];
