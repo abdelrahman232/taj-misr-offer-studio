@@ -2806,7 +2806,7 @@ window.TAJ_CUTPLANS = {
   },
   "dejoya-3": {
    "name": "De Joya 3",
-   "source": "LAST FLOOR.zip (eighth-floor sheets, types A, C, E)",
+   "source": "LAST FLOOR.zip (eighth-floor sheets, types A, C, E) Plus the eighth-floor sheets for type D (building 9), type C unit 4 and type B units 3-5 (buildings 15 and 16), each read from the drawing.",
    "coveredBuildingTypes": null,
    "matchOn": [
     "floor",
@@ -2916,6 +2916,137 @@ window.TAJ_CUTPLANS = {
      "label": "E1/1 · E2/1",
      "area": 292,
      "file": "assets/cutplans/dejoya-3/dj3-09.js"
+    },
+    {
+     "id": "dj3-d1-1",
+     "floor": "Eighth",
+     "label": "Type D · Eighth floor · unit D1/1",
+     "area": 280,
+     "file": "assets/cutplans/dejoya-3/dj3-d1-1.js",
+     "units": [
+      "D1/1"
+     ],
+     "kb": 89,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "9"
+    },
+    {
+     "id": "dj3-d2-1",
+     "floor": "Eighth",
+     "label": "Type D · Eighth floor · unit D2/1",
+     "area": 272,
+     "file": "assets/cutplans/dejoya-3/dj3-d2-1.js",
+     "units": [
+      "D2/1"
+     ],
+     "kb": 89,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "9"
+    },
+    {
+     "id": "dj3-d1-2-d2-2",
+     "floor": "Eighth",
+     "label": "Type D · Eighth floor · units D1/2 and D2/2",
+     "area": 296,
+     "file": "assets/cutplans/dejoya-3/dj3-d1-2-d2-2.js",
+     "units": [
+      "D1/2",
+      "D2/2"
+     ],
+     "kb": 95,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "9"
+    },
+    {
+     "id": "dj3-c4",
+     "floor": "Eighth",
+     "label": "Type C · Eighth floor · units C1/4 and C2/4",
+     "area": 194,
+     "file": "assets/cutplans/dejoya-3/dj3-c4.js",
+     "units": [
+      "C1/4",
+      "C2/4"
+     ],
+     "kb": 103,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number."
+    },
+    {
+     "id": "dj3-b15-3",
+     "floor": "Eighth",
+     "label": "Type B · building 15 · Eighth floor · unit B/3",
+     "area": 167,
+     "file": "assets/cutplans/dejoya-3/dj3-b15-3.js",
+     "units": [
+      "B/3"
+     ],
+     "kb": 90,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "15"
+    },
+    {
+     "id": "dj3-b15-4",
+     "floor": "Eighth",
+     "label": "Type B · building 15 · Eighth floor · unit B/4",
+     "area": 155,
+     "file": "assets/cutplans/dejoya-3/dj3-b15-4.js",
+     "units": [
+      "B/4"
+     ],
+     "kb": 92,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "15"
+    },
+    {
+     "id": "dj3-b15-5",
+     "floor": "Eighth",
+     "label": "Type B · building 15 · Eighth floor · unit B/5",
+     "area": 152,
+     "file": "assets/cutplans/dejoya-3/dj3-b15-5.js",
+     "units": [
+      "B/5"
+     ],
+     "kb": 94,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "15"
+    },
+    {
+     "id": "dj3-b16-3",
+     "floor": "Eighth",
+     "label": "Type B · building 16 · Eighth floor · unit B/3",
+     "area": 167,
+     "file": "assets/cutplans/dejoya-3/dj3-b16-3.js",
+     "units": [
+      "B/3"
+     ],
+     "kb": 92,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "16"
+    },
+    {
+     "id": "dj3-b16-4",
+     "floor": "Eighth",
+     "label": "Type B · building 16 · Eighth floor · unit B/4",
+     "area": 155,
+     "file": "assets/cutplans/dejoya-3/dj3-b16-4.js",
+     "units": [
+      "B/4"
+     ],
+     "kb": 94,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "16"
+    },
+    {
+     "id": "dj3-b16-5",
+     "floor": "Eighth",
+     "label": "Type B · building 16 · Eighth floor · unit B/5",
+     "area": 152,
+     "file": "assets/cutplans/dejoya-3/dj3-b16-5.js",
+     "units": [
+      "B/5"
+     ],
+     "kb": 94,
+     "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
+     "building": "16"
     }
    ]
   },
