@@ -438,7 +438,9 @@ var OfferPDF = (function () {
       if (unit.coShare) head1.push(unit.coShare + '% co-share');
       var head2 = [];
       if (unit.area) head2.push(fmtMoney(unit.area) + ' m²');
-      if (unit.floor || unit.zone) head2.push('Floor ' + (unit.floor || unit.zone));
+      var floorTxt = (unit.floor || unit.zone) ? String(unit.floor || unit.zone)
+                   : (project.id === 'taj-tower-1' ? 'Ground' : '—');
+      if (floorTxt !== '—') head2.push('Floor ' + floorTxt);
 
       var titleSize = 25;
       var t1 = head1.join('  ·  ');
@@ -455,7 +457,7 @@ var OfferPDF = (function () {
       var flabels = ['UNIT', 'FLOOR', 'GROSS AREA', 'VIEW', 'STATUS'];
       var fvals = [
         showCode ? unit.code : '—',
-        String(unit.floor || unit.zone || '—'),
+        (unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—'),
         unit.area ? fmtMoney(unit.area) + ' m²' : '—',
         unit.view || '—',
         unit.status || '—'
@@ -559,7 +561,7 @@ var OfferPDF = (function () {
       ['Location', project.location || '—'],
       ['Unit type', typeLabel || '—'],
       ['Area', unit.area ? fmtMoney(unit.area) + ' m²' : '—'],
-      ['Floor', unit.floor || unit.zone || '—'],
+      ['Floor', (unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—')],
       ['View', unit.view || '—'],
       ['Unit code', showCode ? unit.code : '—'],
       ['Status', unit.status || '—']
@@ -731,6 +733,11 @@ var OfferPDF = (function () {
       d.rect(lx, ly, lw, lh, { stroke: C.rule, lineWidth: 0.5 });
 
       if (zoom) {
+        if (typeof master.mx === 'number') {
+          var smx = lx + master.mx * lw, smy = ly + master.my * lh;
+          d.circle(smx, smy, 6, { stroke: C.halo, lineWidth: 3 });
+          d.circle(smx, smy, 6, { stroke: C.gold, lineWidth: 1.6 });
+        }
         if (master.box) {
           d.rect(lx + master.box.x * lw, ly + master.box.y * lh,
                  master.box.w * lw, master.box.h * lh, { stroke: C.gold, lineWidth: 1.1 });
@@ -741,8 +748,9 @@ var OfferPDF = (function () {
         d.text(project.name + (project.location ? ' · ' + project.location : ''), tx2, ly + 30,
                { font: 'F1', size: 8.5, color: C.gray });
         var mnotes = [
-          'The gold ring below marks the building this unit sits in.',
-          'Marker placed from the building number in the unit code, checked against the building numbers on the plan.',
+          'The gold ring marks where this unit sits: building ' + (master.building || '') +
+            ', unit position ' + (master.pos || '') + ' on the developer\'s units layout.',
+          'Building and position read off the plan itself, then matched to the unit code and to the unit plan on the next page.',
           'Master plan supplied by the developer and shown unaltered.'
         ];
         var ny2 = ly + 50;
@@ -754,23 +762,27 @@ var OfferPDF = (function () {
 
         var zw = RIGHT - M, zy = ly + lh + 20;
         var zh = zw * zoom.h / zoom.w;
-        d.panel(M, zy, zw, zh);
-        d.image('Zoom', M, zy, zw, zh);
-        d.rect(M, zy, zw, zh, { stroke: C.rule, lineWidth: 0.5 });
+        var maxH = 760 - zy;
+        if (zh > maxH) { zh = maxH; zw = zh * zoom.w / zoom.h; }
+        var zxL = M + ((RIGHT - M) - zw) / 2;
+        d.panel(zxL, zy, zw, zh);
+        d.image('Zoom', zxL, zy, zw, zh);
+        d.rect(zxL, zy, zw, zh, { stroke: C.rule, lineWidth: 0.5 });
 
-        var mx = M + zoom.mx * zw, my = zy + zoom.my * zh;
-        d.circle(mx, my, 13, { stroke: C.halo, lineWidth: 4.2 });
-        d.circle(mx, my, 13, { stroke: C.gold, lineWidth: 2.2 });
-        d.circle(mx, my, 4, { fill: C.gold });
+        var mx = zxL + zoom.mx * zw, my = zy + zoom.my * zh;
+        var rr2 = Math.max(12, Math.min(34, zw * 0.032));
+        d.circle(mx, my, rr2, { stroke: C.halo, lineWidth: 4.2 });
+        d.circle(mx, my, rr2, { stroke: C.gold, lineWidth: 2.2 });
+        d.circle(mx, my, 2.2, { fill: C.gold });
 
-        var tag = master.label || 'Building';
+        var tag = master.code || master.label || 'Building';
         var tw3 = d.width(tag, 'F2', 8) + 13;
-        var tx3 = (mx + 19 + tw3 < M + zw) ? mx + 19 : mx - 19 - tw3;
+        var tx3 = (mx + rr2 + 8 + tw3 < zxL + zw) ? mx + rr2 + 8 : mx - rr2 - 8 - tw3;
         d.rect(tx3, my - 8, tw3, 16, { fill: C.tagFill });
         d.text(tag, tx3 + 6.5, my + 3, { font: 'F2', size: 8, color: C.tagText });
 
         d.text('Enlarged around ' + (master.label || 'the building') + ' · master plan shown as supplied by the developer.',
-               M, zy + zh + 22, { font: 'F1', size: 7.6, color: C.gray });
+               M, Math.min(zy + zh + 16, 782), { font: 'F1', size: 7.6, color: C.gray });
       } else if (master.noRing) {
         /* المبنى معروف بالرقم بس مكانه على الخطة مش متأكد منه: بنسمّيه ومش بنحط دايرة */
         d.text('Building ' + (master.building || '') + ' · this unit\'s building on the developer\'s master plan.',
@@ -803,7 +815,8 @@ var OfferPDF = (function () {
       /* شريط بعرض الصفحة: الوحدة والمشروع شمال، والمساحة والدور يمين */
       var barTxt = (showCode ? 'Unit ' + unit.code + '  ·  ' : '') + project.name;
       var barRight = (unit.area ? fmtMoney(unit.area) + ' m²' : '') +
-                     ((unit.floor || unit.zone) ? '  ·  Floor ' + (unit.floor || unit.zone) : '');
+                     ((unit.floor || unit.zone) ? '  ·  Floor ' + (unit.floor || unit.zone)
+                       : (project.id === 'taj-tower-1' ? '  ·  Floor Ground' : ''));
       d.rect(M, 92, RIGHT - M, 20, { fill: DARK ? C.band : [0.973, 0.961, 0.933] });
       d.rect(M, 92, RIGHT - M, 20, { stroke: C.softgold, lineWidth: 0.5 });
       d.text(barTxt, M + 10, 105.5, { font: 'F2', size: 8.4, color: C.gold });
@@ -885,7 +898,7 @@ var OfferPDF = (function () {
       var pfl = ['UNIT', 'FLOOR', 'GROSS AREA', 'VIEW', 'STATUS'];
       var pfv = [
         showCode ? unit.code : '—',
-        String(unit.floor || unit.zone || '—'),
+        (unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—'),
         unit.area ? fmtMoney(unit.area) + ' m²' : '—',
         unit.view || '—',
         unit.status || '—'
