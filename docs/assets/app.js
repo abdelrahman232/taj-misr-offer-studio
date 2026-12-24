@@ -132,8 +132,11 @@
 
   /* رقم المبنى من كود الوحدة (D4/33 B-12 → 33) */
   function buildingNo(projectId, code) {
-    var m = /^D4\/(\d+)\s/.exec(String(code || '').trim());
-    return m ? m[1] : null;
+    var c = String(code || '').trim();
+    var m = /^D4\/(\d+)\s/.exec(c);
+    if (m) return m[1];
+    var m2 = /^(\d+)\s*\//.exec(c);
+    return m2 ? m2[1] : null;
   }
 
   /* الماستر بلان + علامة المبنى — بس لو المكان متسجل ومتأكد منه */
@@ -168,7 +171,7 @@
                label: b ? ('Building ' + b) : project.name,
                noRing: true };
     }
-    var out = { bytes: asset.bytes, w: asset.w, h: asset.h, mx: mk.x, my: mk.y, building: b, label: 'Building ' + b };
+    var out = { bytes: asset.bytes, w: asset.w, h: asset.h, mx: mk.x, my: mk.y, building: b, pos: mk.pos || null, code: unit.code, label: 'Building ' + b };
     if (mk.zoomImg && IMAGES[mk.zoomImg]) {
       var z = imageAsset(IMAGES[mk.zoomImg]);
       if (z) out.zoom = { bytes: z.bytes, w: z.w, h: z.h, mx: mk.zoomX, my: mk.zoomY };
