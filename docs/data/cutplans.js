@@ -5950,6 +5950,349 @@ window.TAJ_CUTPLANS = {
      "kb": 190
     }
    ]
+  },
+  "dejoya-2": {
+   "name": "De Joya 2",
+   "source": "De Joya 2 layout set from the developer's Drive (Dejoya 2 → Layout → Residential): one folder per building type, each holding the eighth-floor plans for every unit on that floor plus an overall plan. Matched to the sheet by floor, gross area and the unit number printed on the plate.",
+   "coveredBuildingTypes": [
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U"
+   ],
+   "matchOn": [
+    "unitCode"
+   ],
+   "plans": [
+    {
+     "id": "dj2-n-u1",
+     "floor": "Eighth",
+     "label": "Type N · Eighth floor · unit T1",
+     "area": 139,
+     "file": "assets/cutplans/dejoya-2/dj2-n-u1.js",
+     "units": [
+      "5/N-81",
+      "6/N-81",
+      "7/N-81",
+      "8/N-81",
+      "12/N-81"
+     ],
+     "kb": 262,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-n-u2",
+     "floor": "Eighth",
+     "label": "Type N · Eighth floor · unit T2",
+     "area": 139,
+     "file": "assets/cutplans/dejoya-2/dj2-n-u2.js",
+     "units": [
+      "5/N-82",
+      "6/N-82",
+      "7/N-82",
+      "8/N-82"
+     ],
+     "kb": 266,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-n-u3",
+     "floor": "Eighth",
+     "label": "Type N · Eighth floor · unit T3",
+     "area": 174,
+     "file": "assets/cutplans/dejoya-2/dj2-n-u3.js",
+     "units": [
+      "5/N-83",
+      "6/N-83",
+      "7/N-83",
+      "8/N-83",
+      "12/N-83"
+     ],
+     "kb": 286,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-n-u4",
+     "floor": "Eighth",
+     "label": "Type N · Eighth floor · unit T4",
+     "area": 68,
+     "file": "assets/cutplans/dejoya-2/dj2-n-u4.js",
+     "units": [
+      "5/N-84",
+      "6/N-84",
+      "7/N-84",
+      "8/N-84",
+      "12/N-84"
+     ],
+     "kb": 206,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-n-u5",
+     "floor": "Eighth",
+     "label": "Type N · Eighth floor · unit T5",
+     "area": 111,
+     "file": "assets/cutplans/dejoya-2/dj2-n-u5.js",
+     "units": [
+      "5/N-85",
+      "6/N-85",
+      "7/N-85",
+      "8/N-85",
+      "12/N-85"
+     ],
+     "kb": 235,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-o-u1",
+     "floor": "Eighth",
+     "label": "Type O · Eighth floor · unit T1",
+     "area": 280,
+     "file": "assets/cutplans/dejoya-2/dj2-o-u1.js",
+     "units": [
+      "3/O-81",
+      "10/O-81"
+     ],
+     "kb": 304,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-o-u2",
+     "floor": "Eighth",
+     "label": "Type O · Eighth floor · unit T2",
+     "area": 280,
+     "file": "assets/cutplans/dejoya-2/dj2-o-u2.js",
+     "units": [
+      "3/O-82",
+      "10/O-82"
+     ],
+     "kb": 304,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-p-u1",
+     "floor": "Eighth",
+     "label": "Type P · Eighth floor · unit T1",
+     "area": 163,
+     "file": "assets/cutplans/dejoya-2/dj2-p-u1.js",
+     "units": [
+      "2/P-81",
+      "9/P-81"
+     ],
+     "kb": 294,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-p-u2",
+     "floor": "Eighth",
+     "label": "Type P · Eighth floor · unit T2",
+     "area": 73,
+     "file": "assets/cutplans/dejoya-2/dj2-p-u2.js",
+     "units": [
+      "2/P-82",
+      "9/P-82"
+     ],
+     "kb": 204,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-p-u3",
+     "floor": "Eighth",
+     "label": "Type P · Eighth floor · unit T3",
+     "area": 158,
+     "file": "assets/cutplans/dejoya-2/dj2-p-u3.js",
+     "units": [
+      "2/P-83",
+      "9/P-83"
+     ],
+     "kb": 274,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-p-u4",
+     "floor": "Eighth",
+     "label": "Type P · Eighth floor · unit T4",
+     "area": 160,
+     "file": "assets/cutplans/dejoya-2/dj2-p-u4.js",
+     "units": [
+      "2/P-84",
+      "9/P-84"
+     ],
+     "kb": 269,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-p-u5",
+     "floor": "Eighth",
+     "label": "Type P · Eighth floor · unit T5",
+     "area": 73,
+     "file": "assets/cutplans/dejoya-2/dj2-p-u5.js",
+     "units": [
+      "2/P-85",
+      "9/P-85"
+     ],
+     "kb": 209,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-p-u6",
+     "floor": "Eighth",
+     "label": "Type P · Eighth floor · unit T6",
+     "area": 163,
+     "file": "assets/cutplans/dejoya-2/dj2-p-u6.js",
+     "units": [
+      "2/P-86",
+      "9/P-86"
+     ],
+     "kb": 283,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-q-u1",
+     "floor": "Eighth",
+     "label": "Type Q · Eighth floor · unit T1",
+     "area": 300,
+     "file": "assets/cutplans/dejoya-2/dj2-q-u1.js",
+     "units": [
+      "14/Q-81"
+     ],
+     "kb": 314,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-q-u2",
+     "floor": "Eighth",
+     "label": "Type Q · Eighth floor · unit T2",
+     "area": 296,
+     "file": "assets/cutplans/dejoya-2/dj2-q-u2.js",
+     "units": [
+      "14/Q-82"
+     ],
+     "kb": 303,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-r-u1",
+     "floor": "Eighth",
+     "label": "Type R · Eighth floor · unit T1",
+     "area": 219,
+     "file": "assets/cutplans/dejoya-2/dj2-r-u1.js",
+     "units": [
+      "4/R-81",
+      "11/R-81"
+     ],
+     "kb": 252,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-r-u2",
+     "floor": "Eighth",
+     "label": "Type R · Eighth floor · unit T2",
+     "area": 426,
+     "file": "assets/cutplans/dejoya-2/dj2-r-u2.js",
+     "units": [],
+     "kb": 319,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-r-u3",
+     "floor": "Eighth",
+     "label": "Type R · Eighth floor · unit T3",
+     "area": 200,
+     "file": "assets/cutplans/dejoya-2/dj2-r-u3.js",
+     "units": [
+      "11/R-83"
+     ],
+     "kb": 264,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-s-u1",
+     "floor": "Eighth",
+     "label": "Type S · Eighth floor · unit T1",
+     "area": 114,
+     "file": "assets/cutplans/dejoya-2/dj2-s-u1.js",
+     "units": [
+      "1/S-81"
+     ],
+     "kb": 234,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-s-u2",
+     "floor": "Eighth",
+     "label": "Type S · Eighth floor · unit T2",
+     "area": 203,
+     "file": "assets/cutplans/dejoya-2/dj2-s-u2.js",
+     "units": [
+      "1/S-82"
+     ],
+     "kb": 287,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-s-u3",
+     "floor": "Eighth",
+     "label": "Type S · Eighth floor · unit T3",
+     "area": 224,
+     "file": "assets/cutplans/dejoya-2/dj2-s-u3.js",
+     "units": [
+      "1/S-83"
+     ],
+     "kb": 305,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-t-u1",
+     "floor": "Eighth",
+     "label": "Type T · Eighth floor · unit T1",
+     "area": 299,
+     "file": "assets/cutplans/dejoya-2/dj2-t-u1.js",
+     "units": [
+      "15/T-81"
+     ],
+     "kb": 313,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-t-u2",
+     "floor": "Eighth",
+     "label": "Type T · Eighth floor · unit T2",
+     "area": 296,
+     "file": "assets/cutplans/dejoya-2/dj2-t-u2.js",
+     "units": [
+      "15/T-82"
+     ],
+     "kb": 292,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-u-u1",
+     "floor": "Eighth",
+     "label": "Type U · Eighth floor · unit T1",
+     "area": 168,
+     "file": "assets/cutplans/dejoya-2/dj2-u-u1.js",
+     "units": [
+      "13/U-81"
+     ],
+     "kb": 299,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    },
+    {
+     "id": "dj2-u-u2",
+     "floor": "Eighth",
+     "label": "Type U · Eighth floor · unit T2",
+     "area": 193,
+     "file": "assets/cutplans/dejoya-2/dj2-u-u2.js",
+     "units": [],
+     "kb": 314,
+     "note": "Matched on floor, gross area and the unit number printed on the plate: the plate's T-number lines up with the sheet's -81 to -85 suffix, and the areas agree unit by unit. The developer supplied the eighth floor only for this type, so a unit on any other floor of the same type has no drawing."
+    }
+   ]
   }
  }
 };
