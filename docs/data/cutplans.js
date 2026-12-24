@@ -3047,6 +3047,19 @@ window.TAJ_CUTPLANS = {
      "kb": 94,
      "note": "Read from the drawing itself: the sheet prints its own type and \"Eighth Floor\" and its own unit number(s) and gross area, and the sheet unit agrees on floor, area and unit number.",
      "building": "16"
+    },
+    {
+     "id": "dj3-e17-20-e12",
+     "floor": "Eighth",
+     "building": "17-20",
+     "label": "Type E · buildings 17-20 · Eighth floor · unit E1/2",
+     "area": 292,
+     "file": "assets/cutplans/dejoya-3/dj3-e17-20-e12.js",
+     "units": [
+      "E1/2"
+     ],
+     "kb": 111,
+     "note": "Read from the drawing itself: the sheet prints \"Type E 17-18-19-20, 8 Floor\" and covers E1/1, E2/1 and E1/2 at 292 m². Only E1/2 is taken from it - E1/1 and E2/1 already have their own sheet - and it applies to buildings 17 to 20, which is the range printed on the sheet."
     }
    ]
   },
