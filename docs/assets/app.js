@@ -701,6 +701,7 @@
     renderPlanCards();
     renderPreview();
     renderList();
+    if (window.TAJ_NAV_TO) window.TAJ_NAV_TO('layout');
   }
 
   function renderUnit() {
