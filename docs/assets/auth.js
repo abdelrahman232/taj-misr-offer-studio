@@ -31,7 +31,7 @@ function lockApp(){
  if(bar)bar.hidden=true;
 }
 async function verifyProfile(user){
- var result=await client.from('employee_profiles').select('role,is_active,permissions,full_name,job_title').eq('user_id',user.id).maybeSingle();
+ var result=await client.from('employee_profiles').select('role,is_active').eq('user_id',user.id).maybeSingle();
  if(result.error) throw new Error('تعذر التحقق من صلاحيات الحساب: '+result.error.message);
  if(!result.data) throw new Error('الحساب غير مضاف إلى قائمة موظفي Taj Misr. تواصل مع المدير.');
  if(result.data.is_active===false) throw new Error('هذا الحساب موقوف. تواصل مع المدير.');
