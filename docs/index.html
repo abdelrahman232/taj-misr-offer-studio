@@ -5,11 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
 <link rel="stylesheet" href="assets/app.css?v=20261225-49">
+<link rel="stylesheet" href="assets/auth.css?v=20261225-50">
 <link rel="stylesheet" href="assets/skins.css?v=20261225-49">
   <meta name="build" content="20261225-49">
   <script>window.OFFER_BUILD="20261225-49";</script>
 </head>
-<body>
+<body class="taj-auth-pending">
+
+<div id="tajAuthGate" class="taj-auth-gate" role="dialog" aria-modal="true" aria-labelledby="tajAuthTitle">
+  <div class="taj-auth-card">
+    <div class="taj-auth-mark">TAJ <span>MISR</span></div>
+    <div class="taj-auth-kicker">PROPERTY OFFER STUDIO</div>
+    <h1 id="tajAuthTitle">Welcome to Taj Misr</h1>
+    <p class="taj-auth-sub">Your Property. Your Investment. Your Future.</p>
+    <form id="tajLoginForm" autocomplete="on">
+      <label for="tajEmail">البريد الإلكتروني</label>
+      <input id="tajEmail" type="email" autocomplete="username" required>
+      <label for="tajPassword">كلمة المرور</label>
+      <input id="tajPassword" type="password" autocomplete="current-password" required>
+      <button id="tajLoginButton" type="submit">SIGN IN</button>
+      <p id="tajAuthMessage" class="taj-auth-message" role="status" aria-live="polite"></p>
+    </form>
+    <div class="taj-auth-foot">TAJ MISR · AUTHORIZED ACCESS ONLY</div>
+  </div>
+</div>
+<div id="tajUserBar" class="taj-user-bar" hidden><span id="tajUserLabel"></span><button id="tajSignOut" type="button">تسجيل الخروج</button></div>
 
 <header class="topbar">
   <div class="brand">
@@ -174,6 +194,7 @@
 
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/logo.js?v=20261225-49"></script>
 <script src="assets/images.js?v=20261225-49"></script>
 <script src="data/inventory.js?v=20261225-49"></script>
@@ -182,5 +203,6 @@
 <script src="assets/plan-match.js?v=20261225-49"></script>
 <script src="assets/pdf.js?v=20261225-49"></script>
 <script src="assets/app.js?v=20261225-49"></script>
+<script src="assets/auth.js?v=20261225-50"></script>
 </body>
 </html>
