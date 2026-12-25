@@ -4,6 +4,8 @@ var SUPABASE_URL='https://inwsvucasolcngqcelpy.supabase.co';
 var SUPABASE_KEY='sb_publishable_0SJcfhb7N6x9bX5ZfmTTTw_PIBc7mMd';
 var gate=document.getElementById('tajAuthGate');
 var form=document.getElementById('tajLoginForm');
+var forgot=document.getElementById('tajForgotPassword');
+var resetForm=document.getElementById('tajNewPasswordForm');
 var msg=document.getElementById('tajAuthMessage');
 var btn=document.getElementById('tajLoginButton');
 var bar=document.getElementById('tajUserBar');
@@ -39,16 +41,42 @@ async function boot(){
  lockApp();
  if(!window.supabase||!window.supabase.createClient){say('تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة بعد قليل.');return;}
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- // Always require an explicit sign-in when the app is opened; do not silently reuse a saved session.
- await client.auth.signOut();
+ // Preserve recovery sessions returned from the email link; otherwise require explicit sign-in.
+ var isRecovery=(window.location.hash||'').indexOf('type=recovery')!==-1;
+ if(!isRecovery) await client.auth.signOut();
  lockApp();
  client.auth.onAuthStateChange(function(event,session){
+  if(event==='PASSWORD_RECOVERY'){
+   if(form)form.hidden=true;
+   if(resetForm)resetForm.hidden=false;
+   say('اكتب كلمة المرور الجديدة.');
+   return;
+  }
   if(event==='SIGNED_OUT'||!session){lockApp();return;}
   if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'){
    setTimeout(async function(){try{await acceptSession(session);}catch(e){await client.auth.signOut();say(e.message);}},0);
   }
  });
 }
+if(forgot)forgot.addEventListener('click',async function(){
+ var email=document.getElementById('tajEmail').value.trim();
+ if(!email){say('اكتب بريدك الإلكتروني أولاً.');document.getElementById('tajEmail').focus();return;}
+ forgot.disabled=true;say('جاري إرسال رابط استعادة كلمة المرور...');
+ try{
+  var result=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  if(result.error)throw result.error;
+  say('تم إرسال رابط الاستعادة إلى بريدك. افتح Gmail واضغط على الرابط.');
+ }catch(err){say(err.message||'تعذر إرسال رابط الاستعادة.');}
+ finally{forgot.disabled=false;}
+});
+if(resetForm)resetForm.addEventListener('submit',async function(e){
+ e.preventDefault();var password=document.getElementById('tajNewPassword').value;
+ say('جاري حفظ كلمة المرور...');
+ try{var result=await client.auth.updateUser({password:password});if(result.error)throw result.error;
+  await client.auth.signOut();if(resetForm)resetForm.hidden=true;if(form)form.hidden=false;
+  history.replaceState(null,'',window.location.pathname);say('تم تغيير كلمة المرور. سجل الدخول بالكلمة الجديدة.');
+ }catch(err){say(err.message||'تعذر تغيير كلمة المرور.');}
+});
 if(form)form.addEventListener('submit',async function(e){
  e.preventDefault();say('جاري التحقق من الحساب...');btn.disabled=true;
  try{
