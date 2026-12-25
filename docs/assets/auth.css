@@ -47,3 +47,18 @@ body.taj-auth-pending .topbar,body.taj-auth-pending .layout{visibility:hidden}
 @keyframes tajEmblemGlow{0%,100%{box-shadow:0 0 24px #d2a75b20,inset 0 0 18px #d2a75b12}50%{box-shadow:0 0 60px #d2a75b66,inset 0 0 35px #d2a75b28}}
 @keyframes tajGrain{0%{transform:translate(0,0)}25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}100%{transform:translate(0,0)}}
 @media(prefers-reduced-motion:reduce){.taj-cinematic-intro *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* TAJ MISR ADMIN CONTROL CENTER */
+.taj-admin-panel{margin:26px auto 40px;width:min(1500px,calc(100% - 36px));padding:26px;border:1px solid rgba(202,166,99,.35);border-radius:20px;background:linear-gradient(145deg,rgba(28,25,20,.98),rgba(9,9,9,.98));color:#f4ead7;box-shadow:0 22px 65px rgba(0,0,0,.28)}
+.taj-admin-panel[hidden]{display:none!important}.taj-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.taj-admin-eyebrow{font-size:10px;letter-spacing:3px;color:#c9a66a}.taj-admin-heading h2{margin:8px 0 4px;font:500 26px Georgia,serif;color:#f2dfb8}.taj-admin-heading p{margin:0;color:#a99b84;font-size:13px}
+.taj-admin-refresh{border:1px solid #a9874f;border-radius:9px;padding:10px 16px;background:#211b12;color:#e9d3a5;cursor:pointer}
+.taj-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.taj-admin-stats article{padding:17px;border:1px solid rgba(201,166,106,.2);border-radius:12px;background:rgba(255,255,255,.025)}
+.taj-admin-stats span{display:block;color:#a99b84;font-size:12px}.taj-admin-stats strong{display:block;margin-top:7px;color:#e8c987;font:600 27px Georgia,serif}
+.taj-admin-table-wrap{overflow:auto;border:1px solid rgba(201,166,106,.22);border-radius:12px}.taj-admin-table{width:100%;border-collapse:collapse;min-width:820px;font-size:13px}
+.taj-admin-table th,.taj-admin-table td{padding:13px 12px;text-align:right;border-bottom:1px solid rgba(201,166,106,.13);vertical-align:middle}.taj-admin-table th{background:rgba(201,166,106,.09);color:#d8bd89;font-weight:600;white-space:nowrap}.taj-admin-table td{color:#e5dac6}.taj-admin-table tr:last-child td{border-bottom:0}
+.taj-admin-table select{max-width:150px;padding:8px;border:1px solid #625033;border-radius:7px;background:#14120e;color:#f4ead7}.taj-admin-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.taj-admin-actions button{padding:8px 11px;border-radius:7px;border:1px solid #927342;background:#201a11;color:#e8d3a7;cursor:pointer}.taj-admin-actions button[data-action="activate"]{border-color:#668a68;color:#b8ddb8}.taj-admin-actions button[data-action="deactivate"]{border-color:#986b5d;color:#e7b7a6}
+.taj-admin-status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:rgba(181,148,88,.13);color:#e5c98f}.taj-admin-status.active{background:rgba(86,143,94,.16);color:#a8d8ac}.taj-admin-status.off{background:rgba(165,91,75,.16);color:#e0a99b}
+.taj-admin-message{min-height:20px;margin:13px 0 0;color:#d6bb85;font-size:13px}.taj-admin-note{margin-top:14px;color:#8f836e;font-size:11px}
+@media(max-width:650px){.taj-admin-panel{width:calc(100% - 20px);padding:16px}.taj-admin-heading{align-items:flex-start;flex-direction:column}.taj-admin-stats{gap:7px}.taj-admin-stats article{padding:12px}.taj-admin-stats span{font-size:10px}.taj-admin-stats strong{font-size:22px}}
