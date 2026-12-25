@@ -13,6 +13,7 @@ function targetFor(id){
  return document.getElementById(id);
 }
 function go(id){
+ document.body.classList.toggle('taj-dashboard-active',id==='dashboardHome');
  var dashboard=document.getElementById('dashboardHome');
  if(dashboard)dashboard.hidden=id!=='dashboardHome';
  var searchPanel=document.querySelector('.panel-search');
