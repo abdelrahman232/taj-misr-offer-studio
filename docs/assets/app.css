@@ -359,3 +359,7 @@ body:not(.taj-auth-ok) .taj-sidebar,body:not(.taj-auth-ok) .taj-dashboard-home,b
   object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.65)) drop-shadow(0 0 8px rgba(207,169,91,.24))!important;
 }
 @media(max-width:980px){.taj-side-brand img{width:100px!important;height:64px!important}}
+
+/* Keep the dashboard clean: hide duplicate topbar brand and inventory stamp there only. */
+body.taj-dashboard-active .topbar .brand,
+body.taj-dashboard-active #dataStamp{display:none!important}
