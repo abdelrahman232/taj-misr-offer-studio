@@ -18,6 +18,7 @@ var client=null;
 function say(s){if(msg)msg.textContent=s||'';}
 function showApp(user){
  document.body.classList.add('taj-auth-ok');
+ if(window.TAJ_PLAY_POST_LOGIN_INTRO) window.TAJ_PLAY_POST_LOGIN_INTRO();
  document.body.classList.remove('taj-auth-pending');
  if(gate)gate.hidden=true;
  if(bar)bar.hidden=false;
