@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
-<link rel="stylesheet" href="assets/app.css?v=20261225-55">
-<link rel="stylesheet" href="assets/auth.css?v=20261225-55">
+<link rel="stylesheet" href="assets/app.css?v=20261225-56">
+<link rel="stylesheet" href="assets/auth.css?v=20261225-56">
 <style>body:not(.taj-auth-ok) .topbar,body:not(.taj-auth-ok) .layout{visibility:hidden!important} body:not(.taj-auth-ok) .taj-auth-gate{display:flex!important;visibility:visible!important;opacity:1!important}.taj-auth-gate{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;background:radial-gradient(ellipse at 50% 35%,#302619 0,#100e0b 42%,#050505 100%)!important;color:#f7edda!important}.taj-auth-gate[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="assets/skins.css?v=20261225-49">
   <meta name="build" content="20261225-49">
@@ -26,7 +26,18 @@
       <input id="tajPassword" type="password" autocomplete="current-password" required>
       <button id="tajLoginButton" type="submit">SIGN IN</button>
       <button id="tajForgotPassword" type="button" class="taj-forgot-link">نسيت كلمة المرور؟</button>
+      <button id="tajShowRegister" type="button" class="taj-forgot-link">عمل حساب جديد للموظفين</button>
       <p id="tajAuthMessage" class="taj-auth-message" role="status" aria-live="polite"></p>
+    </form>
+    <form id="tajRegisterForm" hidden>
+      <label for="tajRegName">الاسم بالكامل</label><input id="tajRegName" type="text" autocomplete="name" required>
+      <label for="tajRegEmail">البريد الإلكتروني</label><input id="tajRegEmail" type="email" autocomplete="email" required>
+      <label for="tajRegPhone">رقم الموبايل</label><input id="tajRegPhone" type="tel" autocomplete="tel" required>
+      <label for="tajRegTitle">المسمى الوظيفي</label><input id="tajRegTitle" type="text" placeholder="مثال: Property Consultant" required>
+      <label for="tajRegPassword">كلمة المرور</label><input id="tajRegPassword" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="tajRegConfirm">تأكيد كلمة المرور</label><input id="tajRegConfirm" type="password" minlength="8" autocomplete="new-password" required>
+      <button id="tajRegisterButton" type="submit">إنشاء حساب الموظف</button>
+      <button id="tajBackToLogin" type="button" class="taj-forgot-link">العودة لتسجيل الدخول</button>
     </form>
     <form id="tajNewPasswordForm" hidden>
       <label for="tajNewPassword">كلمة المرور الجديدة</label>
@@ -210,6 +221,6 @@
 <script src="assets/plan-match.js?v=20261225-49"></script>
 <script src="assets/pdf.js?v=20261225-49"></script>
 <script src="assets/app.js?v=20261225-49"></script>
-<script src="assets/auth.js?v=20261225-55"></script>
+<script src="assets/auth.js?v=20261225-56"></script>
 </body>
 </html>
