@@ -1,5 +1,6 @@
 (function(){
 'use strict';
+var APP_URL='https://abdelrahman232.github.io/taj-misr-offer-studio/';
 var SUPABASE_URL='https://inwsvucasolcngqcelpy.supabase.co';
 var SUPABASE_KEY='sb_publishable_0SJcfhb7N6x9bX5ZfmTTTw_PIBc7mMd';
 var gate=document.getElementById('tajAuthGate');
@@ -66,7 +67,7 @@ if(forgot)forgot.addEventListener('click',async function(){
  if(!email){say('اكتب بريدك الإلكتروني أولاً.');document.getElementById('tajEmail').focus();return;}
  forgot.disabled=true;say('جاري إرسال رابط استعادة كلمة المرور...');
  try{
-  var result=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  var result=await client.auth.resetPasswordForEmail(email,{redirectTo:APP_URL});
   if(result.error)throw result.error;
   say('تم إرسال رابط الاستعادة إلى بريدك. افتح Gmail واضغط على الرابط.');
  }catch(err){say(err.message||'تعذر إرسال رابط الاستعادة.');}
@@ -93,7 +94,7 @@ if(registerForm)registerForm.addEventListener('submit',async function(e){
  if(password!==confirm){say('كلمتا المرور غير متطابقتين.');return;}
  var rb=document.getElementById('tajRegisterButton');rb.disabled=true;say('جاري إنشاء طلب الحساب...');
  try{
-  var result=await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:name,phone:phone,job_title:job,account_type:'employee',approval_status:'pending'}}});
+  var result=await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:APP_URL,data:{full_name:name,phone:phone,job_title:job,account_type:'employee',approval_status:'pending'}}});
   if(result.error)throw result.error;
   registerForm.hidden=true;form.hidden=false;
   document.getElementById('tajEmail').value=email;
