@@ -11,12 +11,14 @@ var label=document.getElementById('tajUserLabel');
 var client=null;
 function say(s){if(msg)msg.textContent=s||'';}
 function showApp(user){
+ document.body.classList.add('taj-auth-ok');
  document.body.classList.remove('taj-auth-pending');
  if(gate)gate.hidden=true;
  if(bar)bar.hidden=false;
  if(label)label.textContent=(user.email||'حساب الموظف');
 }
 function lockApp(){
+ document.body.classList.remove('taj-auth-ok');
  document.body.classList.add('taj-auth-pending');
  if(gate)gate.hidden=false;
  if(bar)bar.hidden=true;
