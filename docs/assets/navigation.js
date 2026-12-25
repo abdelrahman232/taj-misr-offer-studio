@@ -13,6 +13,8 @@ function targetFor(id){
  return document.getElementById(id);
 }
 function go(id){
+ var offerPanel=document.querySelector('.panel-offer');
+ if(offerPanel)offerPanel.hidden=(id!=='layout'&&id!=='planCards'&&id!=='placeWrap');
  var adminPanel=document.getElementById('tajAdminPanel');
  if(adminPanel&&id!=='tajAdminPanel')adminPanel.hidden=true;
  var saved=document.getElementById('savedOffersNote');
@@ -21,6 +23,7 @@ function go(id){
  if(id==='tajAdminPanel')el.hidden=false;
  el.scrollIntoView({behavior:'smooth',block:'start'});
 }
+window.TAJ_NAV_TO=function(id){nav.querySelectorAll('button[data-target]').forEach(function(x){x.classList.toggle('active',x.dataset.target===id)});go(id);};
 nav.addEventListener('click',function(e){
  var b=e.target.closest('button[data-target]');if(!b)return;
  nav.querySelectorAll('button[data-target]').forEach(function(x){x.classList.toggle('active',x===b)});
