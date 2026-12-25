@@ -21,6 +21,7 @@
     planStates: {},        // مفتاح الخطة -> { on, price, down, second, per, monthly, touched }
     contractDate: new Date(),
     showCode: true,
+    showSchedules: false,   /* جداول الأقساط الكاملة: اختيارية، والأوفر الافتراضي ست صفحات */
     theme: 'dark',         /* ستايل ملف الأوفر: أسود وذهبي (الافتراضي) أو أبيض */
     listLimit: 200
   };
@@ -1194,6 +1195,50 @@
   }
 
   /* ---------- التصدير ---------- */
+  /* تعريف المشروع في صفحة 2: نص موثّق للمشروع + أرقام محسوبة من الشيت نفسه */
+  var INTRO_COPY = {
+    'dejoya-residence': [
+      'Dejoya Residence is the residential phase of Taj Misr in New Zayed: low-rise blocks of five floors, ground to fourth, set in landscaped gardens around a lagoon pool, with a clubhouse for the residents.',
+      'Apartments run from one to three bedrooms, 74 m² to 290 m², with duplex layouts among them. Ground floor units open onto a private garden of their own. Every unit is delivered to the developer\'s finishing specification, and garage and club membership are included in the price.'
+    ]
+  };
+
+  function introFor(p, u) {
+    var units = p.units || [];
+    var areas = units.map(function (x) { return Number(x.area) || 0; }).filter(function (x) { return x > 0; });
+    var minA = areas.length ? Math.min.apply(null, areas) : 0;
+    var maxA = areas.length ? Math.max.apply(null, areas) : 0;
+    var avail = units.filter(function (x) { return String(x.status) === 'Available'; }).length;
+    var paras = (INTRO_COPY[p.id] || []).slice();
+    paras.push(p.name + ' is a Taj Misr development' + (p.location ? ' in ' + p.location : '') + '. ' +
+      'The availability sheet carries ' + units.length + ' units' +
+      (minA ? ', from ' + fmt(minA) + ' m² to ' + fmt(maxA) + ' m²' : '') +
+      ', ' + avail + ' of them available now.');
+
+    var plans = planList();
+    var priceLine = plans.map(function (pl) { return pl.name + ' ' + fmt(pl.price); }).join('  ·  ');
+    var rows = [
+      ['Project', p.name + (p.location ? ' · ' + p.location : '')],
+      ['Layout', (u.type ? titleCase(u.type) : '') + (u.area ? ' · ' + fmt(u.area) + ' m²' : '')],
+      ['Floor', u.floor || u.zone || '—'],
+      ['View', u.view || '—'],
+      ['Status', u.status || '—'],
+      ['Included', 'Garage & club membership']
+    ];
+    if (priceLine) rows.push(['Prices', priceLine]);
+    return { paragraphs: paras, rows: rows };
+  }
+
+  /* صورة الإقفال: صورة تانية للمشروع لو موجودة، وإلا صورة المشروع نفسها */
+  function closingAsset(p) {
+    var uri = IMAGES[p.id + '-2'] || IMAGES[p.id];
+    return imageAsset(uri);
+  }
+
+  function titleCase(s) {
+    return String(s || '').replace(/\w\S*/g, function (t) { return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); });
+  }
+
   async function buildPdf() {
     if (!state.selected) return null;
     var p = state.selected.project, u = state.selected.unit;
@@ -1290,6 +1335,9 @@
       logo: await logoAsset(state.theme),
       anyManual: plans.some(function (x) { return x.manual; }),
       masterPlan: masterPlanFor(p, u),
+      intro: introFor(p, u),
+      closing: closingAsset(p),
+      schedules: !!state.showSchedules,
       planPages: planPages
     };
     return OfferPDF.build(doc, measure);
@@ -1348,7 +1396,14 @@
     var opts = planOptions(p, u);
     hint.textContent = '';
     if (!opts.length) {
-      hint.textContent = 'الوحدة دي مفيهاش أي سعر في الشيت — اكتب السعر بيدك في الخطة اللي عايزها، وبعدها الملف هيطلع.';
+      /* الوحدة ممكن يكون لها سعر في عمود 8 سنين أو 4 سنين — دي مش "مفيش سعر"، بنقول الحقيقة */
+      var extra = [];
+      if (u.prices && u.prices.y8) extra.push('8 سنين ' + fmt(u.prices.y8));
+      if (u.prices && u.prices.y4) extra.push('4 سنين ' + fmt(u.prices.y4));
+      hint.textContent = extra.length
+        ? 'الوحدة دي مفيهاش سعر 15 سنة ولا 10 سنين في الشيت. السعر موجود في: ' + extra.join(' · ') +
+          '. اكتب سعر الخطة اللي عايزها بيدك في كارت الخطة، وبعدها الملف هيطلع.'
+        : 'الوحدة دي مفيهاش أي سعر في الشيت — اكتب السعر بيدك في الخطة اللي عايزها، وبعدها الملف هيطلع.';
       return;
     }
     hint.appendChild(document.createTextNode('الوحدة '));
@@ -1626,6 +1681,8 @@
     });
 
     $('optCode').addEventListener('change', function (e) { state.showCode = e.target.checked; });
+    var oSched = $('optSched');
+    if (oSched) oSched.addEventListener('change', function (e) { state.showSchedules = e.target.checked; });
 
     if ($('optTheme')) {
       Array.prototype.forEach.call($('optTheme').querySelectorAll('.seg-btn'), function (b) {
