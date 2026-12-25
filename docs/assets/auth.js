@@ -37,11 +37,9 @@ async function boot(){
  lockApp();
  if(!window.supabase||!window.supabase.createClient){say('تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة بعد قليل.');return;}
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- var current=await client.auth.getSession();
- if(current.error){say('تعذر قراءة جلسة الدخول: '+current.error.message);return;}
- if(current.data.session){
-  try{await acceptSession(current.data.session);}catch(e){await client.auth.signOut();say(e.message);}
- }
+ // Always require an explicit sign-in when the app is opened; do not silently reuse a saved session.
+ await client.auth.signOut();
+ lockApp();
  client.auth.onAuthStateChange(function(event,session){
   if(event==='SIGNED_OUT'||!session){lockApp();return;}
   if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'){
