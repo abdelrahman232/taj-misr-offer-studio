@@ -74,7 +74,7 @@
 </aside>
 <section id="dashboardHome" class="taj-dashboard-home">
   <div class="taj-dashboard-welcome"><div><small>TAJ MISR · PROPERTY OFFER STUDIO</small><h2>Welcome to your workspace</h2><p>Your Property. Your Investment. Your Future.</p></div><div class="taj-dashboard-mark">TAJ<br><strong>MISR</strong></div></div>
-  <div class="taj-dashboard-stats"><article><small>Projects</small><strong id="tajDashProjects">—</strong></article><article><small>Units</small><strong id="tajDashUnits">—</strong></article><article><small>Availability</small><strong>Live Sheet</strong></article><article><small>Data Sync</small><strong id="tajDashSync">Connected</strong></article></div>
+  <div class="taj-dashboard-stats"><article><small>Projects</small><strong id="tajDashProjects">—</strong></article><article><small>Available Units</small><strong id="tajDashUnits">—</strong></article><article><small>Availability</small><strong>Live Sheet</strong></article><article><small>Data Sync</small><strong id="tajDashSync">Connected</strong></article></div>
   <div class="taj-dashboard-note">Choose a section from the left menu to continue.</div>
 </section>
 <div id="savedOffersNote" class="taj-saved-note" hidden>Saved Offers — سيتم ربط سجل العروض المحفوظة في خطوة مستقلة.</div>
@@ -249,6 +249,22 @@
 <script src="assets/logo.js?v=20261225-49"></script>
 <script src="assets/images.js?v=20261225-49"></script>
 <script src="data/inventory.js?v=20261225-49"></script>
+<script>
+(function(){
+  var inv=window.TAJ_INVENTORY;
+  if(!inv||!Array.isArray(inv.projects))return;
+  var projectCount=inv.projects.length;
+  var availableCount=inv.projects.reduce(function(total,project){
+    return total+(project.units||[]).filter(function(unit){
+      return String(unit.status||'').trim().toLowerCase()==='available';
+    }).length;
+  },0);
+  var p=document.getElementById('tajDashProjects');
+  var u=document.getElementById('tajDashUnits');
+  if(p)p.textContent=projectCount.toLocaleString('en-US');
+  if(u)u.textContent=availableCount.toLocaleString('en-US');
+})();
+</script>
 <script src="data/cutplans.js?v=20261225-49"></script>
 <script src="assets/plans.js?v=20261225-49"></script>
 <script src="assets/plan-match.js?v=20261225-49"></script>
