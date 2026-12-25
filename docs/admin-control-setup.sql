@@ -12,6 +12,9 @@ alter table public.employee_profiles add column if not exists phone text;
 alter table public.employee_profiles add column if not exists job_title text;
 alter table public.employee_profiles add column if not exists permissions jsonb not null default '{"offers":true,"availability":true,"clients":true,"cutplans":true,"payment_plans":true,"employees":false}'::jsonb;
 alter table public.employee_profiles add column if not exists created_at timestamptz not null default now();
+-- Allow the four application roles, including the primary admin role.
+alter table public.employee_profiles drop constraint if exists employee_profiles_role_check;
+alter table public.employee_profiles add constraint employee_profiles_role_check check (role in ('admin','manager','sales','viewer'));
 create or replace function public.taj_handle_new_employee() returns trigger language plpgsql security definer set search_path=public,auth as $$
 begin
  insert into public.employee_profiles(user_id,email,full_name,phone,job_title,role,is_active,permissions)
