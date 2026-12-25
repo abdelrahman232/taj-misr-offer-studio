@@ -21,3 +21,29 @@ body.taj-auth-pending .topbar,body.taj-auth-pending .layout{visibility:hidden}
 @media(max-width:520px){.taj-auth-card{padding:34px 23px 24px}.taj-auth-card h1{font-size:25px}}
 
 .taj-auth-gate[hidden]{display:none!important}
+
+
+/* 30-second cinematic Taj Misr intro */
+.taj-cinematic-intro{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#302516 0%,#100d09 38%,#030303 78%);color:#ead4a6;opacity:1;visibility:visible;transition:opacity 1.5s ease,visibility 1.5s ease}
+.taj-cinematic-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.taj-intro-grain{position:absolute;inset:-50%;opacity:.15;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");animation:tajGrain 8s steps(8) infinite}
+.taj-intro-center{position:relative;z-index:2;text-align:center;display:flex;align-items:center;flex-direction:column;transform:translateY(16px);animation:tajReveal 4s cubic-bezier(.2,.7,.2,1) both}
+.taj-intro-emblem{width:clamp(112px,17vw,190px);height:clamp(112px,17vw,190px);display:grid;place-items:center;border:1px solid rgba(218,178,105,.6);border-radius:50%;padding:15px;box-shadow:0 0 35px #d2a75b26,inset 0 0 28px #d2a75b18;animation:tajEmblemGlow 5s ease-in-out infinite}
+.taj-intro-emblem img{width:100%;height:100%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 16px #d6b36b88)}
+.taj-intro-series{margin-top:23px;font:500 clamp(30px,5vw,54px) Georgia,serif;letter-spacing:5px;color:#f3e7d0;text-shadow:0 0 24px #c99a4c66;animation:tajTextIn 2s 1s both}
+.taj-intro-brand{margin-top:10px;font:500 clamp(17px,2.4vw,25px) Georgia,serif;letter-spacing:9px;text-transform:uppercase;color:#d8b36e;animation:tajTextIn 2s 2s both}
+.taj-intro-line{width:0;height:1px;margin-top:22px;background:linear-gradient(90deg,transparent,#e8c77f,transparent);animation:tajLine 3s 3s forwards}
+.taj-intro-tagline{margin-top:18px;font:10px Arial,sans-serif;letter-spacing:3px;color:#bca77f;opacity:0;animation:tajTextIn 2s 4s forwards}
+.taj-intro-orbit{position:absolute;width:min(76vw,720px);aspect-ratio:1;border:1px solid #caa45a20;border-radius:50%;animation:tajOrbit 24s linear infinite}
+.taj-intro-orbit:after{content:"";position:absolute;left:15%;top:14%;width:5px;height:5px;border-radius:50%;background:#f2d28c;box-shadow:0 0 18px 5px #d5a64b88}
+.orbit-two{width:min(94vw,920px);animation-direction:reverse;animation-duration:34s;border-color:#d4ad6920}
+.taj-intro-footer{position:absolute;bottom:34px;font:9px Arial,sans-serif;letter-spacing:4px;color:#8e7954;opacity:0;animation:tajTextIn 2s 5s forwards}
+.taj-intro-footer span{color:#d5ad67;padding:0 8px}
+.taj-intro-skip{position:absolute;z-index:4;bottom:25px;right:28px;border:1px solid #9e7b45;background:#100d09;color:#d8b36e;border-radius:30px;padding:9px 17px;font-size:12px;cursor:pointer;opacity:0;animation:tajTextIn 1s 6s forwards}
+@keyframes tajReveal{0%{opacity:0;filter:blur(14px);transform:translateY(28px) scale(.92)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+@keyframes tajTextIn{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes tajLine{to{width:min(48vw,310px)}}
+@keyframes tajOrbit{to{transform:rotate(360deg)}}
+@keyframes tajEmblemGlow{0%,100%{box-shadow:0 0 24px #d2a75b20,inset 0 0 18px #d2a75b12}50%{box-shadow:0 0 60px #d2a75b66,inset 0 0 35px #d2a75b28}}
+@keyframes tajGrain{0%{transform:translate(0,0)}25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.taj-cinematic-intro *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
