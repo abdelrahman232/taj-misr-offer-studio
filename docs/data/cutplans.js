@@ -5406,7 +5406,7 @@ window.TAJ_CUTPLANS = {
     }
    ]
   },
-  "dejoya-residence": {
+  "dejoya-residence": {"masterPlan": {"img": "dejoya-residence-masterplan", "caption": "De Joya Residence master plan, supplied by the developer. The gold ring marks this unit's building; the numbers on the plan are the developer's own.", "markers": {"153": {"x": 0.2564, "y": 0.2514}, "160": {"x": 0.2206, "y": 0.0874}}}, 
    "name": "De Joya Residence",
    "source": "De Joya Residence types QM and R (developer's cut-plan packages, 12 sheets each): ground, first and typical floor plans of units 01 and 04 plus the two duplexes, matched to the sheet by floor, gross area and the unit number printed on the plate.",
    "matchOn": [
