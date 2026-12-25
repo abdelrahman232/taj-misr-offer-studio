@@ -6,6 +6,9 @@ var gate=document.getElementById('tajAuthGate');
 var form=document.getElementById('tajLoginForm');
 var forgot=document.getElementById('tajForgotPassword');
 var resetForm=document.getElementById('tajNewPasswordForm');
+var registerForm=document.getElementById('tajRegisterForm');
+var showRegister=document.getElementById('tajShowRegister');
+var backLogin=document.getElementById('tajBackToLogin');
 var msg=document.getElementById('tajAuthMessage');
 var btn=document.getElementById('tajLoginButton');
 var bar=document.getElementById('tajUserBar');
@@ -76,6 +79,27 @@ if(resetForm)resetForm.addEventListener('submit',async function(e){
   await client.auth.signOut();if(resetForm)resetForm.hidden=true;if(form)form.hidden=false;
   history.replaceState(null,'',window.location.pathname);say('تم تغيير كلمة المرور. سجل الدخول بالكلمة الجديدة.');
  }catch(err){say(err.message||'تعذر تغيير كلمة المرور.');}
+});
+if(showRegister)showRegister.addEventListener('click',function(){form.hidden=true;resetForm.hidden=true;registerForm.hidden=false;say('');});
+if(backLogin)backLogin.addEventListener('click',function(){registerForm.hidden=true;resetForm.hidden=true;form.hidden=false;say('');});
+if(registerForm)registerForm.addEventListener('submit',async function(e){
+ e.preventDefault();
+ var name=document.getElementById('tajRegName').value.trim();
+ var email=document.getElementById('tajRegEmail').value.trim();
+ var phone=document.getElementById('tajRegPhone').value.trim();
+ var job=document.getElementById('tajRegTitle').value.trim();
+ var password=document.getElementById('tajRegPassword').value;
+ var confirm=document.getElementById('tajRegConfirm').value;
+ if(password!==confirm){say('كلمتا المرور غير متطابقتين.');return;}
+ var rb=document.getElementById('tajRegisterButton');rb.disabled=true;say('جاري إنشاء طلب الحساب...');
+ try{
+  var result=await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:name,phone:phone,job_title:job,account_type:'employee',approval_status:'pending'}}});
+  if(result.error)throw result.error;
+  registerForm.hidden=true;form.hidden=false;
+  document.getElementById('tajEmail').value=email;
+  say('تم إرسال طلب إنشاء الحساب. راجع بريدك لتأكيده، وسيظل الدخول موقوفًا حتى يضيف المدير حسابك ويوافق عليه.');
+ }catch(err){say(err.message||'تعذر إنشاء الحساب.');}
+ finally{rb.disabled=false;}
 });
 if(form)form.addEventListener('submit',async function(e){
  e.preventDefault();say('جاري التحقق من الحساب...');btn.disabled=true;
