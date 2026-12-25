@@ -756,6 +756,20 @@
       var note0 = $('planNote');
       if (note0) { note0.textContent = 'مفيش أسعار مسجلة للوحدة دي في الشيت.'; note0.className = 'hint plan-no'; }
     }
+
+    /* خطة ممنوعة على المشروع ده: بنقول السبب صريح بدل ما الخطة تختفي من غير كلام */
+    var blockedMap = PLANS.PLAN_BLOCKS[p.id] || {};
+    var blockedKeys = Object.keys(blockedMap);
+    if (blockedKeys.length) {
+      var msg = (p.id === 'dejoya-3' && blockedMap.y10)
+        ? 'خطة الـ10 سنين على De Joya 3 متوقفة لحد ما تتأكد شروطها من المطوّر — مش هتطلع في الأوفر.'
+        : 'خطط متوقفة على المشروع ده لحد التأكد: ' + blockedKeys.map(function (k) { return PLAN_LABEL_AR[k] || k; }).join(' · ') + ' — مش هتطلع في الأوفر.';
+      var nb = $('planNote');
+      if (nb) {
+        nb.textContent = nb.textContent ? (nb.textContent + ' ' + msg) : msg;
+        nb.className = 'hint plan-no';
+      }
+    }
   }
 
   /* ---------- حالات الخطط ---------- */
@@ -1352,10 +1366,14 @@
       .replace(/-{2,}/g, '-')
       .replace(/^[ -]+|[ -]+$/g, '');
   }
+  /* اسم الملف بيمشي للعميل، فمن غير كود الوحدة: المشروع والدور والمساحة بس */
   function fileName() {
     var p = state.selected.project, u = state.selected.unit;
-    var name = 'Offer - ' + docName(p.name) + ' - Unit ' + docName(u.code);
-    return name + (state.theme === 'light' ? ' - white' : '') + '.pdf';
+    var bits = ['Offer', docName(p.name)];
+    var fl = u.floor || u.zone || '';
+    if (fl) bits.push(docName(fl));
+    if (u.area) bits.push(String(Math.round(Number(u.area) || 0)) + ' m2');
+    return bits.join(' - ') + (state.theme === 'light' ? ' - white' : '') + '.pdf';
   }
 
   function hintText() {

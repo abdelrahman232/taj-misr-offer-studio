@@ -19,7 +19,7 @@ var PLANS = (function () {
   /* خطط ممنوعة على مشاريع معينة.
      De Joya 3: أعمدة 8 سنين و4 سنين هي أعمدة "Semi" وشروطها لسه مش متأكدين منها،
      فممنوعة. خطة الـ10 سنين اتفتحت: عمود "10% 10 Years" مش Semi، وبيطلع 75% من سعر الـ15 سنة. */
-  var PLAN_BLOCKS = { 'dejoya-3': { y8: 'Semi terms not confirmed', y4: 'Semi terms not confirmed' } };
+  var PLAN_BLOCKS = { 'dejoya-3': { y10: '10-year terms not confirmed', y8: 'Semi terms not confirmed', y4: 'Semi terms not confirmed' } };
 
   function planAllowed(projectId, key){
     var b = PLAN_BLOCKS[projectId];
