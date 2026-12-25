@@ -20,7 +20,7 @@
     selected: null,        // {project, unit}
     planStates: {},        // مفتاح الخطة -> { on, price, down, second, per, monthly, touched }
     contractDate: new Date(),
-    showCode: true,
+    showCode: false,
     showSchedules: false,   /* جداول الأقساط الكاملة: اختيارية، والأوفر الافتراضي ست صفحات */
     theme: 'dark',         /* ستايل ملف الأوفر: أسود وذهبي (الافتراضي) أو أبيض */
     listLimit: 200
