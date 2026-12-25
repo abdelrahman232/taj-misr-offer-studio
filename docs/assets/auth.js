@@ -1,0 +1,64 @@
+(function(){
+'use strict';
+var SUPABASE_URL='https://inwsvucasolcngqcelpy.supabase.co';
+var SUPABASE_KEY='sb_publishable_0SJcfhb7N6x9bX5ZfmTTTw_PIBc7mMd';
+var gate=document.getElementById('tajAuthGate');
+var form=document.getElementById('tajLoginForm');
+var msg=document.getElementById('tajAuthMessage');
+var btn=document.getElementById('tajLoginButton');
+var bar=document.getElementById('tajUserBar');
+var label=document.getElementById('tajUserLabel');
+var client=null;
+function say(s){if(msg)msg.textContent=s||'';}
+function showApp(user){
+ document.body.classList.remove('taj-auth-pending');
+ if(gate)gate.hidden=true;
+ if(bar)bar.hidden=false;
+ if(label)label.textContent=(user.email||'حساب الموظف');
+}
+function lockApp(){
+ document.body.classList.add('taj-auth-pending');
+ if(gate)gate.hidden=false;
+ if(bar)bar.hidden=true;
+}
+async function verifyProfile(user){
+ var result=await client.from('employee_profiles').select('role,is_active').eq('user_id',user.id).maybeSingle();
+ if(result.error) throw new Error('تعذر التحقق من صلاحيات الحساب: '+result.error.message);
+ if(!result.data) throw new Error('الحساب غير مضاف إلى قائمة موظفي Taj Misr. تواصل مع المدير.');
+ if(result.data.is_active===false) throw new Error('هذا الحساب موقوف. تواصل مع المدير.');
+ return result.data;
+}
+async function acceptSession(session){
+ if(!session||!session.user){lockApp();return;}
+ await verifyProfile(session.user);
+ showApp(session.user);
+}
+async function boot(){
+ lockApp();
+ if(!window.supabase||!window.supabase.createClient){say('تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة بعد قليل.');return;}
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ var current=await client.auth.getSession();
+ if(current.error){say('تعذر قراءة جلسة الدخول: '+current.error.message);return;}
+ if(current.data.session){
+  try{await acceptSession(current.data.session);}catch(e){await client.auth.signOut();say(e.message);}
+ }
+ client.auth.onAuthStateChange(function(event,session){
+  if(event==='SIGNED_OUT'||!session){lockApp();return;}
+  if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'){
+   setTimeout(async function(){try{await acceptSession(session);}catch(e){await client.auth.signOut();say(e.message);}},0);
+  }
+ });
+}
+if(form)form.addEventListener('submit',async function(e){
+ e.preventDefault();say('جاري التحقق من الحساب...');btn.disabled=true;
+ try{
+  var auth=await client.auth.signInWithPassword({email:document.getElementById('tajEmail').value.trim(),password:document.getElementById('tajPassword').value});
+  if(auth.error)throw auth.error;
+  await acceptSession(auth.data.session);
+ }catch(err){say(err.message||'تعذر تسجيل الدخول. راجع البريد وكلمة المرور.');}
+ finally{btn.disabled=false;}
+});
+var signOut=document.getElementById('tajSignOut');
+if(signOut)signOut.addEventListener('click',async function(){if(client)await client.auth.signOut();lockApp();});
+boot();
+})();
