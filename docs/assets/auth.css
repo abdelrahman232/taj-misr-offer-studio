@@ -19,3 +19,5 @@ body.taj-auth-pending .topbar,body.taj-auth-pending .layout{visibility:hidden}
 .taj-user-bar[hidden]{display:none}
 .taj-user-bar button{border:0;border-radius:20px;padding:7px 11px;background:#b99a64;color:#171512;font-weight:700;cursor:pointer}
 @media(max-width:520px){.taj-auth-card{padding:34px 23px 24px}.taj-auth-card h1{font-size:25px}}
+
+.taj-auth-gate[hidden]{display:none!important}
