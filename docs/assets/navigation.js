@@ -13,6 +13,10 @@ function targetFor(id){
  return document.getElementById(id);
 }
 function go(id){
+ var dashboard=document.getElementById('dashboardHome');
+ if(dashboard)dashboard.hidden=id!=='dashboardHome';
+ var searchPanel=document.querySelector('.panel-search');
+ if(searchPanel)searchPanel.hidden=id!=='panel-search';
  var offerPanel=document.querySelector('.panel-offer');
  if(offerPanel)offerPanel.hidden=(id!=='layout'&&id!=='planCards'&&id!=='placeWrap');
  var adminPanel=document.getElementById('tajAdminPanel');
@@ -34,6 +38,7 @@ if(logout)logout.addEventListener('click',function(){var b=document.getElementBy
 window.addEventListener('taj:profile',function(e){
  var p=e.detail&&e.detail.profile,owner=!!(p&&p.is_active===true&&(p.role==='Owner'||p.role==='admin'));
  if(adminBtn)adminBtn.hidden=!owner;
+ window.TAJ_NAV_TO('dashboardHome');
  if(role)role.textContent=owner?'Owner · Main Admin':(p&&p.role||'Employee');
 });
 window.addEventListener('taj:logout',function(){
