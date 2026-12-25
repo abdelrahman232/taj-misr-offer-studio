@@ -24,13 +24,14 @@ function showApp(user){
  if(label)label.textContent=(user.email||'حساب الموظف');
 }
 function lockApp(){
+ window.dispatchEvent(new CustomEvent('taj:logout'));
  document.body.classList.remove('taj-auth-ok');
  document.body.classList.add('taj-auth-pending');
  if(gate)gate.hidden=false;
  if(bar)bar.hidden=true;
 }
 async function verifyProfile(user){
- var result=await client.from('employee_profiles').select('role,is_active').eq('user_id',user.id).maybeSingle();
+ var result=await client.from('employee_profiles').select('role,is_active,permissions,full_name,job_title').eq('user_id',user.id).maybeSingle();
  if(result.error) throw new Error('تعذر التحقق من صلاحيات الحساب: '+result.error.message);
  if(!result.data) throw new Error('الحساب غير مضاف إلى قائمة موظفي Taj Misr. تواصل مع المدير.');
  if(result.data.is_active===false) throw new Error('هذا الحساب موقوف. تواصل مع المدير.');
@@ -38,8 +39,9 @@ async function verifyProfile(user){
 }
 async function acceptSession(session){
  if(!session||!session.user){lockApp();return;}
- await verifyProfile(session.user);
+ var profile=await verifyProfile(session.user);
  showApp(session.user);
+ window.dispatchEvent(new CustomEvent('taj:profile',{detail:{user:session.user,profile:profile}}));
 }
 async function boot(){
  lockApp();
