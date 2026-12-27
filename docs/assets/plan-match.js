@@ -45,10 +45,13 @@ var PlanMatch = (function () {
     if (unit.floor === 'Sixth-Seventh') floors = ['Sixth', 'Seventh'];
     else floors = [unit.floor];
 
-    function byType(t, mirrorFlag) {
+    function byType(t, mirrorFlag, singlesOnly) {
       var out = [];
       for (var i = 0; i < floors.length; i++) {
         var cands = set.plans.filter(function (p) {
+          /* singlesOnly: رسمة وحدة واحدة بس. رسمة البلاطة (اللي عليها marks) بتتعرض
+             كصفحة بلاطة كاملة، فمينفعش تبقى الاختيار الأول لو فيه رسمة وحدة. */
+          if (singlesOnly && p.marks && p.marks.length) return false;
           return (p.t || 'B') === t && p.floor === floors[i] && near(p.area, unit.area);
         });
         if (cands.length === 1) {
@@ -61,13 +64,33 @@ var PlanMatch = (function () {
       return out;
     }
 
+    /* الترتيب: رسمة وحدة من النوع نفسه، وبعدها رسمة وحدة من النوع الأصلي (مرآة)،
+       وبعدهم بس رسمة البلاطة. */
     var hasOwn = set.plans.some(function (p) { return p.t === bt; });
     if (hasOwn) {
-      var own = byType(bt, false);
-      if (own.length) return own;
+      var ownSingle = byType(bt, false, true);
+      if (ownSingle.length) return ownSingle;
     }
-    if (set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(base) < 0) return [];
-    return byType(base, isMirror);
+    if (!(set.coveredBuildingTypes && set.coveredBuildingTypes.indexOf(base) < 0)) {
+      var baseSingle = byType(base, isMirror, true);
+      if (baseSingle.length) return baseSingle;
+    }
+    if (hasOwn) {
+      var own = byType(bt, false);
+      if (own.length) {
+        /* رسمة بلاطة كاملة: العلامات اللي عليها متحطة على مفتاح المساحات مش على الوحدة،
+           فمنرسمش دايرة بتقول إن الوحدة هي دي — بنقول الحقيقة في التعليق. */
+        return own.map(function (p) {
+          var hit = {};
+          for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) hit[k] = p[k];
+          hit.marks = null;
+          hit.note = 'This floor is supplied by the developer as a whole-floor plate, so the plate is shown ' +
+                     'without a ring. The area key on the sheet lists this unit at ' + unit.area + ' m².';
+          return hit;
+        });
+      }
+    }
+    return [];
   }
 
   /* De Joya 3: الدور الثامن + رقم الوحدة + المساحة */
