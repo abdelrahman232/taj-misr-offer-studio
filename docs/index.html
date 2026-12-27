@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
-<link rel="stylesheet" href="assets/app.css?v=20261225-53">
-<link rel="stylesheet" href="assets/skins.css?v=20261225-53">
-  <meta name="build" content="20261225-53">
-  <script>window.OFFER_BUILD="20261225-53";</script>
+<link rel="stylesheet" href="assets/app.css?v=20261225-54">
+<link rel="stylesheet" href="assets/skins.css?v=20261225-54">
+  <meta name="build" content="20261225-54">
+  <script>window.OFFER_BUILD="20261225-54";</script>
 </head>
 <body>
 
@@ -156,14 +156,23 @@
         </div>
       </div>
 
-      <div class="options cardpage">
-        <label class="check"><input id="optCardPage" type="checkbox"> صفحة الكارت + الكابشن قبل الأوفر</label>
-        <input id="cardPageFile" type="file" accept="image/*">
-        <textarea id="cardPageCaption" rows="7" dir="rtl" placeholder="الكابشن اللي بيتطبع تحت الكارت"></textarea>
-        <span class="muted" id="cardPageHint">اختار صورة الكارت، والكابشن بيتطبع تحتها في نفس الصفحة الأولانية — الكلمة اللي بتتطبع هي كلمة الشيت زي ما هي.</span>
+            <div class="options cardpage">
+        <span class="seg-label">كارت الصورة + كابشن الرسالة</span>
+        <div class="field inline">
+          <label for="cardH1">سطر العنوان الأول</label>
+          <input id="cardH1" type="text" dir="ltr">
+        </div>
+        <div class="field inline">
+          <label for="cardH2">سطر العنوان التاني</label>
+          <input id="cardH2" type="text" dir="ltr">
+        </div>
+        <button id="btnBundle" class="primary" type="button">نزّل الكارت + الكابشن + الأوفر</button>
+        <button id="btnCard" class="ghost" type="button">نزّل كارت الصورة PNG</button>
+        <textarea id="cardPageCaption" rows="7" dir="rtl" placeholder="كابشن الرسالة — انسخه زي ما هو"></textarea>
+        <span class="muted">الرسالة للعميل بتبقى: الكارت + الكابشن + ملف الأوفر. الكارت بينزل لوحده، والكابشن هنا جاهز للنسخ.</span>
       </div>
 
-      <div class="actions">
+<div class="actions">
         <button id="btnPdf" class="primary" type="button">تحميل الأوفر PDF</button>
         <button id="btnPreview" class="ghost" type="button">معاينة</button>
         <div class="send-row">
@@ -181,13 +190,13 @@
 
 </main>
 
-<script src="assets/logo.js?v=20261225-53"></script>
-<script src="assets/images.js?v=20261225-53"></script>
-<script src="data/inventory.js?v=20261225-53"></script>
-<script src="data/cutplans.js?v=20261225-53"></script>
-<script src="assets/plans.js?v=20261225-53"></script>
-<script src="assets/plan-match.js?v=20261225-53"></script>
-<script src="assets/pdf.js?v=20261225-53"></script>
-<script src="assets/app.js?v=20261225-53"></script>
+<script src="assets/logo.js?v=20261225-54"></script>
+<script src="assets/images.js?v=20261225-54"></script>
+<script src="data/inventory.js?v=20261225-54"></script>
+<script src="data/cutplans.js?v=20261225-54"></script>
+<script src="assets/plans.js?v=20261225-54"></script>
+<script src="assets/plan-match.js?v=20261225-54"></script>
+<script src="assets/pdf.js?v=20261225-54"></script>
+<script src="assets/app.js?v=20261225-54"></script>
 </body>
 </html>
