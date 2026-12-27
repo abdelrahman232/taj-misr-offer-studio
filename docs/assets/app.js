@@ -1317,9 +1317,8 @@
                 'The ringed ' + (m.marks.length > 1 ? 'units are' : 'unit is') + ' this offer\'s unit at ' +
                 fmt(m.area) + ' m².'
               : (m.mirror
-              ? 'Mirrored layout · this unit is the mirror of the ' + (m.label ? m.label + ' ' : '') + m.floor +
-                ' type: same layout and same ' + fmt(m.area) + ' m², handed the other way. ' +
-                'The developer\'s drawing is shown unflipped.'
+              ? 'Mirrored type · this unit is the other hand of the developer\'s ' + (m.label ? m.label + ' ' : '') + m.floor +
+                ' sheet, at the same ' + fmt(m.area) + ' m². The drawing is shown as supplied, unflipped.'
               : (m.area
                   ? 'Developer\'s drawing, shown as supplied · ' + m.floor + ' floor · ' + fmt(m.area) + ' m²'
                   : 'Developer\'s sheet, shown as supplied · ' + m.floor + ' floor' + (m.label ? ' · ' + m.label : '') +
