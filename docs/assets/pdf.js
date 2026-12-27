@@ -1158,23 +1158,6 @@ var OfferPDF = (function () {
       footer(d, pageNoS, totalPages);
     });
 
-    /* ===== صفحة الكارت + الكابشن: بتتحط أول الملف من غير ما تتغير أرقام صفحات الأوفر ===== */
-    if (doc.cardPage && doc.cardPage.bytes) {
-      var cpAsset = doc.cardPage;
-      var cpH = W * (cpAsset.h / cpAsset.w);
-      if (cpH > H) cpH = H;
-      var cpW = cpH * (cpAsset.w / cpAsset.h);
-      if (cpW > W) { cpW = W; cpH = cpW * cpAsset.h / cpAsset.w; }
-      d.addImage('CardPage', cpAsset.bytes, cpAsset.w, cpAsset.h);
-      var cp = { ops: [] };
-      var savedCur = d.cur;
-      d.cur = cp;
-      d.rect(0, 0, W, H, { fill: [1, 1, 1] });
-      d.image('CardPage', (W - cpW) / 2, 0, cpW, cpH);
-      d.cur = savedCur;
-      d.pages.unshift(cp);
-    }
-
     return d.toBytes();
   }
 

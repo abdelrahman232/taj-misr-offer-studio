@@ -770,6 +770,8 @@
         nb.className = 'hint plan-no';
       }
     }
+    syncCardFields();
+
   }
 
   /* ---------- حالات الخطط ---------- */
@@ -1266,10 +1268,11 @@
     return String(s || '').replace(/\w\S*/g, function (t) { return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); });
   }
 
-  /* ---------- صفحة الكارت + الكابشن (اختيارية، أول صفحة في الملف) ---------- */
-  var cardPage = { on: false, file: null, caption: '', dirty: false };
+  /* ---------- كلمة نوع الوحدة + كابشن الرسالة ---------- */
+  var cardPage = { caption: '', dirty: false };
+  var cardLast = null;
 
-  /* كلمة نوع الوحدة اللي بتتطبع في الكابشن: كلمة الشيت بالحروف اللاتينية، مش مترجمة */
+  /* كلمة نوع الوحدة اللي بتتطبع في الكارت والكابشن: كلمة الشيت بالحروف اللاتينية، مش مترجمة */
   function typeWordFor(project) {
     var id = project.id;
     if (id === 'dejoya-villas') return 'Villa';
@@ -1282,7 +1285,6 @@
     return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
   }
 
-  /* أرقام لاتينية وسط سطر عربي: بنحطها بين علامتين اتجاه عشان ما تتقلبش */
   function ltr(s) { return '\u200e' + s + '\u200e'; }
 
   function autoCaption(project, unit) {
@@ -1300,46 +1302,240 @@
     return lines.join('\n');
   }
 
-  function cardPageAsset() {
-    if (!cardPage.on || !cardPage.file) return null;
-    return new Promise(function (resolve) {
+  function cardHint(msg) { var el = $('pdfHint'); if (el) el.textContent = msg; }
+
+  function syncCardFields() {
+    if (!state.selected) return;
+    var p = state.selected.project, u = state.selected.unit;
+    var key = p.id + '|' + u.code;
+    var d = headlineDefaults(p, u);
+    var h1 = $('cardH1'), h2 = $('cardH2'), ta = $('cardPageCaption');
+    if (cardLast !== key) {
+      if (h1) h1.value = d.h1;
+      if (h2) h2.value = d.h2;
+      if (ta) { cardPage.caption = autoCaption(p, u); ta.value = cardPage.caption; cardPage.dirty = false; }
+      cardLast = key;
+    } else if (ta && !cardPage.dirty) {
+      cardPage.caption = autoCaption(p, u); ta.value = cardPage.caption;
+    }
+  }
+
+  /* ---------- كارت الصورة: بيتولد في المتصفح لكل خطة، وينزل لوحده ---------- */
+  function headlineDefaults(project, unit) {
+    var t = typeWordFor(project).toLowerCase();
+    var v = String(unit.view || '').trim();
+    return { h1: 'Your own ' + t, h2: v ? ('with a ' + v.toLowerCase()) : 'at Taj Misr' };
+  }
+
+  function trackedText(g, text, cx, y, spacing) {
+    var w = 0, i;
+    for (i = 0; i < text.length; i++) w += g.measureText(text.charAt(i)).width + spacing;
+    w -= spacing;
+    var x = cx - w / 2;
+    for (i = 0; i < text.length; i++) {
+      g.fillText(text.charAt(i), x, y);
+      x += g.measureText(text.charAt(i)).width + spacing;
+    }
+    return w;
+  }
+
+  /* اللوجو أسود على أبيض: بنقلبه أبيض على شفاف */
+  var _logoCanvas = null;
+  function whiteLogo() {
+    if (_logoCanvas) return _logoCanvas;
+    if (!LOGO) return null;
+    try {
       var im = new Image();
-      im.onload = function () {
-        try {
-          var CW = 1200;
-          var cardH = Math.round(CW * im.naturalHeight / im.naturalWidth);
-          var lines = String(cardPage.caption || '').split('\n');
-          var FS = 36, LH = Math.round(FS * 1.85), PAD = 60;
-          var need = PAD;
-          lines.forEach(function (l) { need += l.trim() ? LH : Math.round(LH * 0.55); });
-          need += PAD;
-          var strip = Math.max(520, need);
-          var c = document.createElement('canvas');
-          c.width = CW; c.height = cardH + strip;
-          var g = c.getContext('2d');
-          g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-          g.drawImage(im, 0, 0, CW, cardH);
-          g.direction = 'rtl';
-          g.textAlign = 'right';
-          g.textBaseline = 'alphabetic';
-          g.fillStyle = '#111111';
-          var y = cardH + PAD + FS;
-          lines.forEach(function (l) {
-            if (!l.trim()) { y += Math.round(LH * 0.55); return; }
-            g.font = (l.indexOf('مثال') === 0 ? 'bold ' : '') + FS + 'px "DejaVu Sans", "Noto Sans Arabic", Arial, sans-serif';
-            g.fillText(l, CW - PAD, y);
-            y += LH;
-          });
-          resolve(imageAsset(c.toDataURL('image/jpeg', 0.92)));
-        } catch (e) { resolve(null); }
-      };
-      im.onerror = function () { resolve(null); };
-      im.src = cardPage.file;
+      im.src = LOGO;
+      var c = document.createElement('canvas');
+      c.width = im.naturalWidth || 600; c.height = im.naturalHeight || 300;
+      var g = c.getContext('2d');
+      g.drawImage(im, 0, 0, c.width, c.height);
+      var d = g.getImageData(0, 0, c.width, c.height);
+      var px = d.data;
+      for (var i = 0; i < px.length; i += 4) {
+        var lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+        var a = Math.max(0, Math.min(255, (255 - lum) * 1.7));
+        px[i] = 245; px[i + 1] = 245; px[i + 2] = 245; px[i + 3] = a;
+      }
+      g.putImageData(d, 0, 0);
+      _logoCanvas = c;
+      return c;
+    } catch (e) { return null; }
+  }
+
+  /* بيرسم الكارت ويرجع canvas 1200x1500 */
+  function renderCard(project, unit, plan, cb) {
+    var W = 1200, H = 1500;
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        var g = c.getContext('2d');
+
+        /* الصورة: قص لتغطية 4:5 */
+        var ar = W / H, sw = im.naturalWidth, sh = im.naturalHeight;
+        var cw = sw, ch = Math.round(sw / ar);
+        if (ch > sh) { ch = sh; cw = Math.round(sh * ar); }
+        var sx = Math.round((sw - cw) / 2), sy = Math.round((sh - ch) / 2);
+        g.drawImage(im, sx, sy, cw, ch, 0, 0, W, H);
+
+        /* تعتيم فوق وتحت */
+        var gr = g.createLinearGradient(0, 0, 0, H);
+        gr.addColorStop(0, 'rgba(8,9,12,0.80)');
+        gr.addColorStop(0.42, 'rgba(8,9,12,0.05)');
+        gr.addColorStop(0.52, 'rgba(8,9,12,0.10)');
+        gr.addColorStop(1, 'rgba(8,9,12,0.94)');
+        g.fillStyle = gr; g.fillRect(0, 0, W, H);
+
+        var WHITE = '#f0f0f2', DIM = '#cdcdd2';
+        var projName = String(project.name || '').toUpperCase().replace(/·/g, ' ');
+        g.fillStyle = WHITE;
+        g.font = '300 44px "DejaVu Sans", Arial, sans-serif';
+        trackedText(g, projName, W / 2, 130, 16);
+        g.fillStyle = DIM;
+        g.font = '17px "DejaVu Sans", Arial, sans-serif';
+        trackedText(g, String(project.location || '').toUpperCase(), W / 2, 172, 7);
+
+        var h1 = ($('cardH1') && $('cardH1').value) || headlineDefaults(project, unit).h1;
+        var h2 = ($('cardH2') && $('cardH2').value) || headlineDefaults(project, unit).h2;
+        g.fillStyle = WHITE;
+        g.font = '300 40px "DejaVu Sans", Arial, sans-serif';
+        g.textAlign = 'center';
+        g.fillText(h1, W / 2, 296);
+        g.font = 'italic 46px "DejaVu Serif", Georgia, serif';
+        g.fillText(h2, W / 2, 360);
+        g.textAlign = 'left';
+
+        /* البانل */
+        var PX0 = 74, PX1 = W - 74, PY0 = 940, PY1 = 1268;
+        g.beginPath();
+        var r = 26;
+        g.moveTo(PX0 + r, PY0);
+        g.arcTo(PX1, PY0, PX1, PY1, r);
+        g.arcTo(PX1, PY1, PX0, PY1, r);
+        g.arcTo(PX0, PY1, PX0, PY0, r);
+        g.arcTo(PX0, PY0, PX1, PY0, r);
+        g.closePath();
+        g.fillStyle = 'rgba(22,23,26,0.70)';
+        g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.11)'; g.lineWidth = 1; g.stroke();
+
+        var x0 = PX0 + 38;
+        var tw = typeWordFor(project);
+        var fact1 = tw + ' · ' + Math.round(unit.area || 0) + ' m²';
+        g.fillStyle = WHITE;
+        g.font = 'bold 42px "DejaVu Sans", Arial, sans-serif';
+        var size = 42;
+        while (size > 24 && g.measureText(fact1).width > 560) {
+          size -= 1; g.font = 'bold ' + size + 'px "DejaVu Sans", Arial, sans-serif';
+        }
+        g.fillText(fact1, x0, PY0 + 62);
+
+        var bits = [];
+        if (unit.floor || unit.zone) bits.push('Floor ' + (unit.floor || unit.zone));
+        if (unit.view) bits.push(unit.view);
+        g.fillStyle = DIM;
+        g.font = '21px "DejaVu Sans", Arial, sans-serif';
+        g.fillText(bits.join('  ·  '), x0, PY0 + 100);
+
+        /* البيل */
+        if (unit.view) {
+          var pill = String(unit.view).toUpperCase();
+          g.font = '14px "DejaVu Sans", Arial, sans-serif';
+          var pw = g.measureText(pill).width + 44;
+          var px1 = PX1 - 36, px0 = px1 - pw;
+          g.strokeStyle = 'rgba(255,255,255,0.59)'; g.lineWidth = 2;
+          g.beginPath();
+          var rr = 21, py0 = PY0 + 30, py1 = py0 + 42;
+          g.moveTo(px0 + rr, py0);
+          g.arcTo(px1, py0, px1, py1, rr);
+          g.arcTo(px1, py1, px0, py1, rr);
+          g.arcTo(px0, py1, px0, py0, rr);
+          g.arcTo(px0, py0, px1, py0, rr);
+          g.closePath(); g.stroke();
+          g.fillStyle = '#ebebf0';
+          g.fillText(pill, px0 + 22, py0 + 27);
+        }
+
+        g.strokeStyle = 'rgba(255,255,255,0.24)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x0, PY0 + 160); g.lineTo(PX1 - 36, PY0 + 160); g.stroke();
+
+        var price = plan ? Number(plan.price) || 0 : 0;
+        var down = plan ? Number(plan.down) || 0 : 0;
+        var q = plan ? Number(plan.per) || 0 : 0;
+        var years = plan && plan.n ? Math.round(plan.n / 4) : 0;
+
+        g.fillStyle = DIM; g.font = '15px "DejaVu Sans", Arial, sans-serif';
+        g.fillText('DOWN PAYMENT 5%', x0, PY0 + 190);
+        g.fillStyle = WHITE; g.font = 'bold 38px "DejaVu Sans", Arial, sans-serif';
+        g.fillText('EGP ' + fmt(down), x0, PY0 + 234);
+        g.fillStyle = DIM; g.font = '16px "DejaVu Sans", Arial, sans-serif';
+        g.fillText('+ 5% after 3 months', x0, PY0 + 268);
+
+        var midx = (PX0 + PX1) / 2;
+        g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(midx, PY0 + 182); g.lineTo(midx, PY0 + 300); g.stroke();
+        var cx2 = midx + 34;
+        g.fillStyle = DIM; g.font = '15px "DejaVu Sans", Arial, sans-serif';
+        g.fillText('QUARTERLY', cx2, PY0 + 190);
+        g.fillStyle = WHITE; g.font = 'bold 38px "DejaVu Sans", Arial, sans-serif';
+        g.fillText('EGP ' + fmt(q), cx2, PY0 + 234);
+        g.fillStyle = DIM; g.font = '16px "DejaVu Sans", Arial, sans-serif';
+        g.fillText(years ? ('over ' + years + ' years') : (plan ? plan.name : ''), cx2, PY0 + 268);
+
+        var lg = whiteLogo();
+        if (lg) {
+          var lw = 240, lh = Math.round(lg.height * lw / lg.width);
+          g.drawImage(lg, 74, H - 96 - lh, lw, lh);
+        }
+        g.fillStyle = DIM; g.font = '15px "DejaVu Sans", Arial, sans-serif';
+        var site = 'WWW.TAJMISR.COM';
+        g.fillText(site, W - 74 - g.measureText(site).width, H - 96);
+
+        cb(c);
+      } catch (e) { cb(null); }
+    };
+    im.onerror = function () { cb(null); };
+    im.src = heroFor(project, unit);
+  }
+
+  function cardFileName(project, unit, plan) {
+    var bits = ['Offer card', docName(project.name)];
+    var fl = unit.floor || unit.zone || '';
+    if (fl) bits.push(docName(fl));
+    if (unit.area) bits.push(String(Math.round(Number(unit.area) || 0)) + ' m2');
+    if (plan && plan.n) bits.push(Math.round(plan.n / 4) + ' years');
+    return bits.join(' - ') + '.png';
+  }
+
+  function downloadCard() {
+    if (!state.selected) return;
+    var p = state.selected.project, u = state.selected.unit;
+    var plans = planList();
+    /* الكارت دايمًا على خطة الـ15 سنة */
+    var plan = null;
+    for (var i = 0; i < plans.length; i++) { if (plans[i] && plans[i].n === 60) { plan = plans[i]; break; } }
+    if (!plan) plan = plans.length ? plans[0] : null;
+    renderCard(p, u, plan, function (canvas) {
+      if (!canvas) { cardHint('مش قادر أرسم الكارت — جرّب تاني.'); return; }
+      var name = cardFileName(p, u, plan);
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        cardHint('الكارت نزل: ' + name);
+      }, 'image/png');
     });
   }
 
   async function buildPdf() {
     if (!state.selected) return null;
+    syncCardFields();
     var p = state.selected.project, u = state.selected.unit;
     var plans = planList();
     if (!plans.length) return null;
@@ -1436,7 +1632,6 @@
       blockedPlans: blockedPlansFor(p),
       intro: introFor(p, u),
       closing: closingAsset(p),
-      cardPage: await cardPageAsset(),
       schedules: !!state.showSchedules,
       planPages: planPages
     };
@@ -1571,6 +1766,123 @@
     }
     showOpenFallback(url, name, inApp);
     setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+  }
+
+  /* ---------- زيب في المتصفح من غير أي مكتبة: الكارت + الكابشن + الأوفر ---------- */
+  var CRC_TABLE = (function () {
+    var t = [], c, n, k;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zipStore(files) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBytes = enc.encode(f.name);
+      var crc = crc32(f.data);
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, f.data.length, true);
+      dv.setUint32(22, f.data.length, true);
+      dv.setUint16(26, nameBytes.length, true);
+      dv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, f.data);
+      var ch = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true); cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, f.data.length, true);
+      cv.setUint32(24, f.data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+      offset += lh.length + f.data.length;
+    });
+    var cdSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var end = new Uint8Array(22);
+    var ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end]), { type: 'application/zip' });
+  }
+
+  function bundleBase(project, unit, plan) {
+    var bits = ['Offer', docName(project.name)];
+    var fl = unit.floor || unit.zone || '';
+    if (fl) bits.push(docName(fl));
+    if (unit.area) bits.push(String(Math.round(Number(unit.area) || 0)) + ' m2');
+    if (plan && plan.n) bits.push(Math.round(plan.n / 4) + ' years');
+    return bits.join(' - ');
+  }
+
+  async function downloadBundle() {
+    if (!state.selected) return;
+    var p = state.selected.project, u = state.selected.unit;
+    var btn = $('btnBundle');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيجهّز الرسالة…'; }
+    syncCardFields();
+    cardHint('بنجهّز الكارت والأوفر… ثانية أو اتنين.');
+    try {
+      var plans = planList();
+      var plan = null;
+      for (var i = 0; i < plans.length; i++) { if (plans[i] && plans[i].n === 60) { plan = plans[i]; break; } }
+      if (!plan) plan = plans.length ? plans[0] : null;
+
+      var cardCanvas = await new Promise(function (res) { renderCard(p, u, plan, res); });
+      if (!cardCanvas) { cardHint('مش قادر أرسم الكارت — جرّب تاني.'); return; }
+      var cardBlob = await new Promise(function (res) { cardCanvas.toBlob(res, 'image/png'); });
+      var pdfBytes = null;
+      try { pdfBytes = await buildPdf(); } catch (e) { pdfBytes = null; }
+      if (!pdfBytes) { cardHint('مش قادر أطلع الأوفر — جرّب تاني.'); return; }
+
+      var enc = new TextEncoder();
+      var base = bundleBase(p, u, plan);
+      var files = [
+        { name: base + ' - card.png', data: new Uint8Array(await cardBlob.arrayBuffer()) },
+        { name: base + ' - caption.txt', data: enc.encode(cardPage.caption || '') },
+        { name: fileName(), data: new Uint8Array(pdfBytes) }
+      ];
+      var zip = zipStore(files);
+      var url = URL.createObjectURL(zip);
+      var a = document.createElement('a');
+      a.href = url; a.download = base + '.zip'; a.rel = 'noopener';
+      document.body.appendChild(a);
+      try { a.click(); } catch (e) {}
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+      cardHint('الملف نزل: ' + a.download + ' — فيه الكارت والكابشن والأوفر.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'نزّل الكارت + الكابشن + الأوفر'; }
+    }
   }
 
   /* ---------- رقم واتساب: تنظيف وتحقّق ---------- */
@@ -1785,31 +2097,8 @@
     });
 
     $('optCode').addEventListener('change', function (e) { state.showCode = e.target.checked; });
-    if ($('optCardPage')) {
-      $('optCardPage').addEventListener('change', function (e) {
-        cardPage.on = e.target.checked;
-        var ta = $('cardPageCaption');
-        if (cardPage.on && ta && !cardPage.dirty && state.selected) {
-          cardPage.caption = autoCaption(state.selected.project, state.selected.unit);
-          ta.value = cardPage.caption;
-        }
-      });
-    }
-    if ($('cardPageFile')) {
-      $('cardPageFile').addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0];
-        if (!f) return;
-        var fr = new FileReader();
-        fr.onload = function () { cardPage.file = String(fr.result || ''); };
-        fr.readAsDataURL(f);
-        if ($('optCardPage') && !$('optCardPage').checked) { $('optCardPage').checked = true; cardPage.on = true; }
-        var ta = $('cardPageCaption');
-        if (ta && state.selected && (!ta.value || !cardPage.dirty)) {
-          cardPage.caption = autoCaption(state.selected.project, state.selected.unit);
-          ta.value = cardPage.caption;
-        }
-      });
-    }
+    if ($('btnCard')) $('btnCard').addEventListener('click', function () { syncCardFields(); downloadCard(); });
+    if ($('btnBundle')) $('btnBundle').addEventListener('click', function () { downloadBundle(); });
     if ($('cardPageCaption')) {
       $('cardPageCaption').addEventListener('input', function (e) {
         cardPage.caption = e.target.value;
