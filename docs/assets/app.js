@@ -1266,6 +1266,78 @@
     return String(s || '').replace(/\w\S*/g, function (t) { return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); });
   }
 
+  /* ---------- صفحة الكارت + الكابشن (اختيارية، أول صفحة في الملف) ---------- */
+  var cardPage = { on: false, file: null, caption: '', dirty: false };
+
+  /* كلمة نوع الوحدة اللي بتتطبع في الكابشن: كلمة الشيت بالحروف اللاتينية، مش مترجمة */
+  function typeWordFor(project) {
+    var id = project.id;
+    if (id === 'dejoya-villas') return 'Villa';
+    if (id.indexOf('taj-tower') === 0) return 'Office';
+    if (id.indexOf('strip-mall') === 0 || id === 'plaza' || id === 'primero' || id === 'ezdan-mall') return 'Commercial';
+    return 'Apartment';
+  }
+
+  function arabicDigits(s) {
+    return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
+  }
+
+  /* أرقام لاتينية وسط سطر عربي: بنحطها بين علامتين اتجاه عشان ما تتقلبش */
+  function ltr(s) { return '\u200e' + s + '\u200e'; }
+
+  function autoCaption(project, unit) {
+    var plans = planList();
+    var pl = plans.length ? plans[0] : null;
+    var pct = Number(project.incentive || 0);
+    var price = pl ? Number(pl.price) || 0 : 0;
+    var lines = ['صباح الخير يا شباب', 'الأوفر لسه مكمل لحد آخر الشهر', ''];
+    lines.push('مثال: ' + typeWordFor(project) + ' ' + ltr(arabicDigits(Math.round(unit.area || 0))) + ' متر');
+    lines.push('الفيو: ' + (unit.view || '—'));
+    if (price > 0) {
+      lines.push('حافز السيلز ' + ltr(pct + '%') + ' = ' + ltr(fmt(Math.round(price * pct / 100))));
+      lines.push('حافز المدير ' + ltr('1%') + ' = ' + ltr(fmt(Math.round(price / 100))));
+    }
+    return lines.join('\n');
+  }
+
+  function cardPageAsset() {
+    if (!cardPage.on || !cardPage.file) return null;
+    return new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var CW = 1200;
+          var cardH = Math.round(CW * im.naturalHeight / im.naturalWidth);
+          var lines = String(cardPage.caption || '').split('\n');
+          var FS = 36, LH = Math.round(FS * 1.85), PAD = 60;
+          var need = PAD;
+          lines.forEach(function (l) { need += l.trim() ? LH : Math.round(LH * 0.55); });
+          need += PAD;
+          var strip = Math.max(520, need);
+          var c = document.createElement('canvas');
+          c.width = CW; c.height = cardH + strip;
+          var g = c.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(im, 0, 0, CW, cardH);
+          g.direction = 'rtl';
+          g.textAlign = 'right';
+          g.textBaseline = 'alphabetic';
+          g.fillStyle = '#111111';
+          var y = cardH + PAD + FS;
+          lines.forEach(function (l) {
+            if (!l.trim()) { y += Math.round(LH * 0.55); return; }
+            g.font = (l.indexOf('مثال') === 0 ? 'bold ' : '') + FS + 'px "DejaVu Sans", "Noto Sans Arabic", Arial, sans-serif';
+            g.fillText(l, CW - PAD, y);
+            y += LH;
+          });
+          resolve(imageAsset(c.toDataURL('image/jpeg', 0.92)));
+        } catch (e) { resolve(null); }
+      };
+      im.onerror = function () { resolve(null); };
+      im.src = cardPage.file;
+    });
+  }
+
   async function buildPdf() {
     if (!state.selected) return null;
     var p = state.selected.project, u = state.selected.unit;
@@ -1364,6 +1436,7 @@
       blockedPlans: blockedPlansFor(p),
       intro: introFor(p, u),
       closing: closingAsset(p),
+      cardPage: await cardPageAsset(),
       schedules: !!state.showSchedules,
       planPages: planPages
     };
@@ -1712,6 +1785,37 @@
     });
 
     $('optCode').addEventListener('change', function (e) { state.showCode = e.target.checked; });
+    if ($('optCardPage')) {
+      $('optCardPage').addEventListener('change', function (e) {
+        cardPage.on = e.target.checked;
+        var ta = $('cardPageCaption');
+        if (cardPage.on && ta && !cardPage.dirty && state.selected) {
+          cardPage.caption = autoCaption(state.selected.project, state.selected.unit);
+          ta.value = cardPage.caption;
+        }
+      });
+    }
+    if ($('cardPageFile')) {
+      $('cardPageFile').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () { cardPage.file = String(fr.result || ''); };
+        fr.readAsDataURL(f);
+        if ($('optCardPage') && !$('optCardPage').checked) { $('optCardPage').checked = true; cardPage.on = true; }
+        var ta = $('cardPageCaption');
+        if (ta && state.selected && (!ta.value || !cardPage.dirty)) {
+          cardPage.caption = autoCaption(state.selected.project, state.selected.unit);
+          ta.value = cardPage.caption;
+        }
+      });
+    }
+    if ($('cardPageCaption')) {
+      $('cardPageCaption').addEventListener('input', function (e) {
+        cardPage.caption = e.target.value;
+        cardPage.dirty = true;
+      });
+    }
     var oSched = $('optSched');
     if (oSched) oSched.addEventListener('change', function (e) { state.showSchedules = e.target.checked; });
 
