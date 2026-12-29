@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
-<link rel="stylesheet" href="assets/app.css?v=20261229-61">
-<link rel="stylesheet" href="assets/skins.css?v=20261229-61">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-61">
-  <meta name="build" content="20261229-61">
-  <script>window.OFFER_BUILD="20261229-61";</script>
+<link rel="stylesheet" href="assets/app.css?v=20261229-62">
+<link rel="stylesheet" href="assets/skins.css?v=20261229-62">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-62">
+  <meta name="build" content="20261229-62">
+  <script>window.OFFER_BUILD="20261229-62";</script>
 <style>
 body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
 #tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
@@ -88,16 +88,16 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
 .cinema-film{position:relative;width:100%;height:min(72vh,760px);min-height:390px;overflow:hidden;background:#07090c;border:1px solid #4c402b}
 .cinema-ayasofia{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(3,5,8,.48),rgba(3,5,8,.18) 48%,rgba(3,5,8,.78)),url("https://images.pexels.com/photos/11060503/pexels-photo-11060503.jpeg?cs=srgb&dl=pexels-collab-media-173741945-11060503.jpg&fm=jpg");background-size:cover;background-position:center 48%;filter:brightness(.72) saturate(.7);transform:scale(1.04);animation:ayasofiaReveal 14s ease-in-out infinite alternate}
 .cinema-vignette{position:absolute;inset:0;background:linear-gradient(0deg,#050609 0%,transparent 27%,transparent 72%,rgba(0,0,0,.35)),radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.6) 100%)}
-.cinema-cukur{position:absolute;left:7%;top:12%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:#f0eee8;opacity:0;animation:cinemaWordReveal 1.1s ease .6s forwards}
+.cinema-cukur{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;color:#f0eee8;opacity:0;animation:cinemaWordReveal 1.1s ease .6s forwards;text-align:center}
 .cinema-cukur strong{font:clamp(42px,8vw,94px) Georgia,serif;letter-spacing:.13em;text-shadow:0 5px 28px #000}
 .cukur-symbol{width:46px;height:52px;color:#e8e5dc;filter:drop-shadow(0 3px 12px #000)}
-.cinema-cukur i{display:block;width:190px;height:4px;background:#9e171b;transform:rotate(-4deg);box-shadow:0 0 14px #a51b1b}
+.cinema-cukur i{display:block;width:190px;height:4px;background:#9e171b;transform:rotate(-4deg);box-shadow:0 0 14px #a51b1b;margin:0 auto}
 .cinema-divider{position:absolute;left:50%;top:48%;width:1px;height:0;background:linear-gradient(transparent,#c9a35a,transparent);animation:cinemaDivider 1s ease 1.65s forwards}
 .cinema-taj{position:absolute;left:50%;bottom:8%;transform:translate(-50%,20px);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:tajLogoReveal 1.2s ease 1.9s forwards}
 .cinema-taj img{width:clamp(180px,27vw,330px);max-height:125px;object-fit:contain;filter:drop-shadow(0 5px 20px #000)}
 .cinema-taj span{font:10px Arial,sans-serif;letter-spacing:.34em;color:#d6b873;text-shadow:0 2px 12px #000}
 @keyframes ayasofiaReveal{from{transform:scale(1.04);filter:brightness(.58) saturate(.55)}to{transform:scale(1.12);filter:brightness(.82) saturate(.82)}}
-@keyframes cinemaWordReveal{from{opacity:0;transform:translateY(18px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes cinemaWordReveal{from{opacity:0;transform:translate(-50%,-42%);filter:blur(5px)}to{opacity:1;transform:translate(-50%,-50%);filter:none}}
 @keyframes cinemaDivider{to{height:115px}}
 @keyframes tajLogoReveal{to{opacity:1;transform:translate(-50%,0)}}
 .lux-logo img{width:150px;max-height:76px;object-fit:contain;margin:5px 0 12px;filter:drop-shadow(0 0 10px #c9a35a22)}
@@ -107,7 +107,7 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
 body.workspace-open #workspaceDock{display:flex}
 #workspaceDock button{border:1px solid #806638;background:rgba(7,8,10,.94);color:#e5cf9d;padding:10px 14px;border-radius:3px;font-size:12px;cursor:pointer;box-shadow:0 6px 20px #0008;backdrop-filter:blur(10px)}
 #workspaceDock button:hover{background:#211a0e;border-color:#d0ae62}
-@media(max-width:650px){.cinema-film{height:65vh;min-height:380px}.cinema-cukur{left:6%;top:9%}.cinema-cukur strong{font-size:42px}.cinema-taj img{width:180px;max-height:90px}#workspaceDock{top:6px;left:6px;right:6px;justify-content:space-between}#workspaceDock button{padding:8px 10px;font-size:10px}}
+@media(max-width:650px){.cinema-film{height:65vh;min-height:380px}.cinema-cukur{left:50%;top:50%}.cinema-cukur strong{font-size:42px}.cinema-taj img{width:180px;max-height:90px}#workspaceDock{top:6px;left:6px;right:6px;justify-content:space-between}#workspaceDock button{padding:8px 10px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.cinema-ayasofia,.cinema-cukur,.cinema-divider,.cinema-taj{animation:none;opacity:1;transform:none}.cinema-divider{height:115px}}
 
 </style>
@@ -118,10 +118,6 @@ body.workspace-open #workspaceDock{display:flex}
    <div class="cinema-vignette"></div>
    <div class="cinema-cukur"><svg class="cukur-symbol" viewBox="0 0 90 100" aria-label="Çukur emblem"><path d="M8 8 L45 31 L82 8 M8 92 L45 69 L82 92" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="45" cy="40" r="4" fill="currentColor"/><circle cx="45" cy="50" r="4" fill="currentColor"/><circle cx="45" cy="60" r="4" fill="currentColor"/></svg><strong>ÇUKUR</strong><i></i></div>
    <div class="cinema-divider"></div>
-   <div class="cinema-taj">
-    <img src="assets/logo.jpg" alt="Taj Misr original logo">
-    <span>PRIVATE SALES EXPERIENCE</span>
-   </div>
   </div>
   <button class="taj-action" id="tajStart">دخول مساحة العمل</button>
   <div class="taj-note">TAJ MISR · PRIVATE SALES WORKSPACE</div>
@@ -418,6 +414,6 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="assets/pdf.js?v=20261229-60"></script>
 <script src="assets/app.js?v=20261229-60"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/admin.js?v=20261229-61"></script>
-<script src="assets/auth.js?v=20261229-61"></script>\n</body>
+<script src="assets/admin.js?v=20261229-62"></script>
+<script src="assets/auth.js?v=20261229-62"></script>\n</body>
 </html>
