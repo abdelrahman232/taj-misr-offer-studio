@@ -8,6 +8,75 @@
 <link rel="stylesheet" href="assets/skins.css?v=20261225-54">
   <meta name="build" content="20261225-54">
   <script>window.OFFER_BUILD="20261225-54";</script>
+<style>
+body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
+#tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
+#tajGate *{box-sizing:border-box}
+.taj-screen{width:min(1050px,100%);min-height:min(680px,calc(100vh - 56px));border:1px solid #9d7b36;border-radius:28px;background:linear-gradient(145deg,rgba(25,23,18,.96),rgba(8,8,8,.98));box-shadow:0 28px 90px #000a;padding:clamp(26px,5vw,64px);display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.taj-screen.active{display:flex}
+.taj-mark{width:86px;height:86px;border:1px solid #c9a65a;border-radius:50%;display:grid;place-items:center;color:#d8b66a;font-family:Georgia,serif;font-size:42px;margin-bottom:22px;box-shadow:0 0 35px #c49a3b22}
+.taj-kicker{color:#d2b36c;letter-spacing:.28em;font-size:12px;text-transform:uppercase}
+.taj-screen h1{font-family:Georgia,serif;font-size:clamp(34px,6vw,64px);font-weight:500;letter-spacing:.04em;margin:14px 0;color:#f5e8c9}
+.taj-screen h2{font-size:clamp(25px,4vw,38px);margin:10px 0 14px;color:#f5e8c9}
+.taj-sub{color:#c5bda9;line-height:1.9;max-width:620px;margin:8px auto 30px}
+.taj-action{border:1px solid #d0ae62;background:linear-gradient(135deg,#d7b86e,#9a7531);color:#17120a;border-radius:999px;padding:14px 36px;font-size:15px;font-weight:700;cursor:pointer;min-width:190px}
+.taj-secondary{background:transparent;color:#e8d6a7;border:1px solid #78613a;margin-top:12px}
+.taj-form{width:min(390px,100%);display:grid;gap:13px;text-align:right;margin-top:18px}
+.taj-form label{color:#d8c99f;font-size:13px}
+.taj-form input{width:100%;padding:14px 15px;border:1px solid #6c5831;border-radius:12px;background:#100f0c;color:#fff;font-size:16px;direction:ltr}
+.taj-note{font-size:11px;color:#968d79;max-width:480px;line-height:1.7;margin-top:18px}
+.taj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;margin:28px 0}
+.taj-tile{border:1px solid #59492c;background:#17150f;border-radius:16px;padding:22px 14px;color:#ead8ad;min-height:110px}
+.taj-tile b{display:block;font-size:16px;margin-bottom:8px}.taj-tile span{font-size:12px;color:#aaa087}
+.taj-welcome{color:#d3b56f;font-size:13px;letter-spacing:.12em}
+@media(max-width:650px){#tajGate{padding:12px}.taj-screen{min-height:calc(100vh - 24px);padding:25px 18px}.taj-grid{grid-template-columns:1fr 1fr}.taj-tile{min-height:90px;padding:16px 10px}}
+</style>
+<div id="tajGate" aria-live="polite">
+ <section class="taj-screen active" id="tajIntro">
+  <div class="taj-mark">T</div><div class="taj-kicker">TAJ MISR · REAL ESTATE</div>
+  <h1>TAJ MISR</h1><h2>Offer Studio</h2>
+  <p class="taj-sub">منصة عروض تاج مصر العقارية<br>كل تفاصيل الوحدات وخطط السداد في تجربة واحدة راقية.</p>
+  <button class="taj-action" id="tajStart">ابدأ الآن</button>
+  <div class="taj-note">نسخة العمل المجانية · Taj Misr Offer Studio</div>
+ </section>
+ <section class="taj-screen" id="tajLogin">
+  <div class="taj-mark">T</div><div class="taj-kicker">PRIVATE SALES WORKSPACE</div><h2>تسجيل الدخول</h2>
+  <p class="taj-sub">أدخل بيانات حساب العمل للانتقال إلى لوحة التحكم.</p>
+  <form class="taj-form" id="tajLoginForm">
+   <label for="tajUser">اسم المستخدم</label><input id="tajUser" name="username" autocomplete="username" placeholder="admin_sales" required>
+   <label for="tajPass">كلمة المرور</label><input id="tajPass" name="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
+   <button class="taj-action" type="submit">دخول</button>
+  </form>
+  <button class="taj-action taj-secondary" id="tajBack">رجوع</button>
+  <div class="taj-note">تنبيه: شاشة الدخول هنا واجهة تجريبية على GitHub Pages وليست تحققًا آمنًا من الحساب. لا تستخدم كلمة مرور حقيقية أو حساسة فيها.</div>
+ </section>
+ <section class="taj-screen" id="tajDashboard">
+  <div class="taj-mark">T</div><div class="taj-welcome">WELCOME TO TAJ MISR</div><h2>لوحة التحكم الرئيسية</h2>
+  <p class="taj-sub">أهلاً بك في مساحة العمل. اختر القسم الذي تريد البدء منه.</p>
+  <div class="taj-grid">
+   <div class="taj-tile"><b>لوحة التحكم</b><span>نظرة عامة على مساحة العمل</span></div>
+   <div class="taj-tile"><b>الأسعار وخطط السداد</b><span>Prices & Plans</span></div>
+   <div class="taj-tile"><b>المشروعات والوحدات</b><span>Projects & Units</span></div>
+   <div class="taj-tile"><b>إنشاء عرض</b><span>Offer Generator</span></div>
+   <div class="taj-tile"><b>الـ Cut Plans</b><span>مخططات الوحدات</span></div>
+   <div class="taj-tile"><b>العروض المحفوظة</b><span>Saved Offers</span></div>
+  </div>
+  <button class="taj-action" id="tajOpenStudio">فتح استوديو إنشاء الأوفر</button>
+  <button class="taj-action taj-secondary" id="tajLogout">تسجيل الخروج</button>
+ </section>
+</div>
+<script>
+(function(){
+ const gate=document.getElementById('tajGate');
+ const screens=['tajIntro','tajLogin','tajDashboard'];
+ function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));}
+ document.getElementById('tajStart').addEventListener('click',()=>show('tajLogin'));
+ document.getElementById('tajBack').addEventListener('click',()=>show('tajIntro'));
+ document.getElementById('tajLoginForm').addEventListener('submit',e=>{e.preventDefault();show('tajDashboard');});
+ document.getElementById('tajOpenStudio').addEventListener('click',()=>{document.body.classList.add('workspace-open');gate.style.display='none';});
+ document.getElementById('tajLogout').addEventListener('click',()=>{document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajIntro');});
+})();
+</script>
 </head>
 <body>
 
