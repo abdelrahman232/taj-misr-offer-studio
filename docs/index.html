@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="assets/login.css?v=20261229-1">
   <meta name="build" content="20261229-65">
   <script>window.OFFER_BUILD="20261229-65";</script>
+  <script>try{window.__tajWantView=localStorage.getItem("taj:view");}catch(e){window.__tajWantView=null;}</script>
 <style>
 body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
 #tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
@@ -190,7 +191,7 @@ body.workspace-open #workspaceDock{display:flex}
     <div class="lux-side-bottom"><small>PRIVATE ACCESS</small><b>ABDELRAHMAN EL MANSY</b><button id="tajLogout" type="button">تسجيل الخروج</button></div>
    </aside>
    <div class="lux-main">
-    <header class="lux-top"><div><small>TAJ MISR / SALES WORKSPACE</small><h2>لوحة التحكم</h2></div><div class="lux-user"><span class="lux-avatar">A</span><div><b>Abdelrahman</b><small>Senior Property Consultant</small></div></div></header>
+    <header class="lux-top"><div><small>TAJ MISR / SALES WORKSPACE</small><h2>لوحة التحكم</h2></div><div class="lux-user"><span class="lux-avatar">A</span><div><b>Abdelrahman</b><small>Senior Property Consultant</small></div></div><button id="luxLogout" class="lux-logout" type="button">تسجيل الخروج</button></header>
     <section class="lux-hero"><img src="assets/projects/tt2-aerial.jpg" alt="Taj Misr architectural project"><div class="lux-hero-shade"></div><div class="lux-hero-copy"><small>EXCLUSIVE REAL ESTATE PORTFOLIO</small><h1>Welcome Back</h1><p>كل مشروعات تاج مصر وعروضك العقارية في مساحة عمل واحدة.</p><button class="taj-action" id="tajOpenStudio">فتح استوديو العروض <span>←</span></button></div><div class="lux-hero-caption">TAJ MISR <i>·</i> DEVELOPMENTS</div></section>
     <div class="lux-section-head"><div><small>YOUR WORKSPACE</small><h3>إدارة أعمالك</h3></div><span>PRIVATE SALES PORTAL</span></div>
     <div class="lux-quick">
@@ -214,30 +215,49 @@ body.workspace-open #workspaceDock{display:flex}
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const gate=document.getElementById('tajGate'),screens=['tajIntro','tajLogin','tajDashboard'];
+ const resume=document.getElementById('tajResume'),VIEW_KEY='taj:view';
+ function setView(v){try{if(v)localStorage.setItem(VIEW_KEY,v);else localStorage.removeItem(VIEW_KEY);}catch(e){}}
  function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));}
- function openStudio(){document.body.classList.add('workspace-open');gate.style.display='none';}
- function showDashboard(){document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajDashboard');}
- function exitWorkspace(){document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajIntro');}
+ function hideResume(){if(resume)resume.hidden=true;}
+ function openStudio(){document.body.classList.add('workspace-open');gate.style.display='none';setView('studio');hideResume();}
+ function showDashboard(){document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajDashboard');setView('dashboard');}
+ function exitWorkspace(){document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajIntro');setView(null);}
  function openProject(name){openStudio();const sel=document.getElementById('projectFilter');if(sel){const opt=[...sel.options].find(o=>(o.textContent+' '+o.value).toLowerCase().includes(name));if(opt){sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}}}
+ async function logout(){try{if(window.TAJ_AUTH&&window.TAJ_AUTH.signOut)await window.TAJ_AUTH.signOut();}catch(e){}setView(null);document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajLogin');hideResume();}
+ try{let hasToken=false;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.indexOf('-auth-token')>-1){hasToken=true;break;}}if(hasToken&&resume)resume.hidden=false;}catch(e){}
+ window.addEventListener('taj:profile',function(){hideResume();if(window.__tajWantView==='studio'){openStudio();}});
+ window.addEventListener('taj:logout',hideResume);
+ setTimeout(function(){if(document.body.classList.contains('taj-auth-pending'))hideResume();},4000);
+ setTimeout(hideResume,9000);
  document.getElementById('tajStart').addEventListener('click',()=>show('tajLogin'));
  document.getElementById('tajBack').addEventListener('click',()=>show('tajIntro'));
- 
  ['tajOpenStudio','navOpenStudio','navProjects','navPlans','navCutplan','navSaved','navSync','quickOffer','quickInventory','quickPrices','quickCutplan'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',openStudio);});
  document.getElementById('projectDejoya').addEventListener('click',()=>openProject('de joya'));
  document.getElementById('projectTower2').addEventListener('click',()=>openProject('taj tower 2'));
  document.getElementById('projectTower1').addEventListener('click',()=>openProject('taj tower 1'));
  document.getElementById('projectDejoya4').addEventListener('click',()=>openProject('de joya 4'));
  document.getElementById('dockDashboard').addEventListener('click',showDashboard);
- document.getElementById('dockExit').addEventListener('click',exitWorkspace);
- document.getElementById('tajLogout').addEventListener('click',exitWorkspace);
+ document.getElementById('dockExit').addEventListener('click',logout);
+ document.getElementById('tajLogout').addEventListener('click',logout);
+ const luxOut=document.getElementById('luxLogout');if(luxOut)luxOut.addEventListener('click',logout);
  document.getElementById('navEmployees').addEventListener('click',()=>{openStudio();const p=document.getElementById('tajAdminPanel');if(p){p.hidden=false;p.scrollIntoView({behavior:'smooth',block:'start'});}});
 });
 </script>
+<style id="tajReloadUx">
+#tajResume{position:fixed;inset:0;z-index:99999;background:#050506;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#c9a35a;font:13px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.06em;text-align:center}
+#tajResume[hidden]{display:none}
+#tajResume i{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #3a3223;border-top-color:#d8b871;animation:tajSpin .9s linear infinite}
+@keyframes tajSpin{to{transform:rotate(360deg)}}
+.lux-logout{display:none;align-items:center;gap:6px;border:1px solid #806638;background:rgba(7,8,10,.9);color:#e5cf9d;padding:8px 12px;border-radius:3px;font-size:12px;cursor:pointer;margin-inline-start:auto;flex:none}
+.lux-logout:hover{background:#211a0e;border-color:#d0ae62}
+@media(max-width:850px){.lux-logout{display:inline-flex}.lux-top{gap:10px}}
+</style>
 </head>
 <body>
+<div id="tajResume" hidden><i></i><span>جاري استعادة الجلسة…</span></div>
 <div id="workspaceDock" aria-label="Workspace navigation">
  <button type="button" id="dockDashboard">⌂ <span>العودة للداشبورد</span></button>
- <button type="button" id="dockExit">⎋ <span>خروج من مساحة العمل</span></button>
+ <button type="button" id="dockExit">⎋ <span>تسجيل الخروج</span></button>
 </div>
 
 <section class="taj-admin-panel" id="tajAdminPanel" hidden>
@@ -436,7 +456,8 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="assets/app.js?v=20261229-60"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/admin.js?v=20261229-65"></script>
-<script src="assets/auth.js?v=20261229-68"></script>\n</body>
+<script src="assets/auth.js?v=20261229-69"></script>\n</body>
 </html>
+
 
 
