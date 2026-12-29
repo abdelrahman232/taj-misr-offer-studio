@@ -113,7 +113,7 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
  </section>
 </div>
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded',function(){
  const gate=document.getElementById('tajGate');
  const screens=['tajIntro','tajLogin','tajDashboard'];
  function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));}
@@ -122,7 +122,7 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
  document.getElementById('tajLoginForm').addEventListener('submit',e=>{e.preventDefault();show('tajDashboard');});
  document.getElementById('tajOpenStudio').addEventListener('click',()=>{document.body.classList.add('workspace-open');gate.style.display='none';});
  document.getElementById('tajLogout').addEventListener('click',()=>{document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajIntro');});
-})();
+});
 </script>
 </head>
 <body>
