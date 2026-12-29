@@ -3,6 +3,7 @@
 -- Run this once in Supabase Dashboard > SQL Editor > New query > Run.
 -- Safe to run again: every step checks before it changes anything.
 -- It never removes or deactivates an administrator account.
+-- Version 2: adds the approval state and the accounts the admin creates.
 -- =====================================================================
 
 -- 1) employee profiles table (created only if it does not exist yet)
