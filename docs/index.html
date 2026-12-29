@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
-<link rel="stylesheet" href="assets/app.css?v=20261229-62">
-<link rel="stylesheet" href="assets/skins.css?v=20261229-62">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-62">
-  <meta name="build" content="20261229-62">
-  <script>window.OFFER_BUILD="20261229-62";</script>
+<link rel="stylesheet" href="assets/app.css?v=20261229-63">
+<link rel="stylesheet" href="assets/skins.css?v=20261229-63">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-63">
+  <meta name="build" content="20261229-63">
+  <script>window.OFFER_BUILD="20261229-63";</script>
 <style>
 body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
 #tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
@@ -109,6 +109,16 @@ body.workspace-open #workspaceDock{display:flex}
 #workspaceDock button:hover{background:#211a0e;border-color:#d0ae62}
 @media(max-width:650px){.cinema-film{height:65vh;min-height:380px}.cinema-cukur{left:50%;top:50%}.cinema-cukur strong{font-size:42px}.cinema-taj img{width:180px;max-height:90px}#workspaceDock{top:6px;left:6px;right:6px;justify-content:space-between}#workspaceDock button{padding:8px 10px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.cinema-ayasofia,.cinema-cukur,.cinema-divider,.cinema-taj{animation:none;opacity:1;transform:none}.cinema-divider{height:115px}}
+
+
+/* Longer cinematic intro: hold the Ayasofya scene before revealing entry */
+.cinema-ayasofia{animation-duration:26s!important}
+.cinema-cukur{animation-delay:3.2s!important;animation-duration:1.8s!important}
+.cinema-divider{animation-delay:5.4s!important;animation-duration:1.8s!important}
+#tajStart{opacity:0;transform:translateY(12px);animation:introEntryReveal 1.2s ease 9s forwards}
+#tajIntro>.taj-note{opacity:0;animation:introEntryReveal 1s ease 9.5s forwards}
+@keyframes introEntryReveal{to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#tajStart,#tajIntro>.taj-note{animation:none;opacity:1;transform:none}}
 
 </style>
 <div id="tajGate" aria-live="polite">
@@ -414,6 +424,6 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="assets/pdf.js?v=20261229-60"></script>
 <script src="assets/app.js?v=20261229-60"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/admin.js?v=20261229-62"></script>
-<script src="assets/auth.js?v=20261229-62"></script>\n</body>
+<script src="assets/admin.js?v=20261229-63"></script>
+<script src="assets/auth.js?v=20261229-63"></script>\n</body>
 </html>
