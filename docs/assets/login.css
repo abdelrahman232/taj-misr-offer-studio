@@ -1,0 +1,238 @@
+/* ============================================================
+   TAJ MISR · login screen
+   Compound render at the top, gold logo sitting straight on it,
+   form on a raised panel below. Scoped to #tajLogin; the intro
+   and the dashboard keep their own look.
+   ============================================================ */
+
+#tajGate:has(#tajLogin.active){padding:0;background:#050506}
+
+#tajGate #tajLogin{
+  position:relative;
+  width:100%;
+  max-width:none;
+  min-height:100vh;
+  margin:0;
+  padding:0 18px 26px;
+  border:0;
+  border-radius:0;
+  background:#050506;
+  box-shadow:none;
+  backdrop-filter:none;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:center;
+}
+#tajGate #tajLogin.active{display:flex}
+#tajGate #tajLogin > *{position:relative;z-index:1;width:100%;max-width:392px;margin-left:auto;margin-right:auto}
+#tajGate #tajLogin [hidden]{display:none!important}
+
+/* --- the compound render ------------------------------------ */
+#tajGate #tajLogin .login-hero{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:45vh;
+  min-height:290px;
+  max-width:100%;
+  z-index:0;
+  background:#0a0a0c url("projects/dejoya-4.jpg") center 42%/cover no-repeat;
+}
+#tajGate #tajLogin .login-hero:after{
+  content:"";
+  position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(5,5,6,.55) 0%,rgba(5,5,6,.18) 26%,rgba(5,5,6,.34) 52%,rgba(5,5,6,.78) 80%,rgba(5,5,6,.97) 94%,#050506 100%);
+}
+
+/* --- logo straight on the render ---------------------------- */
+#tajGate #tajLogin .taj-mark{
+  width:170px;
+  margin:calc(45vh - 118px) auto 16px;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  display:block;
+}
+#tajGate #tajLogin .taj-mark img{
+  width:170px!important;
+  height:auto!important;
+  max-height:none!important;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.95)) drop-shadow(0 0 30px rgba(0,0,0,.8));
+}
+
+/* --- raised panel with the form ----------------------------- */
+#tajGate #tajLogin .login-card{
+  padding:18px 16px 16px;
+  border-radius:20px;
+  border:1px solid rgba(216,180,120,.18);
+  background:linear-gradient(180deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,.012) 38%,rgba(255,255,255,.004) 100%);
+  box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);
+}
+#tajGate #tajLogin .login-card > *{width:100%;max-width:100%;margin-left:auto;margin-right:auto}
+
+/* --- headings ----------------------------------------------- */
+#tajGate #tajLogin .taj-kicker{
+  font:600 9px/1 Arial,Helvetica,sans-serif;
+  letter-spacing:.32em;
+  color:#bd9d63;
+  margin:0 0 8px;
+  text-transform:uppercase;
+}
+#tajGate #tajLogin h2{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:26px;
+  line-height:1.15;
+  font-weight:500;
+  margin:0 0 6px;
+  background:linear-gradient(180deg,#f9edcd 0%,#dcbb78 55%,#a9803c 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+#tajGate #tajLogin .taj-sub{
+  font-size:11.5px;
+  line-height:1.6;
+  color:#9f988b;
+  margin:0 auto 12px;
+  max-width:290px;
+}
+
+/* --- form ---------------------------------------------------- */
+#tajGate #tajLogin .taj-form{
+  width:100%;
+  max-width:100%;
+  margin:0 auto;
+  gap:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  text-align:right;
+}
+#tajGate #tajLogin .taj-form label{
+  font-size:11px;
+  color:#94886f;
+  margin:0 4px 5px;
+  padding:0;
+}
+#tajGate #tajLogin .taj-form input{
+  height:46px;
+  padding:0 15px;
+  margin:0 0 9px;
+  border:1px solid rgba(216,180,120,.24);
+  border-radius:12px;
+  background:rgba(255,255,255,.05);
+  color:#f6f1e6;
+  font-size:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+#tajGate #tajLogin .taj-form input::placeholder{color:#7a7365}
+#tajGate #tajLogin .taj-form input:focus{
+  outline:none;
+  border-color:#e6c489;
+  background:rgba(255,255,255,.08);
+  box-shadow:0 0 0 3px rgba(214,178,106,.18);
+}
+
+/* --- buttons ------------------------------------------------- */
+#tajGate #tajLogin .taj-action{
+  width:100%;
+  min-width:0;
+  height:49px;
+  margin:4px 0 0;
+  padding:0 20px;
+  border:1px solid #e6c88e;
+  border-radius:13px;
+  background:linear-gradient(180deg,#f4d9a4 0%,#d8b26c 45%,#b0853c 100%);
+  color:#1a1408;
+  font-size:15.5px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .12s ease,filter .18s ease;
+}
+#tajGate #tajLogin .taj-action:active{transform:translateY(1px);filter:brightness(.97)}
+#tajGate #tajLogin .taj-action[disabled]{opacity:.6;cursor:default}
+#tajGate #tajLogin .taj-secondary{
+  margin-top:10px;
+  height:44px;
+  background:rgba(255,255,255,.025);
+  color:#e0c188;
+  border:1px solid rgba(216,180,120,.3);
+  box-shadow:none;
+  font-weight:600;
+  font-size:13.5px;
+}
+
+/* --- quiet links -------------------------------------------- */
+#tajGate #tajLogin .taj-text-button{
+  margin:9px 0 0;
+  padding:6px 2px;
+  background:none;
+  border:0;
+  color:#bd9d63;
+  font-size:11.5px;
+  cursor:pointer;
+}
+#tajGate #tajLogin .taj-text-button:hover{color:#e8cd97}
+
+/* --- divider ------------------------------------------------- */
+#tajGate #tajLogin .taj-auth-divider{
+  width:100%;
+  margin:11px auto 0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#776f63;
+  font-size:10px;
+  letter-spacing:.08em;
+}
+#tajGate #tajLogin .taj-auth-divider:before,
+#tajGate #tajLogin .taj-auth-divider:after{
+  content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(216,180,120,.36));
+}
+#tajGate #tajLogin .taj-auth-divider:after{background:linear-gradient(90deg,rgba(216,180,120,.36),transparent)}
+
+/* --- messages and footnote ---------------------------------- */
+#tajGate #tajLogin .taj-auth-message{
+  min-height:16px;
+  margin:10px auto 0;
+  max-width:340px;
+  font-size:11.5px;
+  line-height:1.5;
+  color:#f0c07a;
+}
+#tajGate #tajLogin .taj-auth-message:empty{margin-top:2px}
+#tajGate #tajLogin .taj-note{
+  margin:8px auto 0;
+  max-width:310px;
+  font-size:9.5px;
+  line-height:1.65;
+  color:#66615a;
+}
+
+/* --- registration panel ------------------------------------- */
+#tajGate #tajLogin .taj-register-form{margin-top:12px;padding-top:12px;border-top:1px solid rgba(216,180,120,.14)}
+#tajGate #tajLogin .taj-register-form h3{
+  font-family:Georgia,serif;
+  font-size:15px;
+  font-weight:500;
+  color:#e6cd9a;
+  margin:0 0 10px;
+}
+
+/* --- short screens ------------------------------------------ */
+@media (max-height:740px){
+  #tajGate #tajLogin .login-hero{height:42vh;min-height:250px}
+  #tajGate #tajLogin .taj-mark{width:152px;margin-top:calc(42vh - 80px)}
+  #tajGate #tajLogin .taj-mark img{width:152px!important}
+  #tajGate #tajLogin .login-card{padding:16px 14px 14px}
+  #tajGate #tajLogin h2{font-size:23px}
+  #tajGate #tajLogin .taj-form input{height:45px;margin-bottom:8px}
+  #tajGate #tajLogin .taj-action{height:46px}
+}
