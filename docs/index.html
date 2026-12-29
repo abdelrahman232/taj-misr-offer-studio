@@ -251,6 +251,28 @@ document.addEventListener('DOMContentLoaded',function(){
 .lux-logout{display:none;align-items:center;gap:6px;border:1px solid #806638;background:rgba(7,8,10,.9);color:#e5cf9d;padding:8px 12px;border-radius:3px;font-size:12px;cursor:pointer;margin-inline-start:auto;flex:none}
 .lux-logout:hover{background:#211a0e;border-color:#d0ae62}
 @media(max-width:850px){.lux-logout{display:inline-flex}.lux-top{gap:10px}}
+.taj-admin-create{margin:0 0 18px;padding:16px 18px;border:1px solid rgba(201,166,106,.28);border-radius:12px;background:rgba(255,255,255,.02)}
+.taj-admin-create h3{margin:0 0 6px;font:600 16px Georgia,serif;color:#f0d9a8}
+.taj-admin-create p{margin:0 0 12px;color:#a99b84;font-size:12px;line-height:1.7}
+.taj-admin-create-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.taj-admin-create-grid label{display:flex;flex-direction:column;gap:5px;color:#a99b84;font-size:11px}
+.taj-admin-create-grid input,.taj-admin-create-grid select{padding:10px;border:1px solid #55462c;border-radius:8px;background:#100e0a;color:#f2e6cf;font-size:13px}
+.taj-admin-create-grid button{align-self:end;border:1px solid #a9874f;border-radius:9px;padding:11px 16px;background:#2a2114;color:#f0d9a8;cursor:pointer;font-size:13px}
+.taj-admin-create-grid button:disabled{opacity:.6;cursor:default}
+.taj-admin-invites{margin:0 0 18px;padding:14px 18px;border:1px solid rgba(201,166,106,.2);border-radius:12px;background:rgba(255,255,255,.02)}
+.taj-admin-invites[hidden]{display:none!important}
+.taj-admin-invites h3{margin:0 0 10px;font:600 15px Georgia,serif;color:#e8c987}
+.taj-admin-invites ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.taj-admin-invites li{display:grid;grid-template-columns:1.4fr 1fr .8fr .9fr auto;gap:10px;align-items:center;font-size:12px;color:#e5dac6;padding-bottom:8px;border-bottom:1px solid rgba(201,166,106,.1)}
+.taj-admin-invites li:last-child{border-bottom:0;padding-bottom:0}
+.taj-admin-invites .taj-inv-mail{color:#c9b48a}
+.taj-admin-invites button{padding:6px 10px;border-radius:7px;border:1px solid #986b5d;background:#201311;color:#e7b7a6;cursor:pointer;font-size:11px}
+.taj-admin-status.pending{background:rgba(201,166,106,.16);color:#e8c987}
+.taj-admin-status.declined{background:rgba(165,91,75,.2);color:#e0a99b}
+.taj-admin-actions button[data-action="approve"]{border-color:#668a68;color:#b8ddb8}
+.taj-admin-actions button[data-action="decline"]{border-color:#986b5d;color:#e7b7a6}
+@media(max-width:850px){.taj-admin-create-grid{grid-template-columns:1fr 1fr}.taj-admin-invites li{grid-template-columns:1fr 1fr;row-gap:6px}}
+@media(max-width:520px){.taj-admin-create-grid{grid-template-columns:1fr}}
 /* signed-in: top-align the gate so the dashboard top bar is never clipped */
 body.taj-auth-ok #tajGate{align-items:flex-start}
 </style>
@@ -265,9 +287,25 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 <section class="taj-admin-panel" id="tajAdminPanel" hidden>
  <div class="taj-admin-heading"><div><span class="taj-admin-eyebrow">TAJ MISR · OWNER CONTROL</span><h2>إدارة الموظفين والصلاحيات</h2><p>راجع طلبات التسجيل، وفعّل الحسابات، وحدد دور كل موظف.</p></div><button class="taj-admin-refresh" id="tajAdminRefresh" type="button">تحديث القائمة</button></div>
  <div class="taj-admin-stats"><article><span>إجمالي الحسابات</span><strong id="tajStaffTotal">0</strong></article><article><span>طلبات معلقة / حسابات موقوفة</span><strong id="tajStaffPending">0</strong></article><article><span>حسابات مفعّلة</span><strong id="tajStaffActive">0</strong></article></div>
+ <div class="taj-admin-create">
+  <h3>إنشاء حساب موظف جديد</h3>
+  <p>اكتب بيانات الموظف هنا. بعدها هو بيعمل تسجيل من صفحة «تسجيل موظف جديد» بنفس الإيميل، وحسابه يتفعّل فورًا من غير انتظار موافقة.</p>
+  <div class="taj-admin-create-grid">
+   <label>الاسم بالكامل<input id="tajNewName" autocomplete="off" placeholder="محمد أحمد"></label>
+   <label>البريد الإلكتروني<input id="tajNewEmail" type="email" dir="ltr" autocomplete="off" placeholder="name@mail.com"></label>
+   <label>رقم الهاتف<input id="tajNewPhone" type="tel" dir="ltr" autocomplete="off" placeholder="01xxxxxxxxx"></label>
+   <label>المسمى الوظيفي<input id="tajNewTitle" autocomplete="off" placeholder="Property Consultant"></label>
+   <label>الصلاحية<select id="tajNewRole"><option value="sales">موظف مبيعات</option><option value="manager">مدير فريق</option><option value="viewer">مشاهدة فقط</option></select></label>
+   <button id="tajNewSubmit" type="button">إنشاء الحساب</button>
+  </div>
+ </div>
+ <div class="taj-admin-invites" id="tajInvites" hidden>
+  <h3>حسابات أنشأتها وبانتظار التسجيل</h3>
+  <ul id="tajInviteList"></ul>
+ </div>
  <div class="taj-admin-table-wrap"><table class="taj-admin-table"><thead><tr><th>الموظف</th><th>البريد الإلكتروني</th><th>المسمى الوظيفي</th><th>الدور</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="tajStaffRows"><tr><td colspan="6">جاري تحميل البيانات…</td></tr></tbody></table></div>
  <p id="tajAdminMessage" class="taj-admin-message" aria-live="polite"></p>
- <p class="taj-admin-note">حساب المدير الرئيسي محمي. الموظف الجديد يبدأ كموظف مبيعات بحالة انتظار، ولا يدخل التطبيق إلا بعد موافقتك.</p>
+ <p class="taj-admin-note">حساب المدير الرئيسي محمي ومش بيتغير من هنا. اللي يسجل بنفسه بيفضل «بانتظار الموافقة» ومش بيدخل التطبيق غير لما توافق عليه، أما اللي بتعمله من فوق بيدخل على طول بعد ما يسجل.</p>
 </section>
 <header class="topbar">
   <div class="brand">
@@ -457,7 +495,7 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 <script src="assets/pdf.js?v=20261229-60"></script>
 <script src="assets/app.js?v=20261229-60"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/admin.js?v=20261229-65"></script>
+<script src="assets/admin.js?v=20261229-70"></script>
 <script src="assets/auth.js?v=20261229-69"></script>\n</body>
 </html>
 
