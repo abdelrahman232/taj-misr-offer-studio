@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
-<link rel="stylesheet" href="assets/app.css?v=20261229-58">
-<link rel="stylesheet" href="assets/skins.css?v=20261229-58">
-  <meta name="build" content="20261229-58">
-  <script>window.OFFER_BUILD="20261229-58";</script>
+<link rel="stylesheet" href="assets/app.css?v=20261229-59">
+<link rel="stylesheet" href="assets/skins.css?v=20261229-59">
+  <meta name="build" content="20261229-59">
+  <script>window.OFFER_BUILD="20261229-59";</script>
 <style>
 body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
 #tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
@@ -90,7 +90,7 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
 .cinema-vignette{position:absolute;inset:0;background:linear-gradient(0deg,#050609 0%,transparent 27%,transparent 72%,rgba(0,0,0,.35)),radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.6) 100%)}
 .cinema-cukur{position:absolute;left:7%;top:12%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:#f0eee8;opacity:0;animation:cinemaWordReveal 1.1s ease .6s forwards}
 .cinema-cukur strong{font:clamp(42px,8vw,94px) Georgia,serif;letter-spacing:.13em;text-shadow:0 5px 28px #000}
-.cukur-symbol{font-size:25px;color:#e8e5dc;border:1px solid rgba(240,235,225,.75);border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.cukur-symbol{width:46px;height:52px;color:#e8e5dc;filter:drop-shadow(0 3px 12px #000)}
 .cinema-cukur i{display:block;width:190px;height:4px;background:#9e171b;transform:rotate(-4deg);box-shadow:0 0 14px #a51b1b}
 .cinema-divider{position:absolute;left:50%;top:48%;width:1px;height:0;background:linear-gradient(transparent,#c9a35a,transparent);animation:cinemaDivider 1s ease 1.65s forwards}
 .cinema-taj{position:absolute;left:50%;bottom:8%;transform:translate(-50%,20px);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:tajLogoReveal 1.2s ease 1.9s forwards}
@@ -116,7 +116,7 @@ body.workspace-open #workspaceDock{display:flex}
   <div class="cinema-film">
    <div class="cinema-ayasofia" role="img" aria-label="Ayasofya Mosque in Istanbul at night"></div>
    <div class="cinema-vignette"></div>
-   <div class="cinema-cukur"><span class="cukur-symbol">◉</span><strong>ÇUKUR</strong><i></i></div>
+   <div class="cinema-cukur"><svg class="cukur-symbol" viewBox="0 0 90 100" aria-label="Çukur emblem"><path d="M8 8 L45 31 L82 8 M8 92 L45 69 L82 92" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="45" cy="40" r="4" fill="currentColor"/><circle cx="45" cy="50" r="4" fill="currentColor"/><circle cx="45" cy="60" r="4" fill="currentColor"/></svg><strong>ÇUKUR</strong><i></i></div>
    <div class="cinema-divider"></div>
    <div class="cinema-taj">
     <img src="assets/logo.jpg" alt="Taj Misr original logo">
@@ -381,13 +381,13 @@ document.addEventListener('DOMContentLoaded',function(){
 
 </main>
 
-<script src="assets/logo.js?v=20261229-58"></script>
-<script src="assets/images.js?v=20261229-58"></script>
-<script src="data/inventory.js?v=20261229-58"></script>
-<script src="data/cutplans.js?v=20261229-58"></script>
-<script src="assets/plans.js?v=20261229-58"></script>
-<script src="assets/plan-match.js?v=20261229-58"></script>
-<script src="assets/pdf.js?v=20261229-58"></script>
-<script src="assets/app.js?v=20261229-58"></script>
+<script src="assets/logo.js?v=20261229-59"></script>
+<script src="assets/images.js?v=20261229-59"></script>
+<script src="data/inventory.js?v=20261229-59"></script>
+<script src="data/cutplans.js?v=20261229-59"></script>
+<script src="assets/plans.js?v=20261229-59"></script>
+<script src="assets/plan-match.js?v=20261229-59"></script>
+<script src="assets/pdf.js?v=20261229-59"></script>
+<script src="assets/app.js?v=20261229-59"></script>
 </body>
 </html>
