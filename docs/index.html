@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
-<link rel="stylesheet" href="assets/app.css?v=20261229-56">
-<link rel="stylesheet" href="assets/skins.css?v=20261229-56">
-  <meta name="build" content="20261229-56">
-  <script>window.OFFER_BUILD="20261229-56";</script>
+<link rel="stylesheet" href="assets/app.css?v=20261229-57">
+<link rel="stylesheet" href="assets/skins.css?v=20261229-57">
+  <meta name="build" content="20261229-57">
+  <script>window.OFFER_BUILD="20261229-57";</script>
 <style>
 body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
 #tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
@@ -65,14 +65,37 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
 .taj-tile b{display:block;font-size:16px;margin-bottom:8px}.taj-tile span{font-size:12px;color:#aaa087}
 .taj-welcome{color:#d3b56f;font-size:13px;letter-spacing:.12em}
 @media(max-width:650px){#tajGate{padding:12px}.taj-screen{min-height:calc(100vh - 24px);padding:25px 18px}.taj-grid{grid-template-columns:1fr 1fr}.taj-tile{min-height:90px;padding:16px 10px}}
+/* Approved cinematic intro and fourth luxury dashboard */
+#tajGate{background:#050607;color:#f1eee7;padding:18px}#tajGate:before{background:radial-gradient(ellipse at 50% 35%,#18212a 0%,#090b0e 48%,#030405 100%)}#tajGate:after{background:linear-gradient(90deg,transparent 49.9%,rgba(255,255,255,.025) 50%,transparent 50.1%)}
+#tajIntro{background:transparent;border:0;box-shadow:none;backdrop-filter:none;min-height:calc(100vh - 36px);gap:10px}.cinema-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:390px}.cinema-symbol{width:clamp(145px,21vw,230px);height:auto;overflow:visible;filter:drop-shadow(0 0 18px rgba(224,225,222,.16));margin-bottom:38px}
+.symbol-line{fill:none;stroke:#e8e9e7;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:520;stroke-dashoffset:520;animation:drawSymbol 1.5s ease forwards}.line-b{animation-delay:.35s}.line-c{animation-delay:.65s}.line-d{animation-delay:.9s}.symbol-dot{fill:#f2f3ef;opacity:0;filter:drop-shadow(0 0 8px #fff);animation:dotGlow .45s ease forwards}.dot-one{animation-delay:1.45s}.dot-two{animation-delay:1.7s}.dot-three{animation-delay:1.95s}
+.cinema-brand{font:clamp(38px,6vw,66px) Georgia,serif;letter-spacing:.28em;color:#f1eee7;opacity:0;animation:brandReveal .8s ease 2.05s forwards}.cinema-subbrand{font:12px Arial,sans-serif;letter-spacing:.55em;color:#c9a35a;margin:12px 0 20px;opacity:0;animation:brandReveal .8s ease 2.3s forwards}.cinema-rule{height:1px;width:0;background:linear-gradient(90deg,transparent,#c9a35a,transparent);animation:ruleReveal .7s ease 2.45s forwards}
+@keyframes drawSymbol{to{stroke-dashoffset:0}}@keyframes dotGlow{0%{opacity:0;transform:scale(.3)}65%{opacity:1;transform:scale(1.8)}100%{opacity:1;transform:scale(1)}}@keyframes brandReveal{to{opacity:1;transform:translateY(0)}from{opacity:0;transform:translateY(12px)}}@keyframes ruleReveal{to{width:220px}}
+#tajIntro .taj-action{margin-top:25px}
+#tajDashboard{width:min(1500px,100%);min-height:calc(100vh - 36px);padding:0;border:1px solid #4c4029;border-radius:12px;background:#090b0e;display:none;overflow:hidden;max-width:1500px}#tajDashboard.active{display:block}
+.lux-dashboard{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 38px);text-align:right}.lux-sidebar{background:#080a0c;border-left:1px solid #29251e;padding:26px 18px;display:flex;flex-direction:column;gap:8px}
+.lux-logo{display:flex;flex-direction:column;align-items:center;padding:8px 0 28px;border-bottom:1px solid #29251e;margin-bottom:18px}.lux-logo span{width:48px;height:48px;border:1px solid #b99550;border-radius:50%;display:grid;place-items:center;color:#d8b66a;font:30px Georgia,serif;margin-bottom:10px}.lux-logo b{font:18px Georgia,serif;letter-spacing:.2em;color:#e8d8b2}.lux-logo small{font-size:9px;letter-spacing:.28em;color:#a78a51;margin-top:6px}
+.lux-nav-label,.lux-section-head small,.lux-top small{font-size:9px;letter-spacing:.22em;color:#a88a50}.lux-nav{border:0;background:transparent;color:#a9a69e;text-align:right;padding:13px 12px;border-right:2px solid transparent;display:flex;gap:12px;align-items:center;cursor:pointer;font-size:13px}.lux-nav.active,.lux-nav:hover{color:#e8d8b2;background:#17140e;border-right-color:#c9a35a}
+.lux-side-bottom{margin-top:auto;border-top:1px solid #29251e;padding-top:18px;display:flex;flex-direction:column;gap:8px}.lux-side-bottom small{color:#9a804d;letter-spacing:.16em;font-size:9px}.lux-side-bottom b{font-size:10px;color:#ddd1b7;letter-spacing:.08em}.lux-side-bottom button{align-self:flex-start;background:none;border:1px solid #4a3c25;color:#c9a35a;padding:7px 12px;cursor:pointer}
+.lux-main{padding:24px clamp(16px,3vw,38px);min-width:0;background:radial-gradient(ellipse at 70% 0%,#17140e 0%,#0b0d10 42%)}.lux-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.lux-top h2{font-size:22px;color:#eee7d8;margin:5px 0}.lux-user{display:flex;align-items:center;gap:10px;color:#eee7d8}.lux-user div{display:flex;flex-direction:column;gap:3px}.lux-user small{font-size:10px;color:#999184}.lux-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid #8c703d;color:#d9b66a}
+.lux-hero{height:270px;position:relative;overflow:hidden;border:1px solid #55452a;margin-bottom:26px;background:#111}.lux-hero img{width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.75)}.lux-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,6,.92),rgba(4,5,6,.4) 65%,rgba(4,5,6,.1))}.lux-hero-copy{position:absolute;inset:0 auto 0 0;width:min(600px,85%);padding:32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left}.lux-hero-copy small{color:#d0ae68;letter-spacing:.2em;font-size:10px}.lux-hero-copy h1{font:42px Georgia,serif;letter-spacing:.05em;color:#f2ead8;margin:9px 0}.lux-hero-copy p{color:#d2c8b5;font-size:13px;margin:0 0 12px}.lux-hero-copy .taj-action{min-width:0;padding:11px 22px;margin:0;border-radius:3px}.lux-hero-caption{position:absolute;bottom:16px;right:20px;color:#d8c18e;font:11px Georgia,serif;letter-spacing:.22em}.lux-hero-caption i{color:#c9a35a}
+.lux-section-head{display:flex;align-items:end;justify-content:space-between;margin:20px 0 12px}.lux-section-head h3{font-size:18px;color:#eee7d8;margin:4px 0}.lux-section-head>span{font-size:9px;letter-spacing:.15em;color:#80796c}.lux-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.lux-card{position:relative;text-align:right;min-height:112px;padding:16px;border:1px solid #383023;background:linear-gradient(145deg,#17150f,#0d0f11);color:#eee7d8;cursor:pointer}.lux-card:hover{border-color:#b99550;transform:translateY(-2px)}.lux-card>span{display:block;color:#a8894e;font:12px Georgia,serif;margin-bottom:12px}.lux-card b{display:block;font:15px Georgia,serif;letter-spacing:.04em}.lux-card small{display:block;color:#9d9689;font-size:10px;margin-top:6px}.lux-card i{position:absolute;left:15px;bottom:13px;color:#c9a35a;font-style:normal}
+.lux-projects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.lux-project{position:relative;height:132px;overflow:hidden;padding:0;border:1px solid #3c3324;background:#111;color:white;text-align:right;cursor:pointer}.lux-project img{width:100%;height:100%;object-fit:cover;filter:brightness(.58);transition:.3s}.lux-project:hover img{transform:scale(1.05);filter:brightness(.8)}.lux-project span{position:absolute;inset:auto 12px 12px;display:flex;flex-direction:column;gap:4px}.lux-project b{font:14px Georgia,serif;letter-spacing:.1em}.lux-project small{font-size:8px;letter-spacing:.14em;color:#d6c39b}.lux-footer{display:flex;justify-content:space-between;border-top:1px solid #29251e;margin-top:24px;padding:14px 0 4px;color:#8f774a;font:9px Georgia,serif;letter-spacing:.18em}
+@media(max-width:850px){.lux-dashboard{grid-template-columns:1fr}.lux-sidebar{display:none}.lux-quick,.lux-projects{grid-template-columns:repeat(2,minmax(0,1fr))}.lux-hero{height:235px}}@media(max-width:520px){#tajGate{padding:6px}#tajDashboard{min-height:calc(100vh - 12px)}.lux-main{padding:16px 12px}.lux-hero-copy{padding:18px}.lux-hero-copy h1{font-size:32px}.lux-user div{display:none}.lux-footer{font-size:8px}}@media(prefers-reduced-motion:reduce){.symbol-line,.symbol-dot,.cinema-brand,.cinema-subbrand,.cinema-rule{animation:none;opacity:1;stroke-dashoffset:0}}
 </style>
 <div id="tajGate" aria-live="polite">
  <section class="taj-screen active" id="tajIntro">
-  <div class="taj-mark">T</div><div class="taj-kicker">TAJ MISR · REAL ESTATE</div>
-  <h1>TAJ MISR</h1><h2>Offer Studio</h2>
-  <p class="taj-sub">منصة عروض تاج مصر العقارية<br>كل تفاصيل الوحدات وخطط السداد في تجربة واحدة راقية.</p>
-  <button class="taj-action" id="tajStart">ابدأ الآن</button>
-  <div class="taj-note">نسخة العمل المجانية · Taj Misr Offer Studio</div>
+  <div class="cinema-stage">
+   <svg class="cinema-symbol" viewBox="0 0 240 240" role="img" aria-label="TAJ MISR geometric emblem">
+    <path class="symbol-line line-a" d="M120 16 L211 68 L211 172 L120 224 L29 172 L29 68 Z"/>
+    <path class="symbol-line line-b" d="M120 16 L120 224 M29 68 L211 172 M211 68 L29 172"/>
+    <path class="symbol-line line-c" d="M70 68 L170 68 L170 172 L70 172 Z"/>
+    <path class="symbol-line line-d" d="M70 68 L120 120 L170 68 M70 172 L120 120 L170 172"/>
+    <circle class="symbol-dot dot-one" cx="120" cy="120" r="5"/><circle class="symbol-dot dot-two" cx="104" cy="120" r="5"/><circle class="symbol-dot dot-three" cx="136" cy="120" r="5"/>
+   </svg>
+   <div class="cinema-brand">TAJ MISR</div><div class="cinema-subbrand">DEVELOPMENTS</div><div class="cinema-rule"></div>
+  </div>
+  <button class="taj-action" id="tajStart">دخول مساحة العمل</button><div class="taj-note">TAJ MISR · PRIVATE SALES WORKSPACE</div>
  </section>
  <section class="taj-screen" id="tajLogin">
   <div class="taj-mark">T</div><div class="taj-kicker">PRIVATE SALES WORKSPACE</div><h2>تسجيل الدخول</h2>
@@ -86,41 +109,54 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
   <div class="taj-note">تنبيه: شاشة الدخول هنا واجهة تجريبية على GitHub Pages وليست تحققًا آمنًا من الحساب. لا تستخدم كلمة مرور حقيقية أو حساسة فيها.</div>
  </section>
  <section class="taj-screen" id="tajDashboard">
-  <div class="taj-dashboard-layout">
-   <aside class="taj-dashboard-side">
-    <b>TAJ MISR</b><span>◈ &nbsp; Dashboard</span><span>▦ &nbsp; Prices & Plans</span><span>⌂ &nbsp; Projects & Units</span><span>＋ &nbsp; Offer Generator</span><span>▧ &nbsp; Cut Plan</span><span>▤ &nbsp; Saved Offers</span><span>↻ &nbsp; Data Sync</span><span>♙ &nbsp; Admin Control</span>
+  <div class="lux-dashboard">
+   <aside class="lux-sidebar">
+    <div class="lux-logo"><span>T</span><b>TAJ MISR</b><small>OFFER STUDIO</small></div><div class="lux-nav-label">WORKSPACE</div>
+    <button class="lux-nav active" type="button">⌂ <span>Dashboard</span></button>
+    <button class="lux-nav" type="button" id="navOpenStudio">▤ <span>Offer Generator</span></button>
+    <button class="lux-nav" type="button" id="navProjects">⌑ <span>Projects & Units</span></button>
+    <button class="lux-nav" type="button" id="navPlans">▦ <span>Prices & Plans</span></button>
+    <button class="lux-nav" type="button" id="navCutplan">▧ <span>Cut Plan</span></button>
+    <button class="lux-nav" type="button" id="navSaved">▣ <span>Saved Offers</span></button>
+    <button class="lux-nav" type="button" id="navSync">↻ <span>Data Sync</span></button>
+    <div class="lux-side-bottom"><small>PRIVATE ACCESS</small><b>ABDELRAHMAN EL MANSY</b><button id="tajLogout" type="button">تسجيل الخروج</button></div>
    </aside>
-   <div class="taj-dashboard-main">
-    <div class="taj-welcome">PRIVATE REAL ESTATE WORKSPACE</div>
-    <div class="taj-dashboard-hero"><small>TAJ MISR · OWNER ACCESS</small><h2>Welcome Back, Abdelrahman</h2><p>مساحة عملك لإدارة المشروعات والوحدات وإنشاء عروض تاج مصر.</p></div>
-    <div class="taj-dashboard-stats">
-     <div><strong>04</strong><small>Projects</small></div><div><strong>—</strong><small>Available Units</small></div><div><strong>—</strong><small>Saved Offers</small></div><div><strong>5 min</strong><small>Sync Target</small></div>
+   <div class="lux-main">
+    <header class="lux-top"><div><small>TAJ MISR / SALES WORKSPACE</small><h2>لوحة التحكم</h2></div><div class="lux-user"><span class="lux-avatar">A</span><div><b>Abdelrahman</b><small>Senior Property Consultant</small></div></div></header>
+    <section class="lux-hero"><img src="assets/projects/tt2-aerial.jpg" alt="Taj Misr architectural project"><div class="lux-hero-shade"></div><div class="lux-hero-copy"><small>EXCLUSIVE REAL ESTATE PORTFOLIO</small><h1>Welcome Back</h1><p>كل مشروعات تاج مصر وعروضك العقارية في مساحة عمل واحدة.</p><button class="taj-action" id="tajOpenStudio">فتح استوديو العروض <span>←</span></button></div><div class="lux-hero-caption">TAJ MISR <i>·</i> DEVELOPMENTS</div></section>
+    <div class="lux-section-head"><div><small>YOUR WORKSPACE</small><h3>إدارة أعمالك</h3></div><span>PRIVATE SALES PORTAL</span></div>
+    <div class="lux-quick">
+     <button class="lux-card" id="quickOffer"><span>01</span><b>Offer Generator</b><small>إنشاء عرض سعر احترافي</small><i>↗</i></button>
+     <button class="lux-card" id="quickInventory"><span>02</span><b>Projects & Units</b><small>استعراض المشروعات والوحدات</small><i>↗</i></button>
+     <button class="lux-card" id="quickPrices"><span>03</span><b>Prices & Plans</b><small>الأسعار وأنظمة السداد</small><i>↗</i></button>
+     <button class="lux-card" id="quickCutplan"><span>04</span><b>Cut Plan</b><small>مخططات الوحدات</small><i>↗</i></button>
     </div>
-    <h3 style="color:#d6b36c;text-align:right;margin:18px 0 10px">Featured Projects</h3>
-    <div class="taj-projects"><article><b>DE JOYA</b><small>Residential</small></article><article><b>TAJ TOWER 2</b><small>Commercial & Hotel</small></article><article><b>TAJ TOWER 1</b><small>Commercial</small></article><article><b>DE JOYA 4</b><small>Residential</small></article></div>
-    <div class="taj-grid">
-     <div class="taj-tile"><b>Prices & Plans</b><span>الأسعار وأنظمة السداد</span></div>
-     <div class="taj-tile"><b>Projects & Units</b><span>المشروعات والوحدات</span></div>
-     <div class="taj-tile"><b>Offer Generator</b><span>إنشاء عرض احترافي</span></div>
-     <div class="taj-tile"><b>Cut Plan</b><span>مخططات الوحدات</span></div>
-     <div class="taj-tile"><b>Saved Offers</b><span>العروض المحفوظة</span></div>
-     <div class="taj-tile"><b>Data Sync</b><span>مزامنة بيانات الشيت</span></div>
+    <div class="lux-section-head"><div><small>TAJ MISR PORTFOLIO</small><h3>المشروعات</h3></div><span>EXPLORE PROJECTS</span></div>
+    <div class="lux-projects">
+     <button class="lux-project" id="projectDejoya"><img src="assets/projects/dejoya-4-pool.jpg" alt=""><span><b>DE JOYA</b><small>RESIDENTIAL COMMUNITY</small></span></button>
+     <button class="lux-project" id="projectTower2"><img src="assets/projects/taj-tower-2.jpg" alt=""><span><b>TAJ TOWER 2</b><small>COMMERCIAL & HOTEL</small></span></button>
+     <button class="lux-project" id="projectTower1"><img src="assets/projects/taj-tower-1.jpg" alt=""><span><b>TAJ TOWER 1</b><small>COMMERCIAL</small></span></button>
+     <button class="lux-project" id="projectDejoya4"><img src="assets/projects/dejoya-4.jpg" alt=""><span><b>DE JOYA 4</b><small>RESIDENTIAL</small></span></button>
     </div>
-    <button class="taj-action" id="tajOpenStudio">فتح استوديو إنشاء الأوفر</button>
-    <button class="taj-action taj-secondary" id="tajLogout">تسجيل الخروج</button>
+    <footer class="lux-footer">TAJ MISR OFFER STUDIO <span>DESIGNED FOR EXCELLENCE</span></footer>
    </div>
   </div>
  </section>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
- const gate=document.getElementById('tajGate');
- const screens=['tajIntro','tajLogin','tajDashboard'];
+ const gate=document.getElementById('tajGate'),screens=['tajIntro','tajLogin','tajDashboard'];
  function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));}
+ function openStudio(){document.body.classList.add('workspace-open');gate.style.display='none';}
+ function openProject(name){openStudio();const sel=document.getElementById('projectFilter');if(sel){const opt=[...sel.options].find(o=>(o.textContent+' '+o.value).toLowerCase().includes(name));if(opt){sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}}}
  document.getElementById('tajStart').addEventListener('click',()=>show('tajLogin'));
  document.getElementById('tajBack').addEventListener('click',()=>show('tajIntro'));
  document.getElementById('tajLoginForm').addEventListener('submit',e=>{e.preventDefault();show('tajDashboard');});
- document.getElementById('tajOpenStudio').addEventListener('click',()=>{document.body.classList.add('workspace-open');gate.style.display='none';});
+ ['tajOpenStudio','navOpenStudio','navProjects','navPlans','navCutplan','navSaved','navSync','quickOffer','quickInventory','quickPrices','quickCutplan'].forEach(id=>document.getElementById(id).addEventListener('click',openStudio));
+ document.getElementById('projectDejoya').addEventListener('click',()=>openProject('de joya'));
+ document.getElementById('projectTower2').addEventListener('click',()=>openProject('taj tower 2'));
+ document.getElementById('projectTower1').addEventListener('click',()=>openProject('taj tower 1'));
+ document.getElementById('projectDejoya4').addEventListener('click',()=>openProject('de joya 4'));
  document.getElementById('tajLogout').addEventListener('click',()=>{document.body.classList.remove('workspace-open');gate.style.display='flex';show('tajIntro');});
 });
 </script>
@@ -306,13 +342,13 @@ document.addEventListener('DOMContentLoaded',function(){
 
 </main>
 
-<script src="assets/logo.js?v=20261229-56"></script>
-<script src="assets/images.js?v=20261229-56"></script>
-<script src="data/inventory.js?v=20261229-56"></script>
-<script src="data/cutplans.js?v=20261229-56"></script>
-<script src="assets/plans.js?v=20261229-56"></script>
-<script src="assets/plan-match.js?v=20261229-56"></script>
-<script src="assets/pdf.js?v=20261229-56"></script>
-<script src="assets/app.js?v=20261229-56"></script>
+<script src="assets/logo.js?v=20261229-57"></script>
+<script src="assets/images.js?v=20261229-57"></script>
+<script src="data/inventory.js?v=20261229-57"></script>
+<script src="data/cutplans.js?v=20261229-57"></script>
+<script src="assets/plans.js?v=20261229-57"></script>
+<script src="assets/plan-match.js?v=20261229-57"></script>
+<script src="assets/pdf.js?v=20261229-57"></script>
+<script src="assets/app.js?v=20261229-57"></script>
 </body>
 </html>
