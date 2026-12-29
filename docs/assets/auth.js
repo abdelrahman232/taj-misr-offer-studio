@@ -3,118 +3,24 @@
 var APP_URL='https://abdelrahman232.github.io/taj-misr-offer-studio/';
 var SUPABASE_URL='https://inwsvucasolcngqcelpy.supabase.co';
 var SUPABASE_KEY='sb_publishable_0SJcfhb7N6x9bX5ZfmTTTw_PIBc7mMd';
-var gate=document.getElementById('tajAuthGate');
-var form=document.getElementById('tajLoginForm');
-var forgot=document.getElementById('tajForgotPassword');
-var resetForm=document.getElementById('tajNewPasswordForm');
-var registerForm=document.getElementById('tajRegisterForm');
-var showRegister=document.getElementById('tajShowRegister');
-var backLogin=document.getElementById('tajBackToLogin');
-var msg=document.getElementById('tajAuthMessage');
-var btn=document.getElementById('tajLoginButton');
-var bar=document.getElementById('tajUserBar');
-var label=document.getElementById('tajUserLabel');
-var client=null;
-function say(s){if(msg)msg.textContent=s||'';}
-function showApp(user){
- document.body.classList.add('taj-auth-ok');
- if(window.TAJ_PLAY_POST_LOGIN_INTRO) window.TAJ_PLAY_POST_LOGIN_INTRO();
- document.body.classList.remove('taj-auth-pending');
- if(gate)gate.hidden=true;
- if(bar)bar.hidden=false;
- if(label)label.textContent=(user.email||'حساب الموظف');
-}
-function lockApp(){
- window.dispatchEvent(new CustomEvent('taj:logout'));
- document.body.classList.remove('taj-auth-ok');
- document.body.classList.add('taj-auth-pending');
- if(gate)gate.hidden=false;
- if(bar)bar.hidden=true;
-}
-async function verifyProfile(user){
- var result=await client.from('employee_profiles').select('role,is_active').eq('user_id',user.id).maybeSingle();
- if(result.error) throw new Error('تعذر التحقق من صلاحيات الحساب: '+result.error.message);
- if(!result.data) throw new Error('الحساب غير مضاف إلى قائمة موظفي Taj Misr. تواصل مع المدير.');
- if(result.data.is_active===false) throw new Error('هذا الحساب موقوف. تواصل مع المدير.');
- return result.data;
-}
-async function acceptSession(session){
- if(!session||!session.user){lockApp();return;}
- var profile=await verifyProfile(session.user);
- showApp(session.user);
- window.dispatchEvent(new CustomEvent('taj:profile',{detail:{user:session.user,profile:profile}}));
-}
-async function boot(){
- lockApp();
- if(!window.supabase||!window.supabase.createClient){say('تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة بعد قليل.');return;}
- client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- // Preserve recovery sessions returned from the email link; otherwise require explicit sign-in.
- var isRecovery=(window.location.hash||'').indexOf('type=recovery')!==-1;
- if(!isRecovery) await client.auth.signOut();
- lockApp();
- client.auth.onAuthStateChange(function(event,session){
-  if(event==='PASSWORD_RECOVERY'){
-   if(form)form.hidden=true;
-   if(resetForm)resetForm.hidden=false;
-   say('اكتب كلمة المرور الجديدة.');
-   return;
-  }
-  if(event==='SIGNED_OUT'||!session){lockApp();return;}
-  if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'){
-   setTimeout(async function(){try{await acceptSession(session);}catch(e){await client.auth.signOut();say(e.message);}},0);
-  }
- });
-}
-if(forgot)forgot.addEventListener('click',async function(){
- var email=document.getElementById('tajEmail').value.trim();
- if(!email){say('اكتب بريدك الإلكتروني أولاً.');document.getElementById('tajEmail').focus();return;}
- forgot.disabled=true;say('جاري إرسال رابط استعادة كلمة المرور...');
- try{
-  var result=await client.auth.resetPasswordForEmail(email,{redirectTo:APP_URL});
-  if(result.error)throw result.error;
-  say('تم إرسال رابط الاستعادة إلى بريدك. افتح Gmail واضغط على الرابط.');
- }catch(err){say(err.message||'تعذر إرسال رابط الاستعادة.');}
- finally{forgot.disabled=false;}
-});
-if(resetForm)resetForm.addEventListener('submit',async function(e){
- e.preventDefault();var password=document.getElementById('tajNewPassword').value;
- say('جاري حفظ كلمة المرور...');
- try{var result=await client.auth.updateUser({password:password});if(result.error)throw result.error;
-  await client.auth.signOut();if(resetForm)resetForm.hidden=true;if(form)form.hidden=false;
-  history.replaceState(null,'',window.location.pathname);say('تم تغيير كلمة المرور. سجل الدخول بالكلمة الجديدة.');
- }catch(err){say(err.message||'تعذر تغيير كلمة المرور.');}
-});
-if(showRegister)showRegister.addEventListener('click',function(){form.hidden=true;resetForm.hidden=true;registerForm.hidden=false;say('');});
-if(backLogin)backLogin.addEventListener('click',function(){registerForm.hidden=true;resetForm.hidden=true;form.hidden=false;say('');});
-if(registerForm)registerForm.addEventListener('submit',async function(e){
- e.preventDefault();
- var name=document.getElementById('tajRegName').value.trim();
- var email=document.getElementById('tajRegEmail').value.trim();
- var phone=document.getElementById('tajRegPhone').value.trim();
- var job=document.getElementById('tajRegTitle').value.trim();
- var password=document.getElementById('tajRegPassword').value;
- var confirm=document.getElementById('tajRegConfirm').value;
- if(password!==confirm){say('كلمتا المرور غير متطابقتين.');return;}
- var rb=document.getElementById('tajRegisterButton');rb.disabled=true;say('جاري إنشاء طلب الحساب...');
- try{
-  var result=await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:APP_URL,data:{full_name:name,phone:phone,job_title:job,account_type:'employee',approval_status:'pending'}}});
-  if(result.error)throw result.error;
-  registerForm.hidden=true;form.hidden=false;
-  document.getElementById('tajEmail').value=email;
-  say('تم إرسال طلب إنشاء الحساب. راجع بريدك لتأكيده، وسيظل الدخول موقوفًا حتى يضيف المدير حسابك ويوافق عليه.');
- }catch(err){say(err.message||'تعذر إنشاء الحساب.');}
- finally{rb.disabled=false;}
-});
-if(form)form.addEventListener('submit',async function(e){
- e.preventDefault();say('جاري التحقق من الحساب...');btn.disabled=true;
- try{
-  var auth=await client.auth.signInWithPassword({email:document.getElementById('tajEmail').value.trim(),password:document.getElementById('tajPassword').value});
-  if(auth.error)throw auth.error;
-  await acceptSession(auth.data.session);
- }catch(err){say(err.message||'تعذر تسجيل الدخول. راجع البريد وكلمة المرور.');}
- finally{btn.disabled=false;}
-});
-var signOut=document.getElementById('tajSignOut');
-if(signOut)signOut.addEventListener('click',async function(){if(client)await client.auth.signOut();lockApp();});
+var gate=document.getElementById('tajGate'),loginForm=document.getElementById('tajLoginForm'),registerForm=document.getElementById('tajRegisterForm');
+var resetForm=document.getElementById('tajNewPasswordForm'),message=document.getElementById('tajAuthMessage');
+var loginButton=document.getElementById('tajLoginButton'),client=null,profile=null,currentUser=null;
+function say(t){if(message)message.textContent=t||'';}
+function showScreen(id){['tajIntro','tajLogin','tajDashboard'].forEach(function(x){var el=document.getElementById(x);if(el)el.classList.toggle('active',x===id);});}
+function showLogin(){if(gate)gate.style.display='flex';showScreen('tajLogin');}
+function showDashboard(){if(gate)gate.style.display='flex';showScreen('tajDashboard');}
+function lockApp(){document.body.classList.remove('taj-auth-ok','workspace-open');document.body.classList.add('taj-auth-pending');if(gate)gate.style.display='flex';showScreen('tajIntro');var p=document.getElementById('tajAdminPanel');if(p)p.hidden=true;var n=document.getElementById('navEmployees');if(n)n.hidden=true;window.dispatchEvent(new CustomEvent('taj:logout'));}
+function revealApp(user,p){currentUser=user;profile=p;document.body.classList.remove('taj-auth-pending');document.body.classList.add('taj-auth-ok');var admin=p&&p.role==='admin'&&p.is_active===true;var n=document.getElementById('navEmployees');if(n)n.hidden=!admin;var userName=document.querySelector('.lux-user b');if(userName)userName.textContent=p.full_name||user.email||'موظف Taj Misr';var job=document.querySelector('.lux-user small');if(job)job.textContent=p.job_title||({admin:'System Owner',manager:'Manager',sales:'Property Consultant',viewer:'Viewer'}[p.role]||'Taj Misr Staff');showDashboard();window.dispatchEvent(new CustomEvent('taj:profile',{detail:{user:user,profile:p}}));say('');}
+async function verifyProfile(user){var r=await client.from('employee_profiles').select('role,is_active,full_name,job_title,permissions').eq('user_id',user.id).maybeSingle();if(r.error)throw new Error('تعذر التحقق من صلاحيات الحساب: '+r.error.message);if(!r.data)throw new Error('الحساب غير موجود في قائمة موظفي Taj Misr. تواصل مع المدير.');if(r.data.is_active!==true)throw new Error('طلبك وصل بنجاح، لكن الحساب لم يتم تفعيله بعد. تواصل مع المدير.');return r.data;}
+async function acceptSession(session){if(!session||!session.user){lockApp();return;}try{var p=await verifyProfile(session.user);revealApp(session.user,p);}catch(e){await client.auth.signOut();showLogin();say(e.message);}}
+async function boot(){lockApp();if(!window.supabase||!window.supabase.createClient){showLogin();say('تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.');return;}client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});client.auth.onAuthStateChange(function(event,session){if(event==='PASSWORD_RECOVERY'){showLogin();if(loginForm)loginForm.hidden=true;if(resetForm)resetForm.hidden=false;say('اكتب كلمة المرور الجديدة.');return;}if(event==='SIGNED_OUT'||!session){lockApp();return;}if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED'){setTimeout(function(){acceptSession(session);},0);}});var sessionResult=await client.auth.getSession();if(sessionResult.error){showLogin();say(sessionResult.error.message);return;}if(sessionResult.data.session){await acceptSession(sessionResult.data.session);}else if((window.location.hash||'').indexOf('type=recovery')!==-1){showLogin();if(loginForm)loginForm.hidden=true;if(resetForm)resetForm.hidden=false;say('اكتب كلمة المرور الجديدة.');}}
+if(loginForm)loginForm.addEventListener('submit',async function(e){e.preventDefault();var email=document.getElementById('tajEmail').value.trim(),password=document.getElementById('tajPassword').value;loginButton.disabled=true;say('جاري التحقق من الحساب...');try{var r=await client.auth.signInWithPassword({email:email,password:password});if(r.error)throw r.error;await acceptSession(r.data.session);}catch(err){say(err.message||'تعذر تسجيل الدخول.');}finally{loginButton.disabled=false;}});
+var forgot=document.getElementById('tajForgotPassword');if(forgot)forgot.addEventListener('click',async function(){var email=document.getElementById('tajEmail').value.trim();if(!email){say('اكتب بريدك الإلكتروني أولاً.');document.getElementById('tajEmail').focus();return;}forgot.disabled=true;say('جاري إرسال رابط استعادة كلمة المرور...');try{var r=await client.auth.resetPasswordForEmail(email,{redirectTo:APP_URL});if(r.error)throw r.error;say('تم إرسال رابط الاستعادة إلى بريدك الإلكتروني.');}catch(err){say(err.message||'تعذر إرسال رابط الاستعادة.');}finally{forgot.disabled=false;}});
+var newPass=document.getElementById('tajNewPassword');if(resetForm)resetForm.addEventListener('submit',async function(e){e.preventDefault();try{var r=await client.auth.updateUser({password:newPass.value});if(r.error)throw r.error;await client.auth.signOut();resetForm.hidden=true;loginForm.hidden=false;history.replaceState(null,'',window.location.pathname);say('تم تغيير كلمة المرور. سجل الدخول من جديد.');}catch(err){say(err.message||'تعذر تغيير كلمة المرور.');}});
+var showReg=document.getElementById('tajShowRegister'),back=document.getElementById('tajBackToLogin');if(showReg)showReg.addEventListener('click',function(){loginForm.hidden=true;if(resetForm)resetForm.hidden=true;registerForm.hidden=false;say('املأ بياناتك لإرسال طلب إنشاء حساب موظف.');});if(back)back.addEventListener('click',function(){registerForm.hidden=true;loginForm.hidden=false;say('');});
+if(registerForm)registerForm.addEventListener('submit',async function(e){e.preventDefault();var name=document.getElementById('tajRegName').value.trim(),email=document.getElementById('tajRegEmail').value.trim(),phone=document.getElementById('tajRegPhone').value.trim(),job=document.getElementById('tajRegTitle').value.trim(),password=document.getElementById('tajRegPassword').value,confirm=document.getElementById('tajRegConfirm').value;if(password.length<8){say('كلمة المرور لازم تكون 8 أحرف على الأقل.');return;}if(password!==confirm){say('كلمتا المرور غير متطابقتين.');return;}var b=document.getElementById('tajRegisterButton');b.disabled=true;say('جاري إرسال طلب التسجيل...');try{var r=await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:APP_URL,data:{full_name:name,phone:phone,job_title:job,account_type:'employee'}}});if(r.error)throw r.error;if(r.data.session)await client.auth.signOut();registerForm.hidden=true;loginForm.hidden=false;document.getElementById('tajEmail').value=email;say('تم استلام طلبك. راجع بريدك لتأكيد الحساب، وسيظل الدخول غير متاح حتى موافقة المدير وتفعيل الحساب.');}catch(err){say(err.message||'تعذر إرسال طلب التسجيل.');}finally{b.disabled=false;}});
+var signOut=document.getElementById('tajLogout');if(signOut)signOut.addEventListener('click',async function(){if(client)await client.auth.signOut();lockApp();});
+window.TAJ_AUTH={signOut:async function(){if(client)await client.auth.signOut();lockApp();},getProfile:function(){return profile;},getUser:function(){return currentUser;}};
 boot();
 })();
