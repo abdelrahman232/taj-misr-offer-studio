@@ -251,6 +251,8 @@ document.addEventListener('DOMContentLoaded',function(){
 .lux-logout{display:none;align-items:center;gap:6px;border:1px solid #806638;background:rgba(7,8,10,.9);color:#e5cf9d;padding:8px 12px;border-radius:3px;font-size:12px;cursor:pointer;margin-inline-start:auto;flex:none}
 .lux-logout:hover{background:#211a0e;border-color:#d0ae62}
 @media(max-width:850px){.lux-logout{display:inline-flex}.lux-top{gap:10px}}
+/* signed-in: top-align the gate so the dashboard top bar is never clipped */
+body.taj-auth-ok #tajGate{align-items:flex-start}
 </style>
 </head>
 <body>
