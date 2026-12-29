@@ -4,6 +4,7 @@
 -- Safe to run again: every step checks before it changes anything.
 -- It never removes or deactivates an administrator account.
 -- Version 2: adds the approval state and the accounts the admin creates.
+-- Version 3: removes the old duplicate sign-up trigger that broke registration.
 -- =====================================================================
 
 -- 1) employee profiles table (created only if it does not exist yet)
@@ -106,6 +107,25 @@ begin
   return new;
 end;
 $$;
+
+-- 7b) remove any older sign-up trigger left on auth.users: a legacy one
+--     wrote an invalid role and made every new sign-up fail.
+do $$
+declare r record;
+begin
+  for r in
+    select t.tgname
+      from pg_trigger t
+      join pg_class c on c.oid = t.tgrelid
+      join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'auth' and c.relname = 'users'
+       and not t.tgisinternal
+       and t.tgname <> 'taj_create_employee_profile'
+  loop
+    execute format('drop trigger if exists %I on auth.users', r.tgname);
+    raise notice 'removed old sign-up trigger: %', r.tgname;
+  end loop;
+end $$;
 
 drop trigger if exists taj_create_employee_profile on auth.users;
 create trigger taj_create_employee_profile
