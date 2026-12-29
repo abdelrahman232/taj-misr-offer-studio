@@ -12,6 +12,41 @@
 body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
 #tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
 #tajGate *{box-sizing:border-box}
+#tajGate{background:#070707;isolation:isolate}
+#tajGate:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(110deg,rgba(0,0,0,.92),rgba(0,0,0,.45)),radial-gradient(ellipse at 72% 35%,#72501e 0%,#1c1710 28%,#080808 72%);animation:cinemaDrift 18s ease-in-out infinite alternate}
+#tajGate:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 4px),linear-gradient(90deg,transparent 0 49.8%,rgba(210,174,103,.08) 50%,transparent 50.2%);opacity:.45}
+@keyframes cinemaDrift{from{transform:scale(1);filter:brightness(.72)}to{transform:scale(1.09);filter:brightness(1.12)}}
+.taj-screen{border-radius:3px;border-color:rgba(202,164,91,.55);background:linear-gradient(145deg,rgba(15,14,12,.88),rgba(5,5,5,.96));backdrop-filter:blur(12px);animation:screenReveal .8s ease both}
+@keyframes screenReveal{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.taj-mark{width:102px;height:102px;border-radius:2px;border-color:#b99550;font-size:48px;position:relative}
+.taj-mark:after{content:"";position:absolute;inset:8px;border:1px solid rgba(201,163,90,.35)}
+#tajIntro h1{font-size:clamp(48px,8vw,92px);letter-spacing:.16em;text-shadow:0 8px 35px #000}
+#tajIntro h2{font:clamp(20px,3vw,30px) Georgia,serif;letter-spacing:.34em;text-transform:uppercase;color:#c9a35a}
+#tajIntro .taj-sub{max-width:560px}
+#tajIntro .taj-action{margin-top:8px}
+.taj-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.taj-tile{position:relative;overflow:hidden;text-align:right;min-height:125px;border-radius:3px;background:linear-gradient(145deg,#1b1811,#0d0c0a);transition:.25s}
+.taj-tile:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:#c9a35a;opacity:.7}
+.taj-tile:hover{transform:translateY(-3px);border-color:#c9a35a;background:#211a0e}
+.taj-dashboard-layout{width:100%;display:grid;grid-template-columns:210px 1fr;gap:22px;text-align:right}
+.taj-dashboard-side{border-left:1px solid #5b4828;padding-left:16px;display:flex;flex-direction:column;gap:10px}
+.taj-dashboard-side b{color:#d6b36c;letter-spacing:.16em;font:18px Georgia,serif;margin:8px 0 18px}
+.taj-dashboard-side span{padding:11px 12px;border:1px solid #302719;color:#d6c8aa;font-size:13px}
+.taj-dashboard-main{text-align:right}
+.taj-dashboard-hero{padding:24px;border:1px solid #594729;background:linear-gradient(105deg,#21190d,#0b0b0a 70%);margin-bottom:16px}
+.taj-dashboard-hero small{color:#c9a35a;letter-spacing:.2em}
+.taj-dashboard-hero h2{font:32px Georgia,serif;margin:8px 0}
+.taj-dashboard-hero p{color:#b9aa8d;font-size:13px}
+.taj-dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.taj-dashboard-stats div{padding:14px;border:1px solid #44351f;background:#11100e}
+.taj-dashboard-stats strong{display:block;color:#e9c77d;font:24px Georgia,serif}
+.taj-dashboard-stats small{color:#a99a7b;font-size:11px}
+.taj-projects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.taj-projects article{padding:15px 10px;border:1px solid #49391f;background:#15120d}
+.taj-projects b{display:block;color:#e7c77e;font-size:13px}
+.taj-projects small{color:#9f9279;font-size:10px}
+@media(max-width:760px){.taj-dashboard-layout{grid-template-columns:1fr}.taj-dashboard-side{display:none}.taj-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-projects{grid-template-columns:repeat(2,minmax(0,1fr))}.taj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#tajGate:before,.taj-screen{animation:none}}
 .taj-screen{width:min(1050px,100%);min-height:min(680px,calc(100vh - 56px));border:1px solid #9d7b36;border-radius:28px;background:linear-gradient(145deg,rgba(25,23,18,.96),rgba(8,8,8,.98));box-shadow:0 28px 90px #000a;padding:clamp(26px,5vw,64px);display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .taj-screen.active{display:flex}
 .taj-mark{width:86px;height:86px;border:1px solid #c9a65a;border-radius:50%;display:grid;place-items:center;color:#d8b66a;font-family:Georgia,serif;font-size:42px;margin-bottom:22px;box-shadow:0 0 35px #c49a3b22}
@@ -51,18 +86,30 @@ body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!imp
   <div class="taj-note">تنبيه: شاشة الدخول هنا واجهة تجريبية على GitHub Pages وليست تحققًا آمنًا من الحساب. لا تستخدم كلمة مرور حقيقية أو حساسة فيها.</div>
  </section>
  <section class="taj-screen" id="tajDashboard">
-  <div class="taj-mark">T</div><div class="taj-welcome">WELCOME TO TAJ MISR</div><h2>لوحة التحكم الرئيسية</h2>
-  <p class="taj-sub">أهلاً بك في مساحة العمل. اختر القسم الذي تريد البدء منه.</p>
-  <div class="taj-grid">
-   <div class="taj-tile"><b>لوحة التحكم</b><span>نظرة عامة على مساحة العمل</span></div>
-   <div class="taj-tile"><b>الأسعار وخطط السداد</b><span>Prices & Plans</span></div>
-   <div class="taj-tile"><b>المشروعات والوحدات</b><span>Projects & Units</span></div>
-   <div class="taj-tile"><b>إنشاء عرض</b><span>Offer Generator</span></div>
-   <div class="taj-tile"><b>الـ Cut Plans</b><span>مخططات الوحدات</span></div>
-   <div class="taj-tile"><b>العروض المحفوظة</b><span>Saved Offers</span></div>
+  <div class="taj-dashboard-layout">
+   <aside class="taj-dashboard-side">
+    <b>TAJ MISR</b><span>◈ &nbsp; Dashboard</span><span>▦ &nbsp; Prices & Plans</span><span>⌂ &nbsp; Projects & Units</span><span>＋ &nbsp; Offer Generator</span><span>▧ &nbsp; Cut Plan</span><span>▤ &nbsp; Saved Offers</span><span>↻ &nbsp; Data Sync</span><span>♙ &nbsp; Admin Control</span>
+   </aside>
+   <div class="taj-dashboard-main">
+    <div class="taj-welcome">PRIVATE REAL ESTATE WORKSPACE</div>
+    <div class="taj-dashboard-hero"><small>TAJ MISR · OWNER ACCESS</small><h2>Welcome Back, Abdelrahman</h2><p>مساحة عملك لإدارة المشروعات والوحدات وإنشاء عروض تاج مصر.</p></div>
+    <div class="taj-dashboard-stats">
+     <div><strong>04</strong><small>Projects</small></div><div><strong>—</strong><small>Available Units</small></div><div><strong>—</strong><small>Saved Offers</small></div><div><strong>5 min</strong><small>Sync Target</small></div>
+    </div>
+    <h3 style="color:#d6b36c;text-align:right;margin:18px 0 10px">Featured Projects</h3>
+    <div class="taj-projects"><article><b>DE JOYA</b><small>Residential</small></article><article><b>TAJ TOWER 2</b><small>Commercial & Hotel</small></article><article><b>TAJ TOWER 1</b><small>Commercial</small></article><article><b>DE JOYA 4</b><small>Residential</small></article></div>
+    <div class="taj-grid">
+     <div class="taj-tile"><b>Prices & Plans</b><span>الأسعار وأنظمة السداد</span></div>
+     <div class="taj-tile"><b>Projects & Units</b><span>المشروعات والوحدات</span></div>
+     <div class="taj-tile"><b>Offer Generator</b><span>إنشاء عرض احترافي</span></div>
+     <div class="taj-tile"><b>Cut Plan</b><span>مخططات الوحدات</span></div>
+     <div class="taj-tile"><b>Saved Offers</b><span>العروض المحفوظة</span></div>
+     <div class="taj-tile"><b>Data Sync</b><span>مزامنة بيانات الشيت</span></div>
+    </div>
+    <button class="taj-action" id="tajOpenStudio">فتح استوديو إنشاء الأوفر</button>
+    <button class="taj-action taj-secondary" id="tajLogout">تسجيل الخروج</button>
+   </div>
   </div>
-  <button class="taj-action" id="tajOpenStudio">فتح استوديو إنشاء الأوفر</button>
-  <button class="taj-action taj-secondary" id="tajLogout">تسجيل الخروج</button>
  </section>
 </div>
 <script>
