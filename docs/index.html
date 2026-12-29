@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو العروض · تاج مصر</title>
-<link rel="stylesheet" href="assets/app.css?v=20261229-63">
-<link rel="stylesheet" href="assets/skins.css?v=20261229-63">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-63">
-  <meta name="build" content="20261229-63">
-  <script>window.OFFER_BUILD="20261229-63";</script>
+<link rel="stylesheet" href="assets/app.css?v=20261229-64">
+<link rel="stylesheet" href="assets/skins.css?v=20261229-64">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-64">
+  <meta name="build" content="20261229-64">
+  <script>window.OFFER_BUILD="20261229-64";</script>
 <style>
 body:not(.workspace-open)>header,body:not(.workspace-open)>main{display:none!important}
 #tajGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4b3a18 0%,#17140e 42%,#090909 100%);color:#f7f0df;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:28px}
@@ -119,6 +119,13 @@ body.workspace-open #workspaceDock{display:flex}
 #tajIntro>.taj-note{opacity:0;animation:introEntryReveal 1s ease 9.5s forwards}
 @keyframes introEntryReveal{to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#tajStart,#tajIntro>.taj-note{animation:none;opacity:1;transform:none}}
+
+
+/* 3D Taj Misr sidebar identity: original logo with embossed gold depth */
+.lux-logo{position:relative;isolation:isolate;padding:14px 8px 26px}
+.lux-logo img{width:164px;max-height:92px;object-fit:contain;transform:perspective(700px) rotateY(-7deg) translateZ(8px);filter:drop-shadow(1px 1px 0 #6e4d1d) drop-shadow(2px 3px 0 #4d3515) drop-shadow(0 7px 5px #000) drop-shadow(0 0 15px rgba(218,177,92,.34));transition:transform .35s ease,filter .35s ease}
+.lux-logo:hover img{transform:perspective(700px) rotateY(0) translateY(-2px) scale(1.035);filter:drop-shadow(1px 1px 0 #8a6429) drop-shadow(2px 4px 0 #4d3515) drop-shadow(0 9px 8px #000) drop-shadow(0 0 22px rgba(218,177,92,.48))}
+.lux-logo:after{content:"";position:absolute;z-index:-1;top:7px;left:15%;right:15%;height:90px;background:radial-gradient(ellipse,rgba(205,163,82,.18),transparent 72%);pointer-events:none}
 
 </style>
 <div id="tajGate" aria-live="polite">
@@ -424,6 +431,6 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="assets/pdf.js?v=20261229-60"></script>
 <script src="assets/app.js?v=20261229-60"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/admin.js?v=20261229-63"></script>
-<script src="assets/auth.js?v=20261229-63"></script>\n</body>
+<script src="assets/admin.js?v=20261229-64"></script>
+<script src="assets/auth.js?v=20261229-64"></script>\n</body>
 </html>
