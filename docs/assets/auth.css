@@ -90,3 +90,53 @@ body.taj-auth-pending .topbar,body.taj-auth-pending .layout{visibility:hidden}
 @keyframes tajWelcomeIn{from{opacity:0;filter:blur(12px);transform:translateY(18px) scale(.96)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
 @keyframes tajWelcomePulse{0%,100%{transform:scale(.96);opacity:.5}50%{transform:scale(1.04);opacity:1}}
 @media(prefers-reduced-motion:reduce){.taj-post-login-intro *{animation-duration:.01ms!important}}
+
+
+/* Login refresh: Cairo luxury-residence scene, centered glass-black gold panel */
+#tajGate:before{
+ background:
+ linear-gradient(90deg,rgba(2,5,10,.30),rgba(2,5,10,.18) 42%,rgba(2,5,10,.42)),
+ linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.08) 48%,rgba(0,0,0,.32)),
+ url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=88");
+ background-size:cover;background-position:center 52%;
+ animation:loginSceneDrift 24s ease-in-out infinite alternate;
+}
+#tajGate:after{
+ background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 18%,transparent 82%,rgba(0,0,0,.18)),
+ radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.48) 100%);
+ opacity:1;
+}
+#tajLogin.active{
+ width:min(690px,calc(100% - 28px));min-height:0;max-height:calc(100vh - 34px);
+ overflow-y:auto;padding:26px clamp(24px,5vw,54px) 28px;
+ border:1px solid rgba(218,178,103,.86);border-radius:22px;
+ background:linear-gradient(145deg,rgba(8,12,18,.94),rgba(5,7,10,.96));
+ box-shadow:0 26px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,225,166,.16),0 0 34px rgba(205,160,79,.12);
+ backdrop-filter:blur(16px);gap:0;
+}
+#tajLogin .taj-mark{width:116px;height:116px;border:0;border-radius:0;margin:0 auto 8px;box-shadow:none}
+#tajLogin .taj-mark:after{display:none}
+#tajLogin .taj-mark img{width:100%!important;height:100%!important;max-height:110px;filter:drop-shadow(0 5px 16px rgba(0,0,0,.7)) drop-shadow(0 0 12px rgba(220,177,94,.28))}
+#tajLogin .taj-kicker{font:10px Arial,sans-serif;letter-spacing:.34em;color:#d5b36e;margin:0 0 5px}
+#tajLogin h2{font-size:clamp(27px,4vw,38px);font-weight:700;color:#eac982;margin:7px 0 2px}
+#tajLogin .taj-sub{font-size:13px;color:#e0d8c9;margin:0 auto 14px;max-width:560px}
+#tajLogin .taj-form{width:min(100%,520px);gap:9px;margin-top:12px}
+#tajLogin .taj-form label{margin:2px 0 0;color:#d9c9a8;font-size:12px}
+#tajLogin .taj-form input{padding:14px 16px;border:1px solid rgba(183,145,83,.72);border-radius:10px;background:rgba(14,17,21,.9);color:#fff;font-size:15px;box-shadow:inset 0 1px 8px #0008}
+#tajLogin .taj-form input:focus{border-color:#f0ca7a;box-shadow:0 0 0 3px rgba(225,181,94,.13),0 0 18px rgba(225,181,94,.08)}
+#tajLogin #tajLoginButton{width:100%;margin-top:8px;border:1px solid #f4d38f;border-radius:9px;background:linear-gradient(105deg,#b8863e,#f2d18b 48%,#b88943);color:#171109;font-size:16px;box-shadow:0 7px 22px rgba(0,0,0,.35);letter-spacing:0}
+#tajLogin .taj-text-button{color:#e3bd70;margin-top:12px;font-size:12px}
+#tajLogin .taj-auth-divider{width:min(100%,520px);margin:14px auto 0;color:#e0c58e}
+#tajLogin .taj-auth-divider:before,#tajLogin .taj-auth-divider:after{background:linear-gradient(90deg,transparent,#9d7942)}
+#tajLogin #tajShowRegister{width:min(100%,520px);margin-top:9px;border:1px solid #d2a85e;border-radius:9px;padding:12px 20px;color:#edcc83;background:rgba(7,9,12,.58)}
+#tajLogin .taj-register-form{max-height:38vh;margin-top:12px;padding:12px 14px;border:1px solid rgba(190,151,83,.35);border-radius:12px;background:rgba(0,0,0,.22)}
+#tajLogin .taj-register-form h3{color:#eac982}
+@keyframes loginSceneDrift{from{transform:scale(1);filter:brightness(.78)}to{transform:scale(1.07);filter:brightness(.95)}}
+@media(max-width:600px){
+ #tajGate{padding:10px}
+ #tajLogin.active{width:100%;max-height:calc(100vh - 20px);padding:20px 18px;border-radius:16px}
+ #tajLogin .taj-mark{width:92px;height:92px}
+ #tajLogin .taj-sub{font-size:12px}
+ #tajLogin .taj-form input{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){#tajGate:before{animation:none}}
