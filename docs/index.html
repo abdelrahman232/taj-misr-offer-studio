@@ -273,6 +273,16 @@ document.addEventListener('DOMContentLoaded',function(){
 .taj-admin-actions button[data-action="decline"]{border-color:#986b5d;color:#e7b7a6}
 @media(max-width:850px){.taj-admin-create-grid{grid-template-columns:1fr 1fr}.taj-admin-invites li{grid-template-columns:1fr 1fr;row-gap:6px}}
 @media(max-width:520px){.taj-admin-create-grid{grid-template-columns:1fr}}
+@media(max-width:720px){
+ .taj-admin-table{min-width:0}
+ .taj-admin-table thead{display:none}
+ .taj-admin-table tbody tr{display:block;padding:12px 6px;border-bottom:1px solid rgba(201,166,106,.16)}
+ .taj-admin-table tbody tr:last-child{border-bottom:0}
+ .taj-admin-table tbody td{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;padding:6px 8px}
+ .taj-admin-table tbody td:before{content:attr(data-label);color:#a99b84;font-size:11px;flex:none}
+ .taj-admin-table tbody td .taj-admin-actions{justify-content:flex-start;flex-wrap:wrap}
+ .taj-admin-table tbody td select{max-width:none}
+}
 /* signed-in: top-align the gate so the dashboard top bar is never clipped */
 body.taj-auth-ok #tajGate{align-items:flex-start}
 </style>
@@ -495,7 +505,7 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 <script src="assets/pdf.js?v=20261229-60"></script>
 <script src="assets/app.js?v=20261229-60"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/admin.js?v=20261229-70"></script>
+<script src="assets/admin.js?v=20261229-71"></script>
 <script src="assets/auth.js?v=20261229-69"></script>\n</body>
 </html>
 
