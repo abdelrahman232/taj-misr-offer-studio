@@ -6,6 +6,7 @@
 <title>استوديو العروض · تاج مصر</title>
 <link rel="stylesheet" href="assets/app.css?v=20261229-65">
 <link rel="stylesheet" href="assets/skins.css?v=20261229-65">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-65">
+<link rel="stylesheet" href="assets/login.css?v=20261229-1">
   <meta name="build" content="20261229-65">
   <script>window.OFFER_BUILD="20261229-65";</script>
 <style>
@@ -140,7 +141,9 @@ body.workspace-open #workspaceDock{display:flex}
   <div class="taj-note">TAJ MISR · PRIVATE SALES WORKSPACE</div>
  </section>
  <section class="taj-screen" id="tajLogin">
-  <div class="taj-mark"><img src="assets/logo.jpg" alt="Taj Misr" style="width:64px;height:64px;object-fit:contain"></div>
+  <div class="login-hero" aria-hidden="true"></div>
+  <div class="taj-mark"><img src="assets/logo-gold.png" alt="Taj Misr" style="width:170px;height:auto;object-fit:contain"></div>
+  <div class="login-card">
   <div class="taj-kicker">PRIVATE SALES WORKSPACE</div>
   <h2>تسجيل الدخول</h2>
   <p class="taj-sub">سجّل الدخول بحساب الموظف المعتمد من إدارة تاج مصر.</p>
@@ -167,6 +170,7 @@ body.workspace-open #workspaceDock{display:flex}
    <button class="taj-action" id="tajRegisterButton" type="submit">إرسال طلب التسجيل</button>
    <button class="taj-action taj-secondary" id="tajBackToLogin" type="button">العودة لتسجيل الدخول</button>
   </form>
+  </div>
   <p id="tajAuthMessage" class="taj-auth-message" aria-live="polite"></p>
   <button class="taj-action taj-secondary" id="tajBack" type="button">رجوع للمقدمة</button>
   <div class="taj-note">طلبات التسجيل لا تفتح التطبيق تلقائيًا؛ يلزم تأكيد البريد وموافقة المدير وتفعيل الحساب.</div>
@@ -434,4 +438,5 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="assets/admin.js?v=20261229-65"></script>
 <script src="assets/auth.js?v=20261229-68"></script>\n</body>
 </html>
+
 
