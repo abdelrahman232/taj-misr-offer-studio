@@ -53,12 +53,12 @@ function render(){
       if(x.is_active!==true && x.approval==='approved'){acts.push('<button data-action="activate" data-id="'+esc(x.user_id)+'">تفعيل</button>');}
       acts.push('<button data-action="save-role" data-id="'+esc(x.user_id)+'">حفظ الصلاحية</button>');
     }
-    return '<tr><td><strong>'+esc(x.full_name||'موظف Taj Misr')+'</strong></td>'+
-      '<td dir="ltr">'+esc(x.email)+'</td>'+
-      '<td>'+esc(x.job_title||'—')+'</td>'+
-      '<td>'+roleCell+'</td>'+
-      '<td><span class="taj-admin-status '+st.cls+'">'+st.text+'</span></td>'+
-      '<td><div class="taj-admin-actions">'+acts.join('')+'</div></td></tr>';
+    return '<tr><td data-label="الموظف"><strong>'+esc(x.full_name||'موظف Taj Misr')+'</strong></td>'+
+      '<td data-label="البريد" dir="ltr">'+esc(x.email)+'</td>'+
+      '<td data-label="المسمى">'+esc(x.job_title||'—')+'</td>'+
+      '<td data-label="الصلاحية">'+roleCell+'</td>'+
+      '<td data-label="الحالة"><span class="taj-admin-status '+st.cls+'">'+st.text+'</span></td>'+
+      '<td data-label="الإجراء"><div class="taj-admin-actions">'+acts.join('')+'</div></td></tr>';
   }).join('');
 }
 function renderInvites(list){
