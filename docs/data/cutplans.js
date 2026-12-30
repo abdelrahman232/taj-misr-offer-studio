@@ -3286,7 +3286,8 @@ window.TAJ_CUTPLANS = {
    "name": "Taj Tower 2 · Admin",
    "source": "Floor 7 - 39.pdf - developer plate, 7th to 39th low-rise floor plan",
    "matchOn": [
-    "floorBand"
+    "floorBand",
+    "unitCode"
    ],
    "bands": [
     {
@@ -3309,7 +3310,32 @@ window.TAJ_CUTPLANS = {
      ]
     }
    ],
-   "plans": [],
+   "plans": [
+    {
+     "id": "tt2-admin-21-14",
+     "img": "tt2-admin-lowrise",
+     "floor": "21",
+     "label": "office 14",
+     "area": 65,
+     "file": "assets/plans/tt2-admin-lowrise.js",
+     "units": [
+      "T2/21-14 ( 50% )",
+      "T2/21-14"
+     ],
+     "pos": {
+      "T2/21-14 ( 50% )": [
+       0.2004,
+       0.4918
+      ],
+      "T2/21-14": [
+       0.2004,
+       0.4918
+      ]
+     },
+     "crop": true,
+     "kb": 515
+    }
+   ],
    "masterPlan": {
     "img": "tt2-map",
     "plain": true,

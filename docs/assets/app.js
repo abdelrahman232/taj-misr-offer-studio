@@ -1690,7 +1690,8 @@
     var plans = planList();
     if (!plans.length) return null;
 
-    var planPages = [];
+    var bandPages = [];
+    var matchPages = [];
     var matches = (window.PlanMatch ? PlanMatch.forUnit(p.id, u) : []);
     var bands = (window.PlanMatch ? PlanMatch.bandFor(p.id, u) : []);
     for (var bi = 0; bi < bands.length; bi++) {
@@ -1700,7 +1701,7 @@
       var basset = imageAsset(buri);
       var bpos = getPos(p, u);
       var bmarked = !!(bpos && bpos.plan === bd.id);
-      planPages.push({
+      bandPages.push({
         bytes: basset.bytes, w: basset.w, h: basset.h,
         heading: bd.heading || 'FLOOR PLATE',
         title: bd.title || '',
@@ -1717,7 +1718,7 @@
       var mpos = (m.pos && m.pos[u.code]) || null;
       /* خطة مكتوب عليها crop:false بتتعرض كاملة مع علامة على الدكان نفسه — أطول من إنها تتقص */
       var cropMode = !!(mpos && m.crop !== false);
-      planPages.push({
+      matchPages.push({
         bytes: asset.bytes, w: asset.w, h: asset.h,
         pos: cropMode ? mpos : null,
         mark: (!cropMode && mpos) ? { x: mpos[0], y: mpos[1], code: u.code } : null,
@@ -1725,8 +1726,7 @@
         title: m.floor + ' Floor Plan · ' + (m.label || ''),
         mirror: false,   /* الفليب الكامل بيقلب نص الورقة كمان — بيتقص على الرسم بس بعدين */
         caption: cropMode
-          ? 'The drawing is cropped to this unit\'s own shop on the developer\'s ' + (m.label || '') + ' ' +
-            m.floor + ' sheet, shown as supplied. The locator shows where the crop sits on the whole sheet.'
+          ? 'Unit plan, shown as supplied.'
           : ((!cropMode && mpos)
               ? 'The developer\'s whole ' + m.floor + ' floor plate, shown as supplied. ' +
                 'The gold ring is this offer\'s shop' + (state.showCode ? ', tagged with its code.' : '.')
@@ -1744,10 +1744,12 @@
       });
       /* ملاحظة الخطة: بتتضاف على التعليق زي ما هي — بتقول المطابقة على إيه بالظبط */
       if (m.note) {
-        var pg = planPages[planPages.length - 1];
+        var pg = matchPages[matchPages.length - 1];
         pg.caption = ((pg.caption || '') + ' ' + m.note).trim();
       }
     }
+
+    var planPages = matchPages.concat(bandPages);
 
     /* خريطة المشروع اللي اتضافت من الإعدادات: صفحة خطة + علامة الوحدة */
     if (!planPages.length || planPages.every(function (pg) { return !pg.mark; })) {

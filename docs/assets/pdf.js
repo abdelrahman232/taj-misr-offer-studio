@@ -976,7 +976,7 @@ var OfferPDF = (function () {
       if (p._crop) {
         var lw3 = 236;
         var lx3 = RIGHT - lw3, ly3 = Math.min(pfy + 74, 786 - lh3 - 18);
-        d.text('WHERE THIS CROP SITS ON THE SHEET', lx3, ly3 - 12, { font: 'F1', size: 6.2, color: C.gray });
+        d.text('WHERE THIS UNIT SITS ON THE SHEET', lx3, ly3 - 12, { font: 'F1', size: 6.2, color: C.gray });
         d.panel(lx3, ly3, lw3, lh3);
         d.image('Plan' + i, lx3, ly3, lw3, lh3);
         d.rect(lx3 + p._crop.sx * lw3, ly3 + p._crop.sy * lh3,
