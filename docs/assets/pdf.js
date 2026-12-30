@@ -423,6 +423,11 @@ var OfferPDF = (function () {
     if (unit.design) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.design;
     if (unit.coShare) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.coShare + '% co-share';
 
+    /* اللابل المطبوع: من غير أي لاحقة سهم زي ( 50% ) */
+    function offerCode(u) {
+      return String((u && u.code) || '').replace(/\s*\(\s*\d+\s*%\s*\)\s*$/, '').trim();
+    }
+
     /* ================= صفحة 1 ================= */
     if (DARK) {
       /* صفحة 1 على لغة الريفيرنس: اسم المشروع فوق شمال، المطوّر فوق يمين،
@@ -437,9 +442,9 @@ var OfferPDF = (function () {
       /* ---- عنوان الوحدة: مش بيكرر اللي في سطر المشروع فوق ---- */
       var head1 = [];
       var pname = String(project.name || '').toLowerCase();
-      if (unit.type && pname.indexOf(String(unit.type).toLowerCase()) < 0) head1.push(titleCase(unit.type));
+      if (unit.cs) head1.push('Co-Share');
+      else if (unit.type && pname.indexOf(String(unit.type).toLowerCase()) < 0) head1.push(titleCase(unit.type));
       if (unit.design) head1.push(unit.design);
-      if (unit.coShare) head1.push(unit.coShare + '% co-share');
       var head2 = [];
       if (unit.area) head2.push(fmtMoney(unit.area) + ' m²');
       var floorTxt = (unit.floor || unit.zone) ? String(unit.floor || unit.zone)
@@ -457,15 +462,13 @@ var OfferPDF = (function () {
 
       /* ---- سطر البيانات: 5 خانات زي الريفيرنس ---- */
       var fy = ty1 + 36;
-      var fx = [M, M + 104, M + 196, M + 268, M + 386];
-      var flabels = ['UNIT', 'FLOOR', 'GROSS AREA', 'VIEW', 'STATUS'];
-      var fvals = [
-        showCode ? unit.code : '—',
-        (unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—'),
-        unit.area ? fmtMoney(unit.area) + ' m²' : '—',
-        unit.view || '—',
-        unit.status || '—'
-      ];
+      var fx = showCode ? [M, M + 104, M + 196, M + 268] : [M, M + 120, M + 232];
+      var flabels = [], fvals = [];
+      if (showCode) { flabels.push('UNIT'); fvals.push(offerCode(unit)); }
+      flabels.push('FLOOR', 'GROSS AREA', 'VIEW');
+      fvals.push((unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—'),
+                 unit.area ? fmtMoney(unit.area) + ' m²' : '—',
+                 unit.view || '—');
       for (var fi = 0; fi < flabels.length; fi++) {
         d.text(flabels[fi], fx[fi], fy, { font: 'F1', size: 6.2, color: C.gray });
         var vs = 9.2;
@@ -957,15 +960,13 @@ var OfferPDF = (function () {
       /* بيانات الوحدة تحت الرسم، زي بلوك الحقائق في صفحة الماستر بلان بالريفيرنس */
       var pfy = capY + 18;
       d.line(M, pfy, RIGHT, pfy, { color: DARK ? C.softgold : C.rule, width: 0.5 });
-      var pfx = [M, M + 104, M + 196, M + 268, M + 386];
-      var pfl = ['UNIT', 'FLOOR', 'GROSS AREA', 'VIEW', 'STATUS'];
-      var pfv = [
-        showCode ? unit.code : '—',
-        (unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—'),
-        unit.area ? fmtMoney(unit.area) + ' m²' : '—',
-        unit.view || '—',
-        unit.status || '—'
-      ];
+      var pfl = [], pfv = [];
+      if (showCode) { pfl.push('UNIT'); pfv.push(offerCode(unit)); }
+      pfl.push('FLOOR', 'GROSS AREA', 'VIEW');
+      pfv.push((unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—'),
+               unit.area ? fmtMoney(unit.area) + ' m²' : '—',
+               unit.view || '—');
+      var pfx = showCode ? [M, M + 104, M + 196, M + 268] : [M, M + 120, M + 232];
       for (var pfi = 0; pfi < pfl.length; pfi++) {
         d.text(pfl[pfi], pfx[pfi], pfy + 16, { font: 'F1', size: 6.2, color: C.gray });
         d.text(String(pfv[pfi]), pfx[pfi], pfy + 29, { font: 'F2', size: 9, color: C.ink });

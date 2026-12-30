@@ -867,7 +867,7 @@
     var facts = [
       ['المشروع', p.name],
       ['الموقع', p.location || '—'],
-      ['النوع', (u.type || '—') + (u.design ? ' · ' + u.design : '') + (u.coShare ? ' · Co-Share ' + u.coShare + '%' : '')],
+      ['النوع', (u.cs ? 'Co-Share' : (u.type || '—')) + (u.design ? ' · ' + u.design : '')],
       ['المساحة', u.area ? fmt(u.area) + ' م²' : '—'],
       ['الدور', u.floor || u.zone || '—'],
       ['الفيو', u.view || '—'],
@@ -1399,10 +1399,9 @@
     var priceLine = plans.map(function (pl) { return pl.name + ' ' + fmt(pl.price); }).join('  ·  ');
     var rows = [
       ['Project', p.name + (p.location ? ' · ' + p.location : '')],
-      ['Layout', (u.type ? titleCase(u.type) : '') + (u.area ? ' · ' + fmt(u.area) + ' m²' : '')],
+      ['Layout', (u.cs ? 'Co-Share' : (u.type ? titleCase(u.type) : '')) + (u.area ? ' · ' + fmt(u.area) + ' m²' : '')],
       ['Floor', u.floor || u.zone || '—'],
       ['View', u.view || '—'],
-      ['Status', u.status || '—'],
       ['Included', 'Garage & club membership']
     ];
     if (priceLine) rows.push(['Prices', priceLine]);
