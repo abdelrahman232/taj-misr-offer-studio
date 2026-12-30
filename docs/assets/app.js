@@ -17,7 +17,7 @@
     view: '',
     type: '',
     sort: 'area',          /* area | price-asc | price-desc | code */
-    premium: false,        /* كوشير: أغلى شريحة بالسعر — اختياري، مش بيغيّر القايمة الافتراضية */
+    premium: false,        /* كوشير = Co-Share: فلتر الوحدات اللي ليها أسهم — اختياري، مش بيغيّر القايمة الافتراضية */
     query: '',
     selected: null,        // {project, unit}
     planStates: {},        // مفتاح الخطة -> { on, price, down, second, per, monthly, touched }
@@ -485,38 +485,27 @@
     return true;
   }
 
-  /* كوشير: أعلى شريحة بالسعر داخل النتائج المطابقة للفلاتر التانية.
-     الشريحة ٢٠٪ من عدد الوحدات المطابقة، وبنطبع حدودها على الشاشة عشان تبان مش سحر. */
-  var PREMIUM_PCT = 20;
-  var PREMIUM_WORDS = ['كوشير', 'كوتشير', 'كوشيرة', 'koshir', 'kosher', 'kocher', 'premium'];
+  /* كوشير = Co-Share: الوحدات اللي ليها أسهم (٥٠٪ / ٣٣٪) — الأرخص، مش الأغلى.
+     الوحدة بتتحسب Co-Share من الشيت، وبتظهر بس لما سهمها نفسه متاح. */
+  var PREMIUM_WORDS = ['كوشير', 'كوتشير', 'كوشيرة', 'koshir', 'kosher', 'kocher', 'coshare', 'co share', 'premium'];
 
   function isPremiumQuery(q) {
     return PREMIUM_WORDS.indexOf(norm(q)) >= 0;
   }
 
-  function premiumTier() {
+  function isCoShare(u) { return !!(u && u.cs); }
+
+  function coShareList() {
     var p = projectById(state.projectId);
-    if (!p) return null;
-    var pool = p.units.filter(matches).filter(function (u) { return unitPrice(u) != null; });
-    if (!pool.length) return { set: [], n: 0, total: 0, min: null, max: null, cut: null, pct: PREMIUM_PCT };
-    var sorted = pool.slice().sort(function (a, b) {
-      return unitPrice(b) - unitPrice(a) || String(a.code).localeCompare(String(b.code));
-    });
-    var n = Math.max(1, Math.round(pool.length * PREMIUM_PCT / 100));
-    var slice = sorted.slice(0, n);
-    var prices = slice.map(unitPrice);
-    return {
-      set: slice, n: n, total: pool.length, pct: PREMIUM_PCT,
-      min: Math.min.apply(null, prices), max: Math.max.apply(null, prices),
-      cut: prices[prices.length - 1]
-    };
+    if (!p) return [];
+    return p.units.filter(matches).filter(isCoShare);
   }
 
   function setPremium(on) {
     state.premium = !!on;
     var b = $('btnKoshir');
-    if (b) { b.classList.toggle('on', state.premium); b.setAttribute('aria-pressed', state.premium ? 'true' : 'false'); }
-    if (state.premium) { state.sort = 'price-desc'; if ($('sortFilter')) $('sortFilter').value = 'price-desc'; }
+    if (b) { b.classList.toggle('on', state.premium); b.setAttribute('aria-pressed', state.premium ? 'true' : 'false'); b.title = 'وحدات Co-Share (الأسهم)'; }
+    if (state.premium) { state.sort = 'price-asc'; if ($('sortFilter')) $('sortFilter').value = 'price-asc'; }
     renderList();
     /* الشريحة بتتطبع تحت الفلاتر، فبنوديه عليها عشان يشوف إن الفلتر اشتغل */
     if (state.premium) {
@@ -546,11 +535,7 @@
     var p = projectById(state.projectId);
     if (!p) return [];
     var list = p.units.filter(matches);
-    if (state.premium) {
-      var tier = premiumTier();
-      var set = tier ? tier.set : [];
-      list = list.filter(function (u) { return set.indexOf(u) >= 0; });
-    }
+    if (state.premium) list = list.filter(isCoShare);
     return sortList(list);
   }
 
@@ -619,15 +604,18 @@
     var band = $('koshirBand');
     if (!band) return;
     if (!state.premium) { band.hidden = true; band.innerHTML = ''; return; }
-    var t = premiumTier();
-    if (!t || !t.n) {
-      band.hidden = false;
-      band.innerHTML = '<span class="kb-text"><b>كوشير</b> · مفيش وحدات بأسعار مطابقة للفلاتر الحالية — وسّع الفلاتر.</span>' +
+    var p = projectById(state.projectId);
+    var all = p ? p.units.filter(isCoShare) : [];
+    band.hidden = false;
+    if (!all.length) {
+      band.innerHTML = '<span class="kb-text"><b>كوشير</b> · مفيش وحدات Co-Share في المشروع ده.</span>' +
+        '<button type="button" class="link" id="koshirOff">شيلها</button>';
+    } else if (!coShareList().length) {
+      band.innerHTML = '<span class="kb-text"><b>كوشير</b> · فيه ' + all.length + ' وحدة Co-Share في المشروع، بس مفيش ولا واحدة مطابقة للفلاتر الحالية (الحالة أو النوع أو المساحة).</span>' +
         '<button type="button" class="link" id="koshirOff">شيلها</button>';
     } else {
-      band.hidden = false;
-      band.innerHTML = '<span class="kb-text"><b>كوشير</b> · أغلى ' + t.pct + '٪ من النتائج المطابقة (' + t.n + ' من ' + t.total + ' وحدة)' +
-        ' · الأسعار من ' + fmt(t.min) + ' لـ ' + fmt(t.max) + ' جنيه</span>' +
+      var n = coShareList().length;
+      band.innerHTML = '<span class="kb-text"><b>كوشير</b> · وحدات Co-Share بس (' + n + ' وحدة) · الأرخص الأول</span>' +
         '<button type="button" class="link" id="koshirOff">شيلها</button>';
     }
     var off = $('koshirOff');
@@ -742,15 +730,14 @@
     var projHits = [];
     INV.projects.forEach(function (p) { if (norm(p.name).indexOf(nq) >= 0) projHits.push(p); });
 
-    var tierSet = null;
-    if (state.premium) { var tr = premiumTier(); tierSet = tr ? tr.set : []; }
+    var csOnly = state.premium;
 
     var hits = [], hidden = 0;
     allUnits().forEach(function (row) {
       var sc = searchScore(row.unit, row.project, nq);
       if (sc < 0) return;
       if (!matches(row.unit)) { hidden++; return; }
-      if (tierSet && tierSet.indexOf(row.unit) < 0) return;
+      if (csOnly && !isCoShare(row.unit)) return;
       hits.push({ row: row, score: sc });
     });
     hits.sort(function (a, b) {
