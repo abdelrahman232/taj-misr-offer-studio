@@ -44,7 +44,11 @@ figcaption{padding:12px 16px;font-size:12.5px;color:var(--muted);border-top:1px 
 .plan ul{list-style:none;margin:14px 0 16px;padding:0}
 .plan li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
 .plan li:first-child{border-top:0}
-.plan li b{color:var(--navy);font-weight:600;white-space:nowrap}
+.plan li b{color:var(--navy);font-weight:600;white-space:nowrap;font:600 22px/1.2 Georgia,serif;letter-spacing:.01em}
+.plan li span{color:#3d5670;font-size:13px}
+.plan li.big b{font-size:28px}
+.plan .tot{margin:2px 0 14px;padding:12px 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+@media(max-width:520px){.plan li b{font-size:23px}.plan li.big b{font-size:30px}}
 .below{position:relative;margin-top:52px;background:var(--navy)}
 .below img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover}
 .below .cap{position:absolute;inset:auto 0 0 0;padding:26px 22px 20px;background:linear-gradient(180deg,transparent,rgba(15,39,64,.9));color:#fff;font:500 clamp(18px,2.6vw,26px) Georgia,serif}
@@ -112,29 +116,8 @@ footer{background:var(--navy);color:#b9c9d8;text-align:center;padding:26px 20px;
   <section class="block">
     <p class="eyebrow">03 — السداد</p>
     <h2>خطة السداد</h2>
-    <p class="note">مقدم 5%، و5% بعد 3 شهور من التعاقد، والباقي على أقساط ربع سنوية.</p>
-    <div class="plans">
-      <div class="plan">
-        <h3>15 سنة</h3>
-        <small>60 قسط ربع سنوي</small>
-        <ul>
-          <li><span>المقدم</span><b>5%</b></li>
-          <li><span>بعد 3 شهور</span><b>5%</b></li>
-          <li><span>الباقي</span><b>60 قسط ربع سنوي</b></li>
-          <li><span>أول قسط</span><b>بعد 3 شهور من التعاقد</b></li>
-        </ul>
-      </div>
-      <div class="plan">
-        <h3>10 سنوات</h3>
-        <small>40 قسط ربع سنوي</small>
-        <ul>
-          <li><span>المقدم</span><b>5%</b></li>
-          <li><span>بعد 3 شهور</span><b>5%</b></li>
-          <li><span>الباقي</span><b>40 قسط ربع سنوي</b></li>
-          <li><span>أول قسط</span><b>بعد 3 شهور من التعاقد</b></li>
-        </ul>
-      </div>
-    </div>
+    <p class="note">سعر الوحدة <b id="payPrice">—</b> جنيه — وحدة 54 م². المقدم 5%، و5% بعد 3 شهور من التعاقد، والباقي أقساط ربع سنوية.</p>
+    <div class="plans" id="payPlans"></div>
   </section>
 </div>
 
@@ -144,5 +127,38 @@ footer{background:var(--navy);color:#b9c9d8;text-align:center;padding:26px 20px;
 </section>
 
 <footer>TAJ MISR DEVELOPMENTS · TAJ TOWER 2 · CBD — NEW CAPITAL</footer>
+
+<script>
+/* سعر الوحدة الوحيد — بيتغير من هنا بس، وكل أرقام خطة السداد بتتحسب منه. */
+var UNIT_PRICE = 12757500;
+(function () {
+  var priceEl = document.getElementById('payPrice');
+  var box = document.getElementById('payPlans');
+  if (!box) return;
+  var money = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  if (priceEl) priceEl.textContent = money(UNIT_PRICE);
+  var terms = [{ years: 15, label: '15 سنة' }, { years: 10, label: '10 سنوات' }];
+  box.innerHTML = terms.map(function (t) {
+    var down = UNIT_PRICE * 0.05,
+        second = UNIT_PRICE * 0.05,
+        rest = UNIT_PRICE * 0.90,
+        n = t.years * 4,
+        q = rest / n,
+        yr = q * 4;
+    var row = function (label, val, big) {
+      return '<li' + (big ? ' class="big"' : '') + '><span>' + label + '</span><b>' + money(val) + '</b></li>';
+    };
+    return '<div class="plan">' +
+      '<h3>' + t.label + '</h3><small>' + n + ' قسط ربع سنوي</small>' +
+      '<ul>' +
+      row('المقدم', down) +
+      row('بعد 3 شهور', second) +
+      row('الباقي', rest) +
+      row('كل 3 شهور', q, true) +
+      row('كل سنة', yr, true) +
+      '</ul></div>';
+  }).join('');
+})();
+</script>
 </body>
 </html>

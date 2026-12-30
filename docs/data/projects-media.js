@@ -16,6 +16,7 @@ window.TAJ_MEDIA = {
       cutplans: true, plates: []
     },
     'taj-tower-2-admin': {
+      page: 'taj-tower-2.html',
       group: 'towers', name: 'Taj Tower 2 · Admin', location: 'العاصمة الإدارية',
       tagline: 'المكاتب الإدارية في تاچ تاور 2 — وحدات من 20 م² إلى 538 م².',
       cover: 'assets/projects/tt2-exterior.jpg',
