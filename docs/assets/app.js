@@ -16,6 +16,8 @@
     floor: '',
     view: '',
     type: '',
+    sort: 'area',          /* area | price-asc | price-desc | code */
+    premium: false,        /* كوشير: أغلى شريحة بالسعر — اختياري، مش بيغيّر القايمة الافتراضية */
     query: '',
     selected: null,        // {project, unit}
     planStates: {},        // مفتاح الخطة -> { on, price, down, second, per, monthly, touched }
@@ -483,12 +485,68 @@
     return true;
   }
 
+  /* كوشير: أعلى شريحة بالسعر داخل النتائج المطابقة للفلاتر التانية.
+     الشريحة ٢٠٪ من عدد الوحدات المطابقة، وبنطبع حدودها على الشاشة عشان تبان مش سحر. */
+  var PREMIUM_PCT = 20;
+  var PREMIUM_WORDS = ['كوشير', 'كوتشير', 'كوشيرة', 'koshir', 'kosher', 'kocher', 'premium'];
+
+  function isPremiumQuery(q) {
+    return PREMIUM_WORDS.indexOf(norm(q)) >= 0;
+  }
+
+  function premiumTier() {
+    var p = projectById(state.projectId);
+    if (!p) return null;
+    var pool = p.units.filter(matches).filter(function (u) { return unitPrice(u) != null; });
+    if (!pool.length) return { set: [], n: 0, total: 0, min: null, max: null, cut: null, pct: PREMIUM_PCT };
+    var sorted = pool.slice().sort(function (a, b) {
+      return unitPrice(b) - unitPrice(a) || String(a.code).localeCompare(String(b.code));
+    });
+    var n = Math.max(1, Math.round(pool.length * PREMIUM_PCT / 100));
+    var slice = sorted.slice(0, n);
+    var prices = slice.map(unitPrice);
+    return {
+      set: slice, n: n, total: pool.length, pct: PREMIUM_PCT,
+      min: Math.min.apply(null, prices), max: Math.max.apply(null, prices),
+      cut: prices[prices.length - 1]
+    };
+  }
+
+  function setPremium(on) {
+    state.premium = !!on;
+    var b = $('btnKoshir');
+    if (b) { b.classList.toggle('on', state.premium); b.setAttribute('aria-pressed', state.premium ? 'true' : 'false'); }
+    if (state.premium) { state.sort = 'price-desc'; if ($('sortFilter')) $('sortFilter').value = 'price-desc'; }
+    renderList();
+  }
+
+  function sortList(list) {
+    var mode = state.sort || 'area';
+    return list.sort(function (a, b) {
+      var pa = unitPrice(a), pb = unitPrice(b);
+      if (mode === 'price-asc') {
+        return ((pa == null ? Infinity : pa) - (pb == null ? Infinity : pb)) || String(a.code).localeCompare(String(b.code));
+      }
+      if (mode === 'price-desc') {
+        return ((pb == null ? -1 : pb) - (pa == null ? -1 : pa)) || String(a.code).localeCompare(String(b.code));
+      }
+      if (mode === 'code') {
+        return String(a.code).localeCompare(String(b.code), 'en', { numeric: true });
+      }
+      return (a.area || 0) - (b.area || 0) || String(a.code).localeCompare(String(b.code), 'en', { numeric: true });
+    });
+  }
+
   function filtered() {
     var p = projectById(state.projectId);
     if (!p) return [];
-    return p.units.filter(matches).sort(function (a, b) {
-      return (a.area || 0) - (b.area || 0) || a.code.localeCompare(b.code);
-    });
+    var list = p.units.filter(matches);
+    if (state.premium) {
+      var tier = premiumTier();
+      var set = tier ? tier.set : [];
+      list = list.filter(function (u) { return set.indexOf(u) >= 0; });
+    }
+    return sortList(list);
   }
 
   function fillSelect(sel, values, keepFirst, labels) {
@@ -521,7 +579,22 @@
     if ($('projectFilter')) $('projectFilter').value = state.projectId;
     fillSelect($('floorFilter'), floorOrder);
     fillSelect($('viewFilter'), Object.keys(views).sort());
-    fillSelect($('typeFilter'), Object.keys(types).sort());
+
+    /* نوع الوحدة: بنقراه من عمود النوع في تاب المشروع.
+       مشروع مالوش عمود نوع = مفيش فلتر نوع. مشروع بنوع واحد = الفلتر مقفول وبنقول السبب. */
+    var typeVals = Object.keys(types).sort();
+    var tf = $('typeFilter'), tfield = $('typeField'), tnote = $('typeNote');
+    if (tf) fillSelect(tf, typeVals);
+    if (tfield) tfield.hidden = typeVals.length === 0;
+    if (tf) {
+      tf.disabled = typeVals.length < 2;
+      if (typeVals.length < 2) { tf.value = typeVals.length ? typeVals[0] : ''; state.type = ''; }
+    }
+    if (tnote) {
+      if (typeVals.length === 1) { tnote.textContent = 'المشروع ده نوع واحد (' + typeVals[0] + ') — مفيش تنويع تختار منه.'; tnote.hidden = false; }
+      else if (!typeVals.length) { tnote.textContent = ''; tnote.hidden = true; }
+      else { tnote.textContent = ''; tnote.hidden = true; }
+    }
   }
 
   function renderProjects() {
@@ -537,11 +610,31 @@
     sel.value = state.projectId;
   }
 
+  function renderKoshirBand() {
+    var band = $('koshirBand');
+    if (!band) return;
+    if (!state.premium) { band.hidden = true; band.innerHTML = ''; return; }
+    var t = premiumTier();
+    if (!t || !t.n) {
+      band.hidden = false;
+      band.innerHTML = '<span class="kb-text"><b>كوشير</b> · مفيش وحدات بأسعار مطابقة للفلاتر الحالية — وسّع الفلاتر.</span>' +
+        '<button type="button" class="link" id="koshirOff">شيلها</button>';
+    } else {
+      band.hidden = false;
+      band.innerHTML = '<span class="kb-text"><b>كوشير</b> · أغلى ' + t.pct + '٪ من النتائج المطابقة (' + t.n + ' من ' + t.total + ' وحدة)' +
+        ' · الأسعار من ' + fmt(t.min) + ' لـ ' + fmt(t.max) + ' جنيه</span>' +
+        '<button type="button" class="link" id="koshirOff">شيلها</button>';
+    }
+    var off = $('koshirOff');
+    if (off) off.addEventListener('click', function () { setPremium(false); });
+  }
+
   function renderList() {
     var list = filtered();
     var ul = $('unitList');
     var shown = list.slice(0, state.listLimit);
     $('listCount').textContent = list.length + ' وحدة مطابقة';
+    renderKoshirBand();
     ul.innerHTML = shown.map(function (u, i) {
       var price = unitPrice(u);
       var sub = [u.area ? fmt(u.area) + ' م²' : '', u.floor ? 'دور ' + u.floor : '', u.view || '', u.type || '']
@@ -612,7 +705,7 @@
   }
 
   function filterSig() {
-    return [state.status, state.areaMin, state.areaMax, state.floor, state.view, state.type].join('~');
+    return [state.status, state.areaMin, state.areaMax, state.floor, state.view, state.type, state.premium ? 'koshir' : ''].join('~');
   }
 
   /* ---------- البحث بالكود ---------- */
@@ -620,6 +713,14 @@
     var box = $('searchResults');
     var nq = norm(q);
     if (!nq) { box.hidden = true; box.innerHTML = ''; return; }
+    /* كلمة كوشير في خانة البحث = فلتر الشريحة الغالية، مش بحث كود */
+    if (isPremiumQuery(q)) {
+      box.hidden = true; box.innerHTML = '';
+      var inp = $('codeSearch');
+      if (inp) inp.value = '';
+      setPremium(!state.premium);
+      return;
+    }
     var hits = [], hidden = 0;
     allUnits().forEach(function (row) {
       var c = norm(row.unit.code);
@@ -675,6 +776,10 @@
     state.status = '__all';
     state.areaMin = state.areaMax = null;
     state.floor = state.view = state.type = '';
+    state.premium = false;
+    var kb = $('btnKoshir');
+    if (kb) { kb.classList.remove('on'); kb.setAttribute('aria-pressed', 'false'); }
+    if ($('typeFilter')) $('typeFilter').value = '';
     if ($('statusFilter')) $('statusFilter').value = '__all';
     if ($('areaMin')) $('areaMin').value = '';
     if ($('areaMax')) $('areaMax').value = '';
@@ -2075,6 +2180,8 @@
     $('floorFilter').addEventListener('change', function (e) { state.floor = e.target.value; renderList(); });
     $('viewFilter').addEventListener('change', function (e) { state.view = e.target.value; renderList(); });
     $('typeFilter').addEventListener('change', function (e) { state.type = e.target.value; renderList(); });
+    if ($('sortFilter')) $('sortFilter').addEventListener('change', function (e) { state.sort = e.target.value; renderList(); });
+    if ($('btnKoshir')) $('btnKoshir').addEventListener('click', function () { setPremium(!state.premium); });
 
     $('btnClear').addEventListener('click', function () {
       state.areaMin = state.areaMax = null; state.floor = state.view = state.type = '';

@@ -363,3 +363,22 @@ body:not(.taj-auth-ok) .taj-sidebar,body:not(.taj-auth-ok) .taj-dashboard-home,b
 /* Keep the dashboard clean: hide duplicate topbar brand and inventory stamp there only. */
 body.taj-dashboard-active .topbar .brand,
 body.taj-dashboard-active #dataStamp{display:none!important}
+
+/* ---------- نوع الوحدة، الترتيب، وكوشير ---------- */
+.list-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.sort-wrap{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.sort-wrap select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.chip{font:inherit;font-size:13px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#141210;font-weight:700}
+.koshir-band{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:rgba(169,133,63,.08);font-size:13.5px;color:var(--ink-soft);line-height:1.7}
+.koshir-band .kb-text{flex:1 1 60%}
+.koshir-band .link{white-space:nowrap}
+.koshir-band b{color:var(--gold);letter-spacing:.5px}
+.koshir-band .link{font-size:13px;margin-inline-start:6px}
+@media(max-width:560px){
+  .koshir-band{flex-direction:column;align-items:stretch;gap:4px}
+  .koshir-band .link{align-self:flex-start}
+  .list-head{flex-direction:column;align-items:stretch;gap:8px}
+  .list-tools{justify-content:space-between;width:100%}
+  .sort-wrap{flex:1 1 auto}
+}
