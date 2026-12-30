@@ -98,6 +98,7 @@
   function fill(id) {
     var p = MEDIA.projects[id];
     if (!p) return;
+    if (p.page) { window.location.href = p.page; return; }
     current = id;
     elCrumb.textContent = p.name;
     elName.textContent = p.name;

@@ -87,6 +87,7 @@ window.TAJ_MEDIA = {
       cutplans: false, plates: []
     },
     'plaza': {
+      page: 'plaza.html',
       brochure: 'assets/brochures/plaza.pdf',
       group: 'malls', name: 'Plaza', location: 'الشيخ زايد الجديدة',
       tagline: 'بلازا تجارية — محلات ومنافذ في الشيخ زايد الجديدة.',

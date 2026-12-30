@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaza · Taj Misr</title>
+<link rel="icon" type="image/png" href="assets/logo-gold.png">
+<style>
+:root{--ink:#1a1d21;--muted:#6b7280;--line:#e5e0d6;--gold:#a9854b;--bg:#fbfaf7;--card:#ffffff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.7}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(251,250,247,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.top a.back{border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;font-size:13px;color:var(--ink);background:#fff}
+.top .brand{font:600 15px Georgia,serif;letter-spacing:.16em;color:var(--gold)}
+.hero{position:relative;min-height:clamp(300px,44vh,520px);display:flex;align-items:flex-end;overflow:hidden;background:#eee}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.35) 45%,rgba(251,250,247,.97) 100%)}
+.hero-copy{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;padding:26px 22px 22px;text-align:right}
+.hero-copy small{color:var(--gold);font-size:12px;letter-spacing:.22em}
+.hero-copy h1{margin:6px 0 8px;font:500 clamp(30px,5vw,52px) Georgia,serif;color:#12161c}
+.hero-copy p{margin:0;max-width:640px;color:#3f4650;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 70px}
+.facts{display:flex;gap:12px;flex-wrap:wrap;margin:-6px 0 26px}
+.facts div{flex:1 1 150px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.facts span{display:block;color:var(--muted);font-size:12px}
+.facts strong{display:block;margin-top:4px;font:600 24px Georgia,serif;color:var(--gold)}
+section.block{margin:34px 0 0}
+section.block>h2{margin:0 0 4px;font:500 22px Georgia,serif}
+section.block>p.lead{margin:0 0 16px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line)}
+figcaption b{color:var(--ink);font-size:13px;font-weight:600}
+.uses{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.uses div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.uses h4{margin:0 0 6px;font:600 15px Georgia,serif}
+.uses ul{margin:0;padding-inline-start:18px;color:#3f4650;font-size:13px}
+.bldg{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.bldg-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bldg-head small{color:var(--gold);letter-spacing:.2em;font-size:11px}
+.bldg-head h3{margin:2px 0 0;font:500 22px Georgia,serif}
+.bldg-head p{margin:0;color:var(--muted);font-size:12px}
+.locator{margin:14px 0 16px}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:520px){.wrap{padding:0 14px 50px}.plates{grid-template-columns:1fr}.hero-copy{padding:20px 14px 18px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">TAJ MISR</span>
+  <a class="back" href="index.html">→ رجوع للداشبورد</a>
+</header>
+<section class="hero">
+  <img src="assets/plaza/render-2.jpg" alt="Plaza">
+  <div class="hero-copy">
+    <small>الشيخ زايد الجديدة</small>
+    <h1>Plaza</h1>
+    <p>بلازا تجارية — محلات ومنافذ في الشيخ زايد الجديدة.</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="facts">
+    <div><span>وحدات المشروع</span><strong>572</strong></div>
+    <div><span>متاح الآن</span><strong>157</strong></div>
+    <div><span>المباني</span><strong>5</strong></div>
+  </div>
+
+  <section class="block">
+    <h2>صور المشروع</h2>
+    <p class="lead">رندرات المطوّر كما وردت في البروشور.</p>
+    <div class="grid">
+      <figure><a href="assets/plaza/render-1.jpg" target="_blank"><img loading="lazy" src="assets/plaza/render-1.jpg" alt=""></a></figure>
+      <figure><a href="assets/plaza/render-2.jpg" target="_blank"><img loading="lazy" src="assets/plaza/render-2.jpg" alt=""></a></figure>
+      <figure><a href="assets/plaza/render-3.jpg" target="_blank"><img loading="lazy" src="assets/plaza/render-3.jpg" alt=""></a></figure>
+      <figure><a href="assets/plaza/render-4.jpg" target="_blank"><img loading="lazy" src="assets/plaza/render-4.jpg" alt=""></a></figure>
+      <figure><a href="assets/plaza/render-5.jpg" target="_blank"><img loading="lazy" src="assets/plaza/render-5.jpg" alt=""></a></figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>الموقع</h2>
+    <p class="lead">موقع المشروع في الشيخ زايد الجديدة.</p>
+    <div class="grid">
+      <figure><a href="assets/plaza/location.jpg" target="_blank"><img loading="lazy" src="assets/plaza/location.jpg" alt=""></a></figure>
+      <figure><a href="assets/plaza/location-detail.jpg" target="_blank"><img loading="lazy" src="assets/plaza/location-detail.jpg" alt=""></a></figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>المخطط العام</h2>
+    <p class="lead">مخطط المشروع الكامل من البروشور، ومخطط المباني والتوزيع العام.</p>
+    <div class="grid">
+      <figure><a href="assets/plaza/master-plan.jpg" target="_blank"><img loading="lazy" src="assets/plaza/master-plan.jpg" alt=""></a><figcaption><b>Master Plan</b><span>المخطط العام للمشروع</span></figcaption></figure>
+      <figure><a href="assets/plaza/overall-plan.jpg" target="_blank"><img loading="lazy" src="assets/plaza/overall-plan.jpg" alt=""></a><figcaption><b>Over All Plan</b><span>توزيع المباني والوحدات</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>الاستخدامات</h2>
+    <p class="lead">كما هي مكتوبة على بلاطات المطوّر.</p>
+    <div class="uses">
+      <div><h4>الدور الأرضي — تجاري</h4><ul><li>محلات (Shop)</li><li>بنك (Bank)</li><li>ميني ماركت (Mini Market)</li><li>صيدلية (Pharmacy)</li><li>مساحات خارجية (Outdoor)</li></ul></div>
+      <div><h4>الدور الأول — تجاري</h4><ul><li>محلات</li><li>مساحات خارجية</li><li>مكاتب إدارية</li></ul></div>
+      <div><h4>الدور الثاني والثالث — إداري وعيادات</h4><ul><li>مكاتب (Office)</li><li>عيادات (Clinics)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>مخططات المباني</h2>
+    <p class="lead">لكل مبنى موقع على المخطط العام، وأربع بلاطات: الأرضي والأول تجاري، والثاني والثالث إداري وعيادات.</p>
+    <section class="bldg">
+      <div class="bldg-head">
+        <div><small>BUILDING</small><h3>مبنى 01</h3></div>
+        <p>موقع المبنى على المخطط العام</p>
+      </div>
+      <figure class="locator"><a href="assets/plaza/b01-loc.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b01-loc.jpg" alt="Building 01 location"></a></figure>
+      <div class="plates">
+      <figure class="plate">
+        <a href="assets/plaza/b01-ground.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b01-ground.jpg" alt="Building 01 GROUND FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأرضي</b><span>GROUND FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b01-first.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b01-first.jpg" alt="Building 01 FIRST FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأول</b><span>FIRST FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b01-second.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b01-second.jpg" alt="Building 01 SECOND FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثاني</b><span>SECOND FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b01-third.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b01-third.jpg" alt="Building 01 THIRD FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثالث</b><span>THIRD FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      </div>
+    </section>
+    <section class="bldg">
+      <div class="bldg-head">
+        <div><small>BUILDING</small><h3>مبنى 02</h3></div>
+        <p>موقع المبنى على المخطط العام</p>
+      </div>
+      <figure class="locator"><a href="assets/plaza/b02-loc.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b02-loc.jpg" alt="Building 02 location"></a></figure>
+      <div class="plates">
+      <figure class="plate">
+        <a href="assets/plaza/b02-ground.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b02-ground.jpg" alt="Building 02 GROUND FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأرضي</b><span>GROUND FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b02-first.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b02-first.jpg" alt="Building 02 FIRST FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأول</b><span>FIRST FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b02-second.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b02-second.jpg" alt="Building 02 SECOND FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثاني</b><span>SECOND FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b02-third.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b02-third.jpg" alt="Building 02 THIRD FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثالث</b><span>THIRD FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      </div>
+    </section>
+    <section class="bldg">
+      <div class="bldg-head">
+        <div><small>BUILDING</small><h3>مبنى 05</h3></div>
+        <p>موقع المبنى على المخطط العام</p>
+      </div>
+      <figure class="locator"><a href="assets/plaza/b05-loc.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b05-loc.jpg" alt="Building 05 location"></a></figure>
+      <div class="plates">
+      <figure class="plate">
+        <a href="assets/plaza/b05-ground.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b05-ground.jpg" alt="Building 05 GROUND FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأرضي</b><span>GROUND FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b05-first.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b05-first.jpg" alt="Building 05 FIRST FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأول</b><span>FIRST FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b05-second.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b05-second.jpg" alt="Building 05 SECOND FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثاني</b><span>SECOND FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b05-third.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b05-third.jpg" alt="Building 05 THIRD FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثالث</b><span>THIRD FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      </div>
+    </section>
+    <section class="bldg">
+      <div class="bldg-head">
+        <div><small>BUILDING</small><h3>مبنى 06</h3></div>
+        <p>موقع المبنى على المخطط العام</p>
+      </div>
+      <figure class="locator"><a href="assets/plaza/b06-loc.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b06-loc.jpg" alt="Building 06 location"></a></figure>
+      <div class="plates">
+      <figure class="plate">
+        <a href="assets/plaza/b06-ground.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b06-ground.jpg" alt="Building 06 GROUND FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأرضي</b><span>GROUND FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b06-first.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b06-first.jpg" alt="Building 06 FIRST FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأول</b><span>FIRST FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b06-second.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b06-second.jpg" alt="Building 06 SECOND FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثاني</b><span>SECOND FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b06-third.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b06-third.jpg" alt="Building 06 THIRD FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثالث</b><span>THIRD FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      </div>
+    </section>
+    <section class="bldg">
+      <div class="bldg-head">
+        <div><small>BUILDING</small><h3>مبنى 07</h3></div>
+        <p>موقع المبنى على المخطط العام</p>
+      </div>
+      <figure class="locator"><a href="assets/plaza/b07-loc.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b07-loc.jpg" alt="Building 07 location"></a></figure>
+      <div class="plates">
+      <figure class="plate">
+        <a href="assets/plaza/b07-ground.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b07-ground.jpg" alt="Building 07 GROUND FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأرضي</b><span>GROUND FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b07-first.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b07-first.jpg" alt="Building 07 FIRST FLOOR"></a>
+        <figcaption><b>تجاري — الدور الأول</b><span>FIRST FLOOR · COMMERCIAL</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b07-second.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b07-second.jpg" alt="Building 07 SECOND FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثاني</b><span>SECOND FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a href="assets/plaza/b07-third.jpg" target="_blank"><img loading="lazy" src="assets/plaza/b07-third.jpg" alt="Building 07 THIRD FLOOR"></a>
+        <figcaption><b>إداري وعيادات — الدور الثالث</b><span>THIRD FLOOR · ADMIN & CLINICS</span></figcaption>
+      </figure>
+      </div>
+    </section>
+  </section>
+</div>
+<footer>Plaza · Taj Misr Developments — المخططات والصور من بروشور المطوّر.</footer>
+</body>
+</html>
