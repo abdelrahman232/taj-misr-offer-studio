@@ -382,3 +382,8 @@ body.taj-dashboard-active #dataStamp{display:none!important}
   .list-tools{justify-content:space-between;width:100%}
   .sort-wrap{flex:1 1 auto}
 }
+
+/* ---------- خانة البحث الموحّدة ---------- */
+.search-field input{font-size:16.5px;padding:12px 13px}
+.results .res-h{padding:8px 13px 6px;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--muted);background:rgba(169,133,63,.07);border-bottom:1px solid #f0ece1}
+.results .row.pj .code{font-size:15.5px}

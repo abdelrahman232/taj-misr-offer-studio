@@ -518,6 +518,11 @@
     if (b) { b.classList.toggle('on', state.premium); b.setAttribute('aria-pressed', state.premium ? 'true' : 'false'); }
     if (state.premium) { state.sort = 'price-desc'; if ($('sortFilter')) $('sortFilter').value = 'price-desc'; }
     renderList();
+    /* الشريحة بتتطبع تحت الفلاتر، فبنوديه عليها عشان يشوف إن الفلتر اشتغل */
+    if (state.premium) {
+      var band = $('koshirBand');
+      if (band && band.scrollIntoView) setTimeout(function () { band.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    }
   }
 
   function sortList(list) {
@@ -708,7 +713,19 @@
     return [state.status, state.areaMin, state.areaMax, state.floor, state.view, state.type, state.premium ? 'koshir' : ''].join('~');
   }
 
-  /* ---------- البحث بالكود ---------- */
+  /* ---------- البحث: كود، اسم مشروع، نوع، فيو، حالة، أو كوشير ---------- */
+  function searchScore(u, p, nq) {
+    var code = norm(u.code);
+    if (code === nq) return 0;
+    if (code.indexOf(nq) === 0) return 1;
+    if (code.indexOf(nq) >= 0) return 2;
+    var fields = [u.type, u.view, u.status, p.name];
+    var i;
+    for (i = 0; i < fields.length; i++) if (norm(fields[i]) === nq) return 3;
+    for (i = 0; i < fields.length; i++) { var f = norm(fields[i]); if (f && f.indexOf(nq) >= 0) return 4; }
+    return -1;
+  }
+
   function doCodeSearch(q) {
     var box = $('searchResults');
     var nq = norm(q);
@@ -716,47 +733,87 @@
     /* كلمة كوشير في خانة البحث = فلتر الشريحة الغالية، مش بحث كود */
     if (isPremiumQuery(q)) {
       box.hidden = true; box.innerHTML = '';
-      var inp = $('codeSearch');
-      if (inp) inp.value = '';
+      var inp0 = $('codeSearch');
+      if (inp0) inp0.value = '';
       setPremium(!state.premium);
       return;
     }
+
+    var projHits = [];
+    INV.projects.forEach(function (p) { if (norm(p.name).indexOf(nq) >= 0) projHits.push(p); });
+
+    var tierSet = null;
+    if (state.premium) { var tr = premiumTier(); tierSet = tr ? tr.set : []; }
+
     var hits = [], hidden = 0;
     allUnits().forEach(function (row) {
-      var c = norm(row.unit.code);
-      if (c.indexOf(nq) >= 0) {
-        /* البحث بيحترم الفلاتر الشغالة — الوحدة اللي بره الفلاتر مش بتظهر */
-        if (!matches(row.unit)) { hidden++; return; }
-        var exact = String(row.unit.code || '').trim().toLowerCase() === String(q || '').trim().toLowerCase();
-        var score = exact ? -1 : (c === nq ? 0 : (c.indexOf(nq) === 0 ? 1 : 2));
-        hits.push({ row: row, score: score });
-      }
+      var sc = searchScore(row.unit, row.project, nq);
+      if (sc < 0) return;
+      if (!matches(row.unit)) { hidden++; return; }
+      if (tierSet && tierSet.indexOf(row.unit) < 0) return;
+      hits.push({ row: row, score: sc });
     });
-    hits.sort(function (a, b) { return a.score - b.score; });
-    hits = hits.slice(0, 12);
+    hits.sort(function (a, b) {
+      return a.score - b.score || String(a.row.unit.code).localeCompare(String(b.row.unit.code), 'en', { numeric: true });
+    });
+    var total = hits.length;
+    hits = hits.slice(0, 20);
+    projHits = projHits.slice(0, 3);
+
     box.hidden = false;
-    if (!hits.length) {
+    if (!hits.length && !projHits.length) {
       box.innerHTML = '<div class="none">' + (hidden
-        ? 'مفيش وحدة بالكود «' + codeHTML(q) + '» مطابقة للفلاتر الحالية. فيه ' + hidden +
-          ' وحدة بالكود ده بس خارج الفلاتر — غيّر الحالة أو امسح الفلاتر.'
-        : 'مفيش كود فيه «' + codeHTML(q) + '». جرّب جزء من الكود بس، زي ' + codeHTML('T-01') + '.') + '</div>';
+        ? 'مفيش نتيجة لـ «' + esc(q) + '» جوه الفلاتر الحالية، وفيه ' + hidden + ' نتيجة خارجها. ' +
+          '<button type="button" class="link" id="resClear">امسح الفلاتر</button>'
+        : 'مفيش نتيجة لـ «' + esc(q) + '». جرّب كود وحدة، اسم مشروع، نوع (Admin / Clinic)، فيو (Iconic)، أو كلمة كوشير.') + '</div>';
+      var rc0 = $('resClear');
+      if (rc0) rc0.addEventListener('click', function () { clearFilters(); renderList(); box.hidden = true; $('codeSearch').value = ''; });
       return;
     }
-    box.innerHTML = hits.map(function (h, i) {
-      var u = h.row.unit, p = h.row.project;
-      var price = unitPrice(u);
-      return '<div class="row" data-i="' + i + '">' +
-             '<div><div class="code">' + codeHTML(u.code) + '</div>' +
-             '<div class="meta">' + esc(p.name) + ' · ' + esc(u.area ? fmt(u.area) + ' م²' : '') +
-             (u.status !== 'Available' ? ' · ' + esc(u.status) : '') + '</div></div>' +
-             '<div class="price" style="font-weight:700;color:#a9853f">' + (price ? fmt(price) : '—') + '</div>' +
-             '</div>';
-    }).join('');
-    if (hidden) {
-      box.insertAdjacentHTML('beforeend', '<div class="none">' + hidden +
-        ' وحدة تانية بالكود ده خارج الفلاتر الحالية — مش معروضة.</div>');
+
+    var html = '';
+    if (projHits.length) {
+      html += '<div class="res-h">مشاريع</div>';
+      html += projHits.map(function (p, i) {
+        var avail = p.units.filter(function (u) { return u.status === 'Available'; }).length;
+        return '<div class="row pj" data-p="' + i + '">' +
+               '<div><div class="code" style="direction:rtl;text-align:right">' + esc(p.name) + '</div>' +
+               '<div class="meta">' + avail + ' متاح من ' + p.units.length + (p.location ? ' · ' + esc(p.location) : '') + '</div></div>' +
+               '<div class="price" style="font-weight:700;color:#a9853f;font-size:14px">افتح</div></div>';
+      }).join('');
     }
-    Array.prototype.forEach.call(box.querySelectorAll('.row'), function (row) {
+    if (hits.length) {
+      html += '<div class="res-h">وحدات' + (total > hits.length ? ' — أول ' + hits.length + ' من ' + total : '') + '</div>';
+      html += hits.map(function (h, i) {
+        var u = h.row.unit, p = h.row.project;
+        var price = unitPrice(u);
+        var meta = [p.name, u.type, u.view, u.status !== 'Available' ? u.status : ''].filter(Boolean).join(' · ');
+        return '<div class="row" data-i="' + i + '">' +
+               '<div><div class="code">' + codeHTML(u.code) + '</div>' +
+               '<div class="meta">' + esc(meta) + '</div></div>' +
+               '<div class="price" style="font-weight:700;color:#a9853f">' + (price ? fmt(price) : '—') + '</div>' +
+               '</div>';
+      }).join('');
+    }
+    if (hidden) {
+      html += '<div class="none">' + (hits.length ? 'وفيه ' + hidden + ' نتيجة تانية برّه الفلاتر الحالية · ' : '') +
+              '<button type="button" class="link" id="resClear">امسح الفلاتر وشوف الكل</button></div>';
+    }
+    box.innerHTML = html;
+
+    Array.prototype.forEach.call(box.querySelectorAll('.row.pj'), function (row) {
+      row.addEventListener('click', function () {
+        var p = projHits[+row.getAttribute('data-p')];
+        state.projectId = p.id;
+        $('projectFilter').value = p.id;
+        state.floor = ''; state.view = ''; state.type = '';
+        refreshFilterOptions();
+        renderList();
+        box.hidden = true;
+        $('codeSearch').value = '';
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.row[data-i]'), function (row) {
       row.addEventListener('click', function () {
         var h = hits[+row.getAttribute('data-i')];
         state.projectId = h.row.project.id;
@@ -765,9 +822,11 @@
         renderList();
         selectUnit(h.row.project, h.row.unit);
         box.hidden = true;
-        $('codeSearch').value = h.row.unit.code;
+        $('codeSearch').value = '';
       });
     });
+    var rc = $('resClear');
+    if (rc) rc.addEventListener('click', function () { clearFilters(); renderList(); box.hidden = true; $('codeSearch').value = ''; });
   }
 
   /* ---------- اختيار وحدة ---------- */
