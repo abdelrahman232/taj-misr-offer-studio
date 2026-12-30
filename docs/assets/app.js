@@ -1723,7 +1723,7 @@
         pos: cropMode ? mpos : null,
         mark: (!cropMode && mpos) ? { x: mpos[0], y: mpos[1], code: u.code } : null,
         marks: (m.marks && m.marks.length) ? m.marks.map(function (mk) { return { x: mk.x, y: mk.y, code: u.code }; }) : null,
-        title: m.floor + ' Floor Plan · ' + (m.label || ''),
+        title: (m.floor || u.floor) + ' Floor Plan' + (m.label ? ' · ' + m.label : ''),
         mirror: false,   /* الفليب الكامل بيقلب نص الورقة كمان — بيتقص على الرسم بس بعدين */
         caption: cropMode
           ? 'Unit plan, shown as supplied.'
