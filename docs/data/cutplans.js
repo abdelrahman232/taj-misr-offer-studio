@@ -2,98 +2,142 @@ window.TAJ_CUTPLANS = {
  "version": "2026-12-22",
  "projects": {"dejoya-1": {"name": "De Joya 1", "source": "Developer's Type C′ Eighth Floor sheets for building 25, supplied as images; matched to the sheet by building number, floor, type letter and gross area.", "matchOn": ["unitCode"], "plans": [{"id": "dj1-c8-25-82", "floor": "Eighth", "label": "Type C\u2032 \u00b7 Eighth floor \u00b7 unit 02 \u00b7 264 m\u00b2", "area": 264, "file": "assets/cutplans/dejoya-1/dj1-c8-25-82.js", "units": ["25/C-82"], "kb": 287, "note": "Developer's Type C\u2032 Eighth Floor sheet, BUILDINGS NO. 25, gross area 264 m\u00b2 printed on the sheet. Placed on this unit because the building number, the floor, the type letter and the gross area all agree with the sheet."}, {"id": "dj1-c8-25-83", "floor": "Eighth", "label": "Type C\u2032 \u00b7 Eighth floor \u00b7 unit 03 \u00b7 236 m\u00b2", "area": 236, "file": "assets/cutplans/dejoya-1/dj1-c8-25-83.js", "units": ["25/C-83"], "kb": 234, "note": "Developer's Type C\u2032 Eighth Floor sheet, BUILDINGS NO. 25, gross area 236 m\u00b2 printed on the sheet. Placed on this unit because the building number, the floor, the type letter and the gross area all agree with the sheet."}]}, 
   "taj-tower-1": {
- "name": "Taj Tower 1",
- "source": "Drive taj tower1: Taj Tower Ground/1st/2nd/3rd/3A/4th/5th Floor.pdf (developer plates)",
- "matchOn": [
-  "floorBand"
- ],
- "bands": [
-  {
-   "id": "tt1-ground",
-   "from": 0,
-   "to": 0,
-   "file": "assets/cutplans/taj-tower-1/tt1-ground.js",
-   "heading": "FLOOR PLATE",
-   "title": "Taj Tower 1 \u00b7 Ground floor plan",
-   "caption": [
-    "Floor plate for the Ground floor, shown as the developer supplied it.",
-    "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
-   ]
-  },
-  {
-   "id": "tt1-1",
-   "from": 1.0,
-   "to": 1.0,
-   "file": "assets/cutplans/taj-tower-1/tt1-1.js",
-   "heading": "FLOOR PLATE",
-   "title": "Taj Tower 1 \u00b7 1st floor plan",
-   "caption": [
-    "Floor plate for the 1st floor, shown as the developer supplied it.",
-    "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
-   ]
-  },
-  {
-   "id": "tt1-2",
-   "from": 2.0,
-   "to": 2.0,
-   "file": "assets/cutplans/taj-tower-1/tt1-2.js",
-   "heading": "FLOOR PLATE",
-   "title": "Taj Tower 1 \u00b7 2nd floor plan",
-   "caption": [
-    "Floor plate for the 2nd floor, shown as the developer supplied it.",
-    "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
-   ]
-  },
-  {
-   "id": "tt1-3",
-   "from": 3.0,
-   "to": 3.0,
-   "file": "assets/cutplans/taj-tower-1/tt1-3.js",
-   "heading": "FLOOR PLATE",
-   "title": "Taj Tower 1 \u00b7 3rd floor plan",
-   "caption": [
-    "Floor plate for the 3rd floor, shown as the developer supplied it.",
-    "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
-   ]
-  },
-  {
-   "id": "tt1-3a",
-   "from": 3.5,
-   "to": 3.5,
-   "file": "assets/cutplans/taj-tower-1/tt1-3a.js",
-   "heading": "FLOOR PLATE",
-   "title": "Taj Tower 1 \u00b7 3A floor plan",
-   "caption": [
-    "Floor plate for the 3A floor, shown as the developer supplied it.",
-    "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
-   ]
-  },
-  {
-   "id": "tt1-4",
-   "from": 4.0,
-   "to": 4.0,
-   "file": "assets/cutplans/taj-tower-1/tt1-4.js",
-   "heading": "FLOOR PLATE",
-   "title": "Taj Tower 1 \u00b7 4th floor plan",
-   "caption": [
-    "Floor plate for the 4th floor, shown as the developer supplied it.",
-    "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
-   ]
-  },
-  {
-   "id": "tt1-5",
-   "from": 5.0,
-   "to": 5.0,
-   "file": "assets/cutplans/taj-tower-1/tt1-5.js",
-   "heading": "FLOOR PLATE",
-   "title": "Taj Tower 1 \u00b7 5th floor plan",
-   "caption": [
-    "Floor plate for the 5th floor, shown as the developer supplied it.",
-    "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
-   ]
-  }
- ]
-},
+  "name": "Taj Tower 1",
+  "source": "Drive taj tower1: Taj Tower Ground/1st/2nd/3rd/3A/4th/5th Floor.pdf (developer plates)",
+  "matchOn": [
+   "floorBand"
+  ],
+  "bands": [
+   {
+    "id": "tt1-ground",
+    "from": 0,
+    "to": 0,
+    "file": "assets/cutplans/taj-tower-1/tt1-ground.js",
+    "heading": "FLOOR PLATE",
+    "title": "Taj Tower 1 · Ground floor plan",
+    "caption": [
+     "Floor plate for the Ground floor, shown as the developer supplied it.",
+     "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
+    ]
+   },
+   {
+    "id": "tt1-1",
+    "from": 1,
+    "to": 1,
+    "file": "assets/cutplans/taj-tower-1/tt1-1.js",
+    "heading": "FLOOR PLATE",
+    "title": "Taj Tower 1 · 1st floor plan",
+    "caption": [
+     "Floor plate for the 1st floor, shown as the developer supplied it.",
+     "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
+    ]
+   },
+   {
+    "id": "tt1-2",
+    "from": 2,
+    "to": 2,
+    "file": "assets/cutplans/taj-tower-1/tt1-2.js",
+    "heading": "FLOOR PLATE",
+    "title": "Taj Tower 1 · 2nd floor plan",
+    "caption": [
+     "Floor plate for the 2nd floor, shown as the developer supplied it.",
+     "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
+    ]
+   },
+   {
+    "id": "tt1-3",
+    "from": 3,
+    "to": 3,
+    "file": "assets/cutplans/taj-tower-1/tt1-3.js",
+    "heading": "FLOOR PLATE",
+    "title": "Taj Tower 1 · 3rd floor plan",
+    "caption": [
+     "Floor plate for the 3rd floor, shown as the developer supplied it.",
+     "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
+    ]
+   },
+   {
+    "id": "tt1-3a",
+    "from": 3.5,
+    "to": 3.5,
+    "file": "assets/cutplans/taj-tower-1/tt1-3a.js",
+    "heading": "FLOOR PLATE",
+    "title": "Taj Tower 1 · 3A floor plan",
+    "caption": [
+     "Floor plate for the 3A floor, shown as the developer supplied it.",
+     "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
+    ]
+   },
+   {
+    "id": "tt1-4",
+    "from": 4,
+    "to": 4,
+    "file": "assets/cutplans/taj-tower-1/tt1-4.js",
+    "heading": "FLOOR PLATE",
+    "title": "Taj Tower 1 · 4th floor plan",
+    "caption": [
+     "Floor plate for the 4th floor, shown as the developer supplied it.",
+     "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
+    ]
+   },
+   {
+    "id": "tt1-5",
+    "from": 5,
+    "to": 5,
+    "file": "assets/cutplans/taj-tower-1/tt1-5.js",
+    "heading": "FLOOR PLATE",
+    "title": "Taj Tower 1 · 5th floor plan",
+    "caption": [
+     "Floor plate for the 5th floor, shown as the developer supplied it.",
+     "The unit is not ringed on this plate: the tower's plates carry the developer's shop and kiosk numbers, while the availability sheet numbers the units T/<floor>-<unit>, and no sheet links the two. A ring placed by guesswork would be worse than none."
+    ]
+   }
+  ],
+  "plans": [
+   {
+    "id": "tt1-ground",
+    "label": "Ground floor plan",
+    "file": "assets/cutplans/taj-tower-1/tt1-ground.js",
+    "img": "tt1-ground"
+   },
+   {
+    "id": "tt1-1",
+    "label": "1st floor plan",
+    "file": "assets/cutplans/taj-tower-1/tt1-1.js",
+    "img": "tt1-1"
+   },
+   {
+    "id": "tt1-2",
+    "label": "2nd floor plan",
+    "file": "assets/cutplans/taj-tower-1/tt1-2.js",
+    "img": "tt1-2"
+   },
+   {
+    "id": "tt1-3",
+    "label": "3rd floor plan",
+    "file": "assets/cutplans/taj-tower-1/tt1-3.js",
+    "img": "tt1-3"
+   },
+   {
+    "id": "tt1-3a",
+    "label": "3A floor plan",
+    "file": "assets/cutplans/taj-tower-1/tt1-3a.js",
+    "img": "tt1-3a"
+   },
+   {
+    "id": "tt1-4",
+    "label": "4th floor plan",
+    "file": "assets/cutplans/taj-tower-1/tt1-4.js",
+    "img": "tt1-4"
+   },
+   {
+    "id": "tt1-5",
+    "label": "5th floor plan",
+    "file": "assets/cutplans/taj-tower-1/tt1-5.js",
+    "img": "tt1-5"
+   }
+  ]
+ },
   "dejoya-4": {
    "name": "De Joya 4",
    "source": "DeJoya4_Cut_Plans.zip (type B, 36 sheets) + TYPE A.pdf / TYPE D.pdf (developer packages, per-unit panels)",
