@@ -1095,7 +1095,7 @@ var OfferPDF = (function () {
       if (unit.floor || unit.zone) sub2.push(String(unit.floor || unit.zone));
       if (sub2.length) d.text(sub2.join('  ·  '), M, chh + 106, { font: 'F1', size: 9.6, color: C.soft });
       d.line(M, chh + 124, M + 44, chh + 124, { color: C.gold, width: 1.2 });
-      d.text('Taj Misr Developments · New Zayed', M, chh + 148, { font: 'F1', size: 8.4, color: C.gray });
+      d.text('Taj Misr Developments' + (project.location ? ' · ' + project.location : ''), M, chh + 148, { font: 'F1', size: 8.4, color: C.gray });
       footer(d, totalPages, totalPages);
     }
 
