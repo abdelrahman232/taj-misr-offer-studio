@@ -255,6 +255,24 @@ document.addEventListener('DOMContentLoaded',function(){
 .lux-logout:hover{background:#211a0e;border-color:#d0ae62}
 @media(max-width:850px){.lux-logout{display:inline-flex}.lux-top{gap:10px}}
 .taj-admin-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.taj-acct-modal{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,4,6,.72)}
+.taj-acct-modal[hidden]{display:none!important}
+.taj-acct-card{width:min(460px,100%);max-height:88vh;overflow:auto;border:1px solid #a9874f;border-radius:16px;padding:20px;background:linear-gradient(145deg,#1c1914,#09090a);color:#f2e6cf;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.taj-acct-card h3{margin:0 0 12px;font:600 18px Georgia,serif;color:#f0d9a8}
+.taj-acct-lead{margin:0 0 12px;font-size:13px;line-height:1.8;color:#ded2bb}
+.taj-acct-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border:1px solid rgba(201,166,106,.28);border-radius:10px;background:rgba(255,255,255,.03)}
+.taj-acct-line span{color:#a99b84;font-size:11.5px}
+.taj-acct-line b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#f4ead7;word-break:break-all;text-align:left}
+.taj-acct-pw{color:#f0d9a8!important;font-size:15px!important;letter-spacing:.02em}
+.taj-copy{width:100%;margin:6px 0 4px;padding:11px;border:1px solid #a9874f;border-radius:10px;background:#2a2114;color:#f0d9a8;font-size:13px;cursor:pointer}
+.taj-acct-note{margin:10px 0 0;font-size:11.5px;line-height:1.7;color:#a99b84}
+.taj-acct-list{margin:0 0 10px;padding-inline-start:18px;color:#ded2bb;font-size:12.5px;line-height:1.9}
+.taj-acct-acts{display:flex;gap:8px;justify-content:flex-start;margin-top:16px}
+.taj-acct-acts button{flex:1;padding:11px 14px;border-radius:10px;border:1px solid #5a4b31;background:transparent;color:#c3b192;font-size:13px;cursor:pointer}
+.taj-acct-acts #tajAcctOk{border-color:#a9874f;background:#2a2114;color:#f0d9a8}
+.taj-acct-acts button.taj-danger{border-color:#986b5d;background:#201311;color:#e7b7a6}
+.taj-admin-actions .taj-danger{border-color:#986b5d;color:#e7b7a6}
+body.taj-modal-open{overflow:hidden}
 .lux-emp-btn{display:none;align-items:center;gap:6px;border:1px solid #a9874f;background:rgba(42,33,20,.92);color:#f0d9a8;padding:8px 12px;border-radius:3px;font-size:12px;cursor:pointer;flex:none}
 #quickEmployees[hidden],.lux-emp-btn[hidden]{display:none!important}
 @media(max-width:850px){.lux-emp-btn{display:inline-flex}}
@@ -429,6 +447,16 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
  <p id="tajAdminMessage" class="taj-admin-message" aria-live="polite"></p>
  <p class="taj-admin-note">حساب المدير الرئيسي محمي ومش بيتغير من هنا. اللي يسجل بنفسه بيفضل «بانتظار الموافقة» ومش بيدخل التطبيق غير لما توافق عليه، أما اللي بتعمله من فوق بيدخل على طول بعد ما يسجل.</p>
 </section>
+<div id="tajAcctModal" class="taj-acct-modal" hidden>
+ <div class="taj-acct-card" role="dialog" aria-modal="true" aria-labelledby="tajAcctTitle">
+  <h3 id="tajAcctTitle"></h3>
+  <div id="tajAcctBody"></div>
+  <div class="taj-acct-acts">
+   <button id="tajAcctOk" type="button">تم</button>
+   <button id="tajAcctCancel" type="button">إلغاء</button>
+  </div>
+ </div>
+</div>
 <header class="topbar">
   <div class="brand">
     <img id="brandLogo" alt="Taj Misr">
@@ -673,7 +701,7 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 <script src="data/projects-media.js?v=20261229-80"></script>
 <script src="assets/projects-page.js?v=20261229-80"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/admin.js?v=20261229-71"></script>
+<script src="assets/admin.js?v=20261231-1"></script>
 <script src="assets/auth.js?v=20261231-2"></script>
 <script src="assets/pwa.js?v=20261231-2"></script>
 </body>
