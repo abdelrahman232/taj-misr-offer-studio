@@ -3806,7 +3806,8 @@ window.TAJ_CUTPLANS = {
    "name": "Taj Tower 2 · Commercial",
    "source": "Floor 1 - 3 (1).pdf - developer plate, 1st to 3rd floor plan",
    "matchOn": [
-    "floorBand"
+    "floorBand",
+    "unitCode"
    ],
    "bands": [
     {
@@ -3838,7 +3839,24 @@ window.TAJ_CUTPLANS = {
      ]
     }
    ],
-   "plans": [],
+   "plans": [
+    {
+     "id": "tt2-commercial-1-119",
+     "img": "tt2-commercial-1-3",
+     "label": "",
+     "file": "assets/plans/tt2-commercial-1-3.js",
+     "kb": 1105,
+     "units": [
+      "T2/1-119"
+     ],
+     "pos": {
+      "T2/1-119": [
+       0.4658,
+       0.6864
+      ]
+     }
+    }
+   ],
    "masterPlan": {
     "img": "tt2-map",
     "plain": true,
