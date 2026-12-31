@@ -193,7 +193,7 @@ body.workspace-open #workspaceDock{display:flex}
     <div class="lux-side-bottom"><small>PRIVATE ACCESS</small><b>ABDELRAHMAN EL MANSY</b><button id="tajLogout" type="button">تسجيل الخروج</button></div>
    </aside>
    <div class="lux-main">
-    <header class="lux-top"><div><small>TAJ MISR / SALES WORKSPACE</small><h2>لوحة التحكم</h2></div><div class="lux-user"><span class="lux-avatar">A</span><div><b>Abdelrahman</b><small>Senior Property Consultant</small></div></div><button id="luxLogout" class="lux-logout" type="button">تسجيل الخروج</button></header>
+    <header class="lux-top"><div><small>TAJ MISR / SALES WORKSPACE</small><h2>لوحة التحكم</h2></div><div class="lux-user"><span class="lux-avatar">A</span><div><b>Abdelrahman</b><small>Senior Property Consultant</small></div></div><button id="mobileEmployees" class="lux-emp-btn" type="button" hidden>♙ <span>إدارة الموظفين</span></button><button id="luxLogout" class="lux-logout" type="button">تسجيل الخروج</button></header>
     <section class="lux-hero"><img src="assets/projects/tt2-aerial.jpg" alt="Taj Misr architectural project"><div class="lux-hero-shade"></div><div class="lux-hero-copy"><small>EXCLUSIVE REAL ESTATE PORTFOLIO</small><h1>Welcome Back</h1><p>كل مشروعات تاج مصر وعروضك العقارية في مساحة عمل واحدة.</p><button class="taj-action" id="tajOpenStudio">فتح استوديو العروض <span>←</span></button></div><div class="lux-hero-caption">TAJ MISR <i>·</i> DEVELOPMENTS</div></section>
     <div class="lux-section-head"><div><small>YOUR WORKSPACE</small><h3>إدارة أعمالك</h3></div><span>PRIVATE SALES PORTAL</span></div>
     <div class="lux-quick">
@@ -201,6 +201,7 @@ body.workspace-open #workspaceDock{display:flex}
      <button class="lux-card" id="quickInventory"><span>02</span><b>Projects & Units</b><small>استعراض المشروعات والوحدات</small><i>↗</i></button>
      <button class="lux-card" id="quickPrices"><span>03</span><b>Prices & Plans</b><small>الأسعار وأنظمة السداد</small><i>↗</i></button>
      <button class="lux-card" id="quickCutplan"><span>04</span><b>Cut Plan</b><small>مخططات الوحدات</small><i>↗</i></button>
+     <button class="lux-card" id="quickEmployees" hidden><span>05</span><b>Employee Control</b><small>إدارة الموظفين والحسابات</small><i>↗</i></button>
     </div>
     <div class="lux-section-head"><div><small>TAJ MISR PORTFOLIO</small><h3>المشروعات</h3></div><span>EXPLORE PROJECTS</span></div>
     <div class="lux-projects" id="luxProjects"></div>
@@ -233,7 +234,10 @@ document.addEventListener('DOMContentLoaded',function(){
  document.getElementById('dockExit').addEventListener('click',logout);
  document.getElementById('tajLogout').addEventListener('click',logout);
  const luxOut=document.getElementById('luxLogout');if(luxOut)luxOut.addEventListener('click',logout);
- document.getElementById('navEmployees').addEventListener('click',()=>{openStudio();const p=document.getElementById('tajAdminPanel');if(p){p.hidden=false;p.scrollIntoView({behavior:'smooth',block:'start'});}});
+ function openEmployees(){openStudio();const p=document.getElementById('tajAdminPanel');if(p){p.hidden=false;p.scrollIntoView({behavior:'smooth',block:'start'});}}
+ ['navEmployees','quickEmployees','mobileEmployees'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',openEmployees);});
+ const adminBack=document.getElementById('tajAdminBack');if(adminBack)adminBack.addEventListener('click',()=>{const p=document.getElementById('tajAdminPanel');if(p)p.hidden=true;showDashboard();});
+ window.TAJ_NAV={dashboard:showDashboard,employees:openEmployees};
 });
 </script>
 <style id="tajReloadUx">
@@ -244,6 +248,10 @@ document.addEventListener('DOMContentLoaded',function(){
 .lux-logout{display:none;align-items:center;gap:6px;border:1px solid #806638;background:rgba(7,8,10,.9);color:#e5cf9d;padding:8px 12px;border-radius:3px;font-size:12px;cursor:pointer;margin-inline-start:auto;flex:none}
 .lux-logout:hover{background:#211a0e;border-color:#d0ae62}
 @media(max-width:850px){.lux-logout{display:inline-flex}.lux-top{gap:10px}}
+.taj-admin-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.lux-emp-btn{display:none;align-items:center;gap:6px;border:1px solid #a9874f;background:rgba(42,33,20,.92);color:#f0d9a8;padding:8px 12px;border-radius:3px;font-size:12px;cursor:pointer;flex:none}
+#quickEmployees[hidden],.lux-emp-btn[hidden]{display:none!important}
+@media(max-width:850px){.lux-emp-btn{display:inline-flex}}
 .taj-admin-create{margin:0 0 18px;padding:16px 18px;border:1px solid rgba(201,166,106,.28);border-radius:12px;background:rgba(255,255,255,.02)}
 .taj-admin-create h3{margin:0 0 6px;font:600 16px Georgia,serif;color:#f0d9a8}
 .taj-admin-create p{margin:0 0 12px;color:#a99b84;font-size:12px;line-height:1.7}
@@ -378,7 +386,7 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 </div>
 
 <section class="taj-admin-panel" id="tajAdminPanel" hidden>
- <div class="taj-admin-heading"><div><span class="taj-admin-eyebrow">TAJ MISR · OWNER CONTROL</span><h2>إدارة الموظفين والصلاحيات</h2><p>راجع طلبات التسجيل، وفعّل الحسابات، وحدد دور كل موظف.</p></div><button class="taj-admin-refresh" id="tajAdminRefresh" type="button">تحديث القائمة</button></div>
+ <div class="taj-admin-heading"><div><span class="taj-admin-eyebrow">TAJ MISR · OWNER CONTROL</span><h2>إدارة الموظفين والصلاحيات</h2><p>راجع طلبات التسجيل، وفعّل الحسابات، وحدد دور كل موظف.</p></div><div class="taj-admin-head-actions"><button class="taj-admin-refresh" id="tajAdminRefresh" type="button">تحديث القائمة</button><button class="taj-admin-refresh" id="tajAdminBack" type="button">العودة للداشبورد</button></div></div>
  <div class="taj-admin-stats"><article><span>إجمالي الحسابات</span><strong id="tajStaffTotal">0</strong></article><article><span>طلبات معلقة / حسابات موقوفة</span><strong id="tajStaffPending">0</strong></article><article><span>حسابات مفعّلة</span><strong id="tajStaffActive">0</strong></article></div>
  <div class="taj-admin-create">
   <h3>إنشاء حساب موظف جديد</h3>
@@ -645,7 +653,8 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 <script src="assets/projects-page.js?v=20261229-80"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/admin.js?v=20261229-71"></script>
-<script src="assets/auth.js?v=20261229-69"></script>\n</body>
+<script src="assets/auth.js?v=20261231-2"></script>
+</body>
 </html>
 
 
