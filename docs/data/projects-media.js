@@ -116,9 +116,9 @@ window.TAJ_MEDIA = {
       group: 'malls', name: 'Strip Mall 3', location: 'العاصمة الإدارية',
       tagline: 'ستريب مول — وحدات تجارية بواجهات على الشارع.',
       cover: 'assets/projects/strip-mall-3.jpg',
-      gallery: ['assets/projects/strip-mall-3.jpg'],
+      gallery: ['assets/projects/strip-mall-3.jpg', 'assets/projects/strip-mall-3-day.jpg'],
       cutplans: false, plates: [],
-      placeholder: true
+      placeholder: false
     },
     'strip-mall-4': {
       group: 'malls', name: 'Strip Mall 4', location: 'العاصمة الإدارية',
