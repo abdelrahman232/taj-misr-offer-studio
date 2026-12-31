@@ -1243,14 +1243,24 @@ var OfferPDF = (function () {
     setTheme(bundle.theme);
     var units = (bundle.units || []).filter(function (u) { return u && u.unit; });
     if (!units.length) return null;
-    if (bundle.hero && bundle.hero.bytes) d.addImage('BHero', bundle.hero.bytes, bundle.hero.w, bundle.hero.h);
-    drawBundleCover(d, bundle, units);
-    units.forEach(function (u, i) {
-      P_BASE = d.pages.length;
-      drawUnit(d, u, bundle, { skipCover: true, skipClosing: i < units.length - 1 });
-    });
-    P_BASE = 0;
-    return d.toBytes();
+    /* الترتيب على مرتين: مرة نعدّ الصفحات، ومرة نرسم ورقم الصفحة النهائي معروف،
+       فيطلع كل فوتر واحد زي التاني: Page N of <إجمالي الباندل> */
+    function drawAll(target) {
+      if (bundle.hero && bundle.hero.bytes) target.addImage('BHero', bundle.hero.bytes, bundle.hero.w, bundle.hero.h);
+      drawBundleCover(target, bundle, units);
+      units.forEach(function (u, i) {
+        P_BASE = target.pages.length;
+        drawUnit(target, u, bundle, { skipCover: true, skipClosing: i < units.length - 1 });
+      });
+    }
+    drawAll(d);
+    var total = d.pages.length;
+    P_BASE = 0; P_TOTAL = total;
+    var d2 = new Doc(measure);
+    setTheme(bundle.theme);
+    drawAll(d2);
+    P_BASE = 0; P_TOTAL = 0;
+    return d2.toBytes();
   }
 
   return { build: build, buildBundle: buildBundle, setTheme: setTheme, fmtMoney: fmtMoney, fmtDate: fmtDate, Doc: Doc, W: W, H: H };
