@@ -315,10 +315,13 @@ var OfferPDF = (function () {
     });
   }
 
+  var P_BASE = 0, P_TOTAL = 0;   /* صفحة الباندل: ترقيم متصل بدل ما كل وحدة تبدأ من 1 */
   function footer(d, pageNo, totalPages) {
     /* من غير اسم ولا رقم تليفون — الخط ورقم الصفحة بس */
     d.line(M, 786, RIGHT, 786, { color: DARK ? C.softgold : C.rule, width: DARK ? 0.5 : 0.6 });
-    d.text('Page ' + pageNo + (totalPages ? ' of ' + totalPages : ''), RIGHT, 799,
+    var n = pageNo + P_BASE;
+    var t = P_TOTAL || totalPages;
+    d.text('Page ' + n + (t ? ' of ' + t : ''), RIGHT, 799,
            { font: 'F1', size: 8, color: C.gray, align: 'right' });
   }
 
@@ -373,9 +376,17 @@ var OfferPDF = (function () {
             hero, logo, masterPlan, planPages[], qr}
      صفحة 1: الوحدة + جدول الخطط (سعر/مقدم/بعد 3 شهور/ربع سنوي/شهري) + سطور قليلة.
      بعدها: الماستر بلان، ثم جدول السداد لكل خطة، ثم خطة الوحدة. */
+  /* build() = one unit. buildBundle() draws several units into the same document.
+     drawUnit() is the whole page sequence for one unit; it never creates the Doc. */
   function build(doc, measure) {
-    setTheme(doc.theme);
+    P_BASE = 0; P_TOTAL = 0;
     var d = new Doc(measure);
+    drawUnit(d, doc, doc);
+    return d.toBytes();
+  }
+
+  function drawUnit(d, doc, outer, opts) {
+    setTheme(outer.theme);
     var unit = doc.unit, project = doc.project;
     var plans = (doc.plans || []).filter(function (p) { return p && p.price; });
     var offerDate = doc.date || new Date();
@@ -428,6 +439,7 @@ var OfferPDF = (function () {
       return String((u && u.code) || '').replace(/\s*\(\s*\d+\s*%\s*\)\s*$/, '').trim();
     }
 
+    if (!(opts && opts.skipCover)) {
     /* ================= صفحة 1 ================= */
     if (DARK) {
       /* صفحة 1 على لغة الريفيرنس: اسم المشروع فوق شمال، المطوّر فوق يمين،
@@ -659,7 +671,7 @@ var OfferPDF = (function () {
     d.text('TAJ MISR', RIGHT, ySign + 26, { font: 'F3', size: 12.5, color: C.gold, align: 'right' });
     d.text('Developments', RIGHT, ySign + 39, { font: 'F1', size: 7.5, color: C.gray, align: 'right' });
 
-    }
+    } }
 
     /* ---- ترتيب الصفحات زي الأوفر المرجعي: 1 صورة المشروع، 2 تعريف، 3 الماستر بلان،
        4 رسم الوحدة، 5 الخطط، 6 صورة الإقفال — وجداول السداد الكاملة بعدهم لو اتطلبت ---- */
@@ -1078,7 +1090,7 @@ var OfferPDF = (function () {
     }
 
     /* ================= صفحة 6: صورة الإقفال ================= */
-    if (closingPages) {
+    if (closingPages && !(opts && opts.skipClosing)) {
       d.newPage();
       var cl = doc.closing;
       var chh = W * (cl.h / cl.w);
@@ -1158,9 +1170,88 @@ var OfferPDF = (function () {
 
       footer(d, pageNoS, totalPages);
     });
+  }
 
+  /* ================= bundle: more than one unit in one offer ================= */
+  function drawBundleCover(d, bundle, units) {
+    var p0 = units[0].project;
+    var names = [], cities = [];
+    units.forEach(function (u) {
+      if (names.indexOf(u.project.name) < 0) names.push(u.project.name);
+      if (u.project.location && cities.indexOf(u.project.location) < 0) cities.push(u.project.location);
+    });
+    d.text(names.join('  ·  '), M, 46, { font: 'F3', size: 20, color: C.ink });
+    d.text('Taj Misr', RIGHT, 36, { font: 'F2', size: 7.4, color: C.ink, align: 'right' });
+    d.text('Developments', RIGHT, 45, { font: 'F1', size: 7, color: C.gray, align: 'right' });
+    if (cities.length) d.text(cities.join('  ·  ').toUpperCase(), M, 60, { font: 'F1', size: 7.2, color: C.gold });
+    d.text(units.length + ' UNITS IN ONE OFFER', M, 96, { font: 'F1', size: 8.2, color: C.gold });
+    d.line(M, 108, RIGHT, 108, { color: DARK ? C.softgold : C.rule, width: 0.6 });
+
+    /* كل وحدة بسطرها: الدور والمساحة والفيو، وبعدها أرقامها */
+    var y = 138;
+    var colA = M + 210, colB = M + 320;
+    d.text('UNIT', M, y, { font: 'F1', size: 7.2, color: C.gray });
+    d.text('15-YEAR', colA, y, { font: 'F1', size: 7.2, color: C.gray });
+    d.text('MONTHLY', colB, y, { font: 'F1', size: 7.2, color: C.gray });
+    d.text('10-YEAR', colB + 92, y, { font: 'F1', size: 7.2, color: C.gray });
+    d.text('MONTHLY', colB + 184, y, { font: 'F1', size: 7.2, color: C.gray });
+    y += 10;
+    d.line(M, y, RIGHT, y, { color: DARK ? C.softgold : C.rule, width: 0.5 });
+    y += 22;
+
+    var sum15 = 0, sum10 = 0, sumM15 = 0, sumM10 = 0;
+    units.forEach(function (u, i) {
+      var un = u.unit;
+      var p15 = null, p10 = null;
+      (u.plans || []).forEach(function (pl) {
+        if (!pl || !pl.price) return;
+        if (pl.n === 60) p15 = pl; else if (pl.n === 40) p10 = pl;
+      });
+      var label = 'Floor ' + (un.floor || un.zone || '—') + '  ·  ' + fmtMoney(un.area) + ' m²' +
+                  (un.view ? '  ·  ' + un.view : '');
+      d.text(label, M, y, { font: 'F2', size: 10, color: C.ink });
+      if (p15) { d.text(fmtMoney(p15.price), colA, y, { font: 'F2', size: 10, color: C.gold });
+                 if (p15.monthly) d.text(fmtMoney(p15.monthly), colB, y, { font: 'F1', size: 9, color: C.soft }); }
+      if (p10) { d.text(fmtMoney(p10.price), colB + 92, y, { font: 'F2', size: 10, color: C.ink });
+                 if (p10.monthly) d.text(fmtMoney(p10.monthly), colB + 184, y, { font: 'F1', size: 9, color: C.soft }); }
+      if (p15) { sum15 += p15.price; sumM15 += (p15.monthly || 0); }
+      if (p10) { sum10 += p10.price; sumM10 += (p10.monthly || 0); }
+      y += 26;
+    });
+
+    y += 4;
+    d.line(M, y, RIGHT, y, { color: DARK ? C.softgold : C.rule, width: 0.8 });
+    y += 24;
+    d.text('COMBINED TOTAL', M, y, { font: 'F2', size: 10.5, color: C.ink });
+    if (sum15) { d.text(fmtMoney(sum15), colA, y, { font: 'F2', size: 11.5, color: C.gold });
+                 if (sumM15) d.text(fmtMoney(sumM15), colB, y, { font: 'F1', size: 9.5, color: C.soft }); }
+    if (sum10) { d.text(fmtMoney(sum10), colB + 92, y, { font: 'F2', size: 11.5, color: C.gold });
+                 if (sumM10) d.text(fmtMoney(sumM10), colB + 184, y, { font: 'F1', size: 9.5, color: C.soft }); }
+    y += 26;
+    d.text('Both plans, both units, one total each.', M, y, { font: 'F1', size: 7.6, color: C.gray });
+
+    if (bundle.hero && bundle.hero.bytes) {
+      var hh = 300;
+      d.image('BHero', 0, H - hh, W, hh);
+    }
+    footer(d, 1, 0);
+  }
+
+  function buildBundle(bundle, measure) {
+    P_BASE = 0; P_TOTAL = 0;
+    var d = new Doc(measure);
+    setTheme(bundle.theme);
+    var units = (bundle.units || []).filter(function (u) { return u && u.unit; });
+    if (!units.length) return null;
+    if (bundle.hero && bundle.hero.bytes) d.addImage('BHero', bundle.hero.bytes, bundle.hero.w, bundle.hero.h);
+    drawBundleCover(d, bundle, units);
+    units.forEach(function (u, i) {
+      P_BASE = d.pages.length;
+      drawUnit(d, u, bundle, { skipCover: true, skipClosing: i < units.length - 1 });
+    });
+    P_BASE = 0;
     return d.toBytes();
   }
 
-  return { build: build, setTheme: setTheme, fmtMoney: fmtMoney, fmtDate: fmtDate, Doc: Doc, W: W, H: H };
+  return { build: build, buildBundle: buildBundle, setTheme: setTheme, fmtMoney: fmtMoney, fmtDate: fmtDate, Doc: Doc, W: W, H: H };
 })();
