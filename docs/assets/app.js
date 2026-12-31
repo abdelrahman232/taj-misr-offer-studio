@@ -642,8 +642,7 @@
              '<span class="l1">' + codeHTML(u.code) + '</span>' +
              '<span class="price">' + (price ? fmt(price) : '—') + '</span>' +
              '<span class="l2">' + esc(sub) + '</span>' +
-             '<span class="st">' + esc(u.status) + '</span>' +
-             addBtnHTML('' + i, inb) +
+             '<span class="st-wrap"><span class="st">' + esc(u.status) + '</span>' + addBtnHTML('' + i, inb) + '</span>' +
              '</li>';
     }).join('') || '<li class="list-more">مفيش وحدات مطابقة للفلاتر دي</li>';
 
@@ -663,7 +662,7 @@
           '<li class="sel pinned' + (inMulti(su) ? ' inbundle' : '') + '"><span class="l1">' + codeHTML(su.code) + '</span>' +
           '<span class="price">' + (sp ? fmt(sp) : '—') + '</span>' +
           '<span class="l2">' + esc(ssub) + '</span>' +
-          '<span class="st">' + esc(su.status) + '</span>' + addBtnHTML('pin', inMulti(su)) + '</li>');
+          '<span class="st-wrap"><span class="st">' + esc(su.status) + '</span>' + addBtnHTML('pin', inMulti(su)) + '</span></li>');
       }
     }
 
@@ -1867,6 +1866,8 @@
     var bar = $('multiBar');
     if (!bar) return;
     bar.hidden = state.multi.length === 0;
+    /* شريط التثبيت ميقفش فوق لوحة العرض المجمّع */
+    try { document.dispatchEvent(new CustomEvent('taj:multibar', { detail: { open: state.multi.length > 0 } })); } catch (e) {}
     if (!state.multi.length) { multiNote(''); return; }
     var p = state.multi[0].project;
     var cnt = $('multiCount');

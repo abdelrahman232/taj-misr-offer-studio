@@ -18,20 +18,42 @@
   }
   function dismiss() {
     try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
-    if (bar) bar.hidden = true;
-    document.body.classList.remove('taj-install-open');
+    shown = false;
+    hideBar();
   }
   function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function phoneWidth() {
     try { return window.matchMedia('(max-width: 900px)').matches || isIOS(); } catch (e) { return true; }
   }
+  var shown = false;
   function show(html, showButton) {
     if (!bar || standalone || dismissedRecently() || !phoneWidth()) return;
     if (note && html) note.innerHTML = html;
     if (goBtn) goBtn.hidden = !showButton;
+    shown = true;
     bar.hidden = false;
     document.body.classList.add('taj-install-open');
   }
+  function hideBar() {
+    if (bar) bar.hidden = true;
+    document.body.classList.remove('taj-install-open');
+  }
+  /* على شاشة كبيرة الشريط ميفضلش مفتوح لو الشاشة اتوسّعت */
+  try {
+    var mq = window.matchMedia('(max-width: 900px)');
+    var onWidth = function () { if (!mq.matches) hideBar(); };
+    if (mq.addEventListener) mq.addEventListener('change', onWidth); else if (mq.addListener) mq.addListener(onWidth);
+  } catch (e) {}
+
+  /* لوحة العرض المجمّع مفتوحة: الشريط يبعد عن الطريق، ويرجع لما اللوحة تفضى */
+  document.addEventListener('taj:multibar', function (e) {
+    var open = !!(e.detail && e.detail.open);
+    if (open) { hideBar(); return; }
+    if (shown && bar && bar.hidden && !standalone && !dismissedRecently() && phoneWidth()) {
+      bar.hidden = false;
+      document.body.classList.add('taj-install-open');
+    }
+  });
 
   if (standalone) { document.documentElement.setAttribute('data-standalone', '1'); }
 

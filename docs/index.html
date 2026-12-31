@@ -286,7 +286,15 @@ body.taj-modal-open{overflow:hidden}
 #tajInstall button[hidden]{display:none!important}
 #tajInstall #tajInstallLater{border-color:#5a4b31;background:transparent;color:#c3b192}
 body.taj-install-open #workspaceDock{bottom:auto}
-@media(max-width:520px){#tajInstall{flex-direction:column;align-items:stretch;text-align:center}#tajInstall .ti-acts{justify-content:center}}
+@media(max-width:520px){
+ #tajInstall{flex-direction:row;align-items:center;text-align:start;gap:8px;padding:9px 11px;border-radius:12px}
+ #tajInstall .ti-txt{min-width:0;gap:1px}
+ #tajInstall .ti-txt b{font-size:12.5px}
+ #tajInstall .ti-txt span{font-size:10.5px;line-height:1.4}
+ #tajInstall .ti-acts{gap:6px}
+ #tajInstall button{padding:7px 10px;font-size:12px}
+}
+body.taj-install-open{padding-bottom:104px}
 .taj-admin-create{margin:0 0 18px;padding:16px 18px;border:1px solid rgba(201,166,106,.28);border-radius:12px;background:rgba(255,255,255,.02)}
 .taj-admin-create h3{margin:0 0 6px;font:600 16px Georgia,serif;color:#f0d9a8}
 .taj-admin-create p{margin:0 0 12px;color:#a99b84;font-size:12px;line-height:1.7}
