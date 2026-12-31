@@ -20,6 +20,7 @@
     premium: false,        /* كوشير = Co-Share: فلتر الوحدات اللي ليها أسهم — اختياري، مش بيغيّر القايمة الافتراضية */
     query: '',
     selected: null,        // {project, unit}
+    multi: [],             // عرض مجمّع: [{project, unit}] — وحدات من مشروع واحد
     planStates: {},        // مفتاح الخطة -> { on, price, down, second, per, monthly, touched }
     contractDate: new Date(),
     showCode: false,
@@ -632,12 +633,17 @@
       var price = unitPrice(u);
       var sub = [u.area ? fmt(u.area) + ' م²' : '', u.floor ? 'دور ' + u.floor : '', u.view || '', u.type || '']
         .filter(Boolean).join(' · ');
-      var sel = state.selected && state.selected.unit === u ? ' class="sel"' : '';
+      var cls = [];
+      if (state.selected && state.selected.unit === u) cls.push('sel');
+      var inb = inMulti(u);
+      if (inb) cls.push('inbundle');
+      var sel = cls.length ? ' class="' + cls.join(' ') + '"' : '';
       return '<li data-i="' + i + '"' + sel + '>' +
              '<span class="l1">' + codeHTML(u.code) + '</span>' +
              '<span class="price">' + (price ? fmt(price) : '—') + '</span>' +
              '<span class="l2">' + esc(sub) + '</span>' +
              '<span class="st">' + esc(u.status) + '</span>' +
+             addBtnHTML('' + i, inb) +
              '</li>';
     }).join('') || '<li class="list-more">مفيش وحدات مطابقة للفلاتر دي</li>';
 
@@ -654,10 +660,10 @@
         var ssub = [su.area ? fmt(su.area) + ' م²' : '', su.floor ? 'دور ' + su.floor : '', su.view || '', su.type || '']
           .filter(Boolean).join(' · ');
         ul.insertAdjacentHTML('afterbegin',
-          '<li class="sel pinned"><span class="l1">' + codeHTML(su.code) + '</span>' +
+          '<li class="sel pinned' + (inMulti(su) ? ' inbundle' : '') + '"><span class="l1">' + codeHTML(su.code) + '</span>' +
           '<span class="price">' + (sp ? fmt(sp) : '—') + '</span>' +
           '<span class="l2">' + esc(ssub) + '</span>' +
-          '<span class="st">' + esc(su.status) + '</span></li>');
+          '<span class="st">' + esc(su.status) + '</span>' + addBtnHTML('pin', inMulti(su)) + '</li>');
       }
     }
 
@@ -668,6 +674,18 @@
       });
     });
 
+    /* زر + على كل صف: يضيف الوحدة للعرض المجمّع من غير ما يختارها */
+    Array.prototype.forEach.call(ul.querySelectorAll('button.addb'), function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var k = b.getAttribute('data-add');
+        var u2 = k === 'pin' ? (state.selected && state.selected.unit) : shown[+k];
+        var p2 = k === 'pin' ? (state.selected && state.selected.project) : projectById(state.projectId);
+        multiToggle(p2, u2, b);
+      });
+    });
+
+    renderMultiBar();
     updateFilterWarn();
   }
 
@@ -1796,6 +1814,127 @@
     return OfferPDF.build(doc, measure);
   }
 
+  /* ---------- عرض مجمّع: أكتر من وحدة في ملف واحد ---------- */
+  var MULTI_MAX = 6;
+
+  function addBtnHTML(key, on) {
+    return '<button class="addb" type="button" data-add="' + key + '" aria-pressed="' + (on ? 'true' : 'false') +
+           '" title="' + (on ? 'شيله من العرض المجمّع' : 'ضيفه للعرض المجمّع') + '">' + (on ? '\u2713' : '+') + '</button>';
+  }
+
+  function multiIndex(u) {
+    for (var i = 0; i < state.multi.length; i++) if (state.multi[i].unit === u) return i;
+    return -1;
+  }
+  function inMulti(u) { return multiIndex(u) >= 0; }
+
+  function multiNote(msg) {
+    var el = $('multiNote');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function multiToggle(p, u, btn) {
+    if (!p || !u) return;
+    var i = multiIndex(u);
+    if (i >= 0) {
+      state.multi.splice(i, 1);
+    } else {
+      if (state.multi.length && state.multi[0].project.id !== p.id) {
+        multiNote('العرض المجمّع بضم وحدات من مشروع واحد بس — امسح الاختيار الحالي الأول.');
+        return;
+      }
+      if (state.multi.length >= MULTI_MAX) {
+        multiNote('الحد الأقصى ' + MULTI_MAX + ' وحدات في العرض الواحد.');
+        return;
+      }
+      state.multi.push({ project: p, unit: u });
+    }
+    multiNote('');
+    if (btn) {
+      var on = inMulti(u);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '\u2713' : '+';
+      btn.title = on ? 'شيله من العرض المجمّع' : 'ضيفه للعرض المجمّع';
+      var li = btn.closest ? btn.closest('li') : null;
+      if (li) { if (on) li.classList.add('inbundle'); else li.classList.remove('inbundle'); }
+    }
+    renderMultiBar();
+  }
+
+  function renderMultiBar() {
+    var bar = $('multiBar');
+    if (!bar) return;
+    bar.hidden = state.multi.length === 0;
+    if (!state.multi.length) { multiNote(''); return; }
+    var p = state.multi[0].project;
+    var cnt = $('multiCount');
+    if (cnt) cnt.textContent = state.multi.length + ' وحدات · ' + p.name;
+    var chips = $('multiChips');
+    if (chips) {
+      chips.innerHTML = state.multi.map(function (x, i) {
+        return '<span class="multi-chip">' + codeHTML(x.unit.code) +
+               (x.unit.area ? ' · ' + fmt(x.unit.area) + ' م²' : '') +
+               '<button type="button" data-rm="' + i + '" title="شيل من العرض">\u00d7</button></span>';
+      }).join('');
+      Array.prototype.forEach.call(chips.querySelectorAll('button[data-rm]'), function (b) {
+        b.addEventListener('click', function () {
+          state.multi.splice(+b.getAttribute('data-rm'), 1);
+          multiNote(''); renderMultiBar(); renderList();
+        });
+      });
+    }
+    var build = $('btnMultiBuild');
+    if (build) {
+      build.disabled = state.multi.length < 2;
+      build.textContent = state.multi.length < 2
+        ? 'محتاج وحدتين على الأقل'
+        : 'اعمل عرض مجمّع (' + state.multi.length + ')';
+    }
+  }
+
+  function multiAddCodes(raw) {
+    var codes = String(raw == null ? ($('multiCodes') ? $('multiCodes').value : '') : raw)
+      .split(/[,\u060c\s]+/).filter(Boolean);
+    var missed = [], added = 0;
+    codes.forEach(function (c) {
+      var f = findSelection(c);
+      if (!f || inMulti(f.unit)) { missed.push(c); return; }
+      if (state.multi.length && state.multi[0].project.id !== f.project.id) { missed.push(c); return; }
+      if (state.multi.length >= MULTI_MAX) { missed.push(c); return; }
+      state.multi.push({ project: f.project, unit: f.unit }); added++;
+    });
+    if ($('multiCodes')) $('multiCodes').value = '';
+    renderMultiBar(); renderList();
+    if (missed.length) multiNote('مش لقيته أو مش مناسب: ' + missed.join(', '));
+    else if (added) multiNote('');
+  }
+
+  function multiClear() { state.multi = []; multiNote(''); renderMultiBar(); renderList(); }
+
+  async function multiBuild() {
+    if (state.multi.length < 2) return { ok: false, why: 'need at least two units' };
+    var btn = $('btnMultiBuild'), old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'بيجهّز…'; }
+    try {
+      var bytes = await buildBundlePdf(state.multi.slice());
+      if (!bytes) { multiNote('واحدة من الوحدات مفيهاش سعر في الشيت — مش هينفع تدخل العرض.'); return { ok: false, why: 'no plan price' }; }
+      var p = state.multi[0].project;
+      var name = 'Offer - ' + docName(p.name) + ' - ' + state.multi.length + ' units' +
+                 (state.theme === 'light' ? ' - white' : '') + '.pdf';
+      deliverBytes(bytes, name);
+      multiNote('نزل الملف: غلاف مجمّع فيه الوحدتين والإجمالي، صفحة لكل وحدة، وإقفال واحد.');
+      return { ok: true, bytes: bytes.length, units: state.multi.length };
+    } catch (e) {
+      multiNote('حصلت مشكلة وأنا بجهّز الملف — جرّب تاني.');
+      return { ok: false, why: String(e && e.message || e) };
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+      renderMultiBar();
+    }
+  }
+
   /* خطط الوحدة من الشيت نفسه — مش من الخطة المختارة في الشاشة */
   function plansForUnit(p, u) {
     var out = [];
@@ -1944,10 +2083,10 @@
   }
 
   /* تنزيل البايتس: تحميل مباشر، وفي الويب فيو تاب جديد بعرض الملف */
-  function deliverBytes(bytes) {
+  function deliverBytes(bytes, nameOverride) {
     var blob = new Blob([bytes], { type: 'application/pdf' });
     var url = URL.createObjectURL(blob);
-    var name = fileName();
+    var name = nameOverride || fileName();
 
     /* متصفح عادي: تحميل مباشر. ويب فيو (تطبيق الموبايل): تاب جديد بعرض الملف. */
     var inApp = /Instinct|wv\)|; wv/i.test(navigator.userAgent || '');
@@ -2351,6 +2490,13 @@
     if ($('btnShare')) $('btnShare').addEventListener('click', function () { shareOffer(); });
 
     $('btnPdf').addEventListener('click', function () { download(); });
+    if ($('btnMultiBuild')) $('btnMultiBuild').addEventListener('click', function () { multiBuild(); });
+    if ($('btnMultiClear')) $('btnMultiClear').addEventListener('click', function () { multiClear(); });
+    if ($('btnMultiAdd')) $('btnMultiAdd').addEventListener('click', function () { multiAddCodes(); });
+    if ($('multiCodes')) $('multiCodes').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); multiAddCodes(); }
+    });
+    renderMultiBar();
     if ($('btnSheetClose')) $('btnSheetClose').addEventListener('click', function () {
       $('offerBody').hidden = true;
       $('emptyState').hidden = false;
@@ -2514,6 +2660,13 @@
       st.per = st.n ? r2(rest / st.n) : 0;
       st.monthly = r2(st.per / 3);
       renderPlanCards(); renderPreview();
+    },
+    multi: {
+      add: function (codes) { multiAddCodes(codes); return state.multi.map(function (x) { return x.unit.code; }); },
+      toggle: function (code) { var f = findSelection(code); if (f) multiToggle(f.project, f.unit, null); return state.multi.map(function (x) { return x.unit.code; }); },
+      clear: function () { multiClear(); },
+      list: function () { return state.multi.map(function (x) { return x.unit.code; }); },
+      build: function () { return multiBuild(); }
     },
     buildPdf: buildPdf,
     setTheme: setTheme,

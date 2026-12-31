@@ -1249,7 +1249,8 @@ var OfferPDF = (function () {
       if (bundle.hero && bundle.hero.bytes) target.addImage('BHero', bundle.hero.bytes, bundle.hero.w, bundle.hero.h);
       drawBundleCover(target, bundle, units);
       units.forEach(function (u, i) {
-        P_BASE = target.pages.length;
+        /* الوحدة بتبدأ عدّها من ٢ (صفحة الغلاف مش بتترسم)، فالإزاحة = عدد الصفحات - ١ */
+        P_BASE = target.pages.length - 1;
         drawUnit(target, u, bundle, { skipCover: true, skipClosing: i < units.length - 1 });
       });
     }

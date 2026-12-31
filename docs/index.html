@@ -544,6 +544,22 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
     </div>
     <div id="koshirBand" class="koshir-band" hidden></div>
     <ul id="unitList" class="unit-list"></ul>
+
+    <div id="multiBar" class="multi-bar" hidden>
+      <div class="multi-head">
+        <span id="multiCount" class="multi-count">—</span>
+        <span class="multi-tools">
+          <button id="btnMultiBuild" class="chip" type="button" disabled>محتاج وحدتين على الأقل</button>
+          <button id="btnMultiClear" class="link" type="button">مسح</button>
+        </span>
+      </div>
+      <div id="multiChips" class="multi-chips"></div>
+      <div class="multi-add">
+        <input id="multiCodes" type="text" placeholder="أكواد الوحدات، بينهم فاصلة" aria-label="أكواد الوحدات للعرض المجمّع" />
+        <button id="btnMultiAdd" class="chip" type="button">ضيف</button>
+      </div>
+      <div id="multiNote" class="multi-note" hidden></div>
+    </div>
   </section>
 
   <!-- ============ left: unit + plan + export ============ -->

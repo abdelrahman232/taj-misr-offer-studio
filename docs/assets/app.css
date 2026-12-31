@@ -154,6 +154,26 @@ input[type=search]{font-size:17.5px;padding:13px 15px}
 .unit-list .st{font-size:12.5px;padding:3px 9px;border-radius:20px;background:#f1ede2;color:var(--ink-soft);white-space:nowrap}
 .list-more{padding:10px 4px;font-size:14px;color:var(--muted);text-align:center}
 
+/* ---------- العرض المجمّع (أكتر من وحدة في ملف) ---------- */
+.unit-list li{grid-template-columns:minmax(0,1fr) auto 30px;gap:4px 8px}
+.unit-list .l1,.unit-list .l2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unit-list li.inbundle{background:#fbf6ea}
+.unit-list .addb{grid-row:1 / span 2;align-self:center;justify-self:end;width:28px;height:28px;padding:0;
+  border:1px solid #e2d8c2;border-radius:8px;background:#fff;color:var(--gold);font-size:15px;line-height:1;cursor:pointer}
+.unit-list .addb:hover{border-color:var(--gold)}
+.unit-list .addb[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
+.multi-bar{margin-top:12px;padding:11px 13px;border:1px solid #e6cf9a;border-radius:12px;background:#fbf4e2}
+.multi-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.multi-count{font-size:14px;font-weight:700;color:#8a5a12}
+.multi-tools{display:flex;align-items:center;gap:10px}
+.multi-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.multi-chips:empty{display:none}
+.multi-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;background:#fff;border:1px solid #e6cf9a;font-size:13px;color:var(--ink-soft)}
+.multi-chip button{border:0;background:none;color:#8a5a12;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+.multi-add{display:flex;gap:8px;margin-top:9px}
+.multi-add input{flex:1;min-width:0;padding:7px 10px;border:1px solid #e2d8c2;border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.multi-note{margin-top:9px;font-size:13.5px;line-height:1.45;color:#8a5a12}
+
 /* ---------- offer panel ---------- */
 .empty{text-align:center;padding:70px 24px;color:var(--muted)}
 .empty h2{font-size:21px;color:var(--ink);margin-bottom:8px}
