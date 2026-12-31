@@ -1700,6 +1700,118 @@
     });
   }
 
+  /* مكان العلامة جوّه مساحة الوحدة نفسها: أبعد نقطة عن أي حيطة أو نواة،
+     مش مركز الشكل. الوحدة على L بتاخد العلامة في أوسع جزء منها بدل الزاوية. */
+  var SMART_CACHE = {};
+
+  function smartMarkPoint(uri, pos) {
+    var key = String(uri).slice(-80) + '|' + pos[0].toFixed(4) + ',' + pos[1].toFixed(4);
+    if (SMART_CACHE[key]) return Promise.resolve(SMART_CACHE[key]);
+    return new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () {
+        var out = null;
+        try { out = computeSmartPoint(im, pos); } catch (e) { out = null; }
+        if (out) SMART_CACHE[key] = out;
+        resolve(out);
+      };
+      im.onerror = function () { resolve(null); };
+      im.src = uri;
+    });
+  }
+
+  function computeSmartPoint(im, pos) {
+    var W0 = im.naturalWidth || im.width, H0 = im.naturalHeight || im.height;
+    if (!W0 || !H0) return null;
+    var scale = Math.min(1, 900 / W0);
+    var w = Math.max(1, Math.round(W0 * scale)), h = Math.max(1, Math.round(H0 * scale));
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var g = cv.getContext('2d');
+    g.drawImage(im, 0, 0, w, h);
+    var cx = Math.round(pos[0] * w), cy = Math.round(pos[1] * h);
+    var win = {
+      x0: Math.max(0, cx - Math.round(w * 0.055)), x1: Math.min(w - 1, cx + Math.round(w * 0.055)),
+      y0: Math.max(0, cy - Math.round(h * 0.07)),  y1: Math.min(h - 1, cy + Math.round(h * 0.07))
+    };
+    var ww = win.x1 - win.x0 + 1, wh = win.y1 - win.y0 + 1;
+    if (ww < 14 || wh < 14) return null;
+    var data = g.getImageData(win.x0, win.y0, ww, wh).data;
+
+    /* لون أرضية الوحدة = أكتر لون متكرر في النافذة، بعد استبعاد الورق الأبيض والخطوط السودة */
+    var hist = {}, best = null, bestN = 0, i, j;
+    for (i = 0; i < ww * wh; i++) {
+      var r = data[i * 4], gg = data[i * 4 + 1], b = data[i * 4 + 2];
+      if (r > 230 && gg > 230 && b > 230) continue;
+      if (r < 70 && gg < 70 && b < 70) continue;
+      var k = ((r >> 4) << 8) | ((gg >> 4) << 4) | (b >> 4);
+      hist[k] = (hist[k] || 0) + 1;
+      if (hist[k] > bestN) { bestN = hist[k]; best = k; }
+    }
+    if (best == null || bestN < ww * wh * 0.04) return null;
+    var br = ((best >> 8) & 15) * 16 + 8, bgc = ((best >> 4) & 15) * 16 + 8, bb = (best & 15) * 16 + 8;
+
+    var mask = new Uint8Array(ww * wh);
+    for (j = 0; j < ww * wh; j++) {
+      var dr = data[j * 4] - br, dg = data[j * 4 + 1] - bgc, db = data[j * 4 + 2] - bb;
+      mask[j] = (dr * dr + dg * dg + db * db) < 1200 ? 1 : 0;
+    }
+
+    /* الجزء المتصل اللي فيه أقرب بكسل أرضية لنقطة العلامة */
+    var sx = Math.min(ww - 1, Math.max(0, cx - win.x0)), sy = Math.min(wh - 1, Math.max(0, cy - win.y0));
+    var seed = -1, bestD = 1e9;
+    for (j = 0; j < wh; j++) for (i = 0; i < ww; i++) {
+      var idx = j * ww + i;
+      if (!mask[idx]) continue;
+      var dd = (i - sx) * (i - sx) + (j - sy) * (j - sy);
+      if (dd < bestD) { bestD = dd; seed = idx; }
+    }
+    if (seed < 0) return null;
+    var comp = new Uint8Array(ww * wh), stack = [seed];
+    comp[seed] = 1;
+    while (stack.length) {
+      var cur = stack.pop(), cxx = cur % ww, cyy = (cur - cxx) / ww;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var nx = cxx + dx, ny = cyy + dy;
+        if (nx < 0 || ny < 0 || nx >= ww || ny >= wh) continue;
+        var ni = ny * ww + nx;
+        if (!mask[ni] || comp[ni]) continue;
+        comp[ni] = 1; stack.push(ni);
+      }
+    }
+
+    /* مسافة كل بكسل عن أقرب حيطة (chamfer)، وناخد أبعد نقطة */
+    var INF = 1e9, dist = new Float32Array(ww * wh);
+    for (j = 0; j < ww * wh; j++) dist[j] = comp[j] ? INF : 0;
+    var d1 = 1, d2 = 1.4142;
+    for (j = 0; j < wh; j++) for (i = 0; i < ww; i++) {
+      var id = j * ww + i;
+      if (!comp[id]) continue;
+      var v = dist[id];
+      if (i > 0) v = Math.min(v, dist[id - 1] + d1);
+      if (j > 0) v = Math.min(v, dist[id - ww] + d1);
+      if (i > 0 && j > 0) v = Math.min(v, dist[id - ww - 1] + d2);
+      if (i < ww - 1 && j > 0) v = Math.min(v, dist[id - ww + 1] + d2);
+      dist[id] = v;
+    }
+    for (j = wh - 1; j >= 0; j--) for (i = ww - 1; i >= 0; i--) {
+      var id2 = j * ww + i;
+      if (!comp[id2]) continue;
+      var v2 = dist[id2];
+      if (i < ww - 1) v2 = Math.min(v2, dist[id2 + 1] + d1);
+      if (j < wh - 1) v2 = Math.min(v2, dist[id2 + ww] + d1);
+      if (i < ww - 1 && j < wh - 1) v2 = Math.min(v2, dist[id2 + ww + 1] + d2);
+      if (i > 0 && j < wh - 1) v2 = Math.min(v2, dist[id2 + ww - 1] + d2);
+      dist[id2] = v2;
+    }
+    var bi = -1, bv = 0;
+    for (j = 0; j < ww * wh; j++) if (comp[j] && dist[j] > bv && dist[j] < INF / 2) { bv = dist[j]; bi = j; }
+    if (bi < 0 || bv < 8) return null;   /* مساحة ضيقة: نسيب النقطة الأصلية */
+    var fx = (win.x0 + (bi % ww) + 0.5) / w, fy = (win.y0 + Math.floor(bi / ww) + 0.5) / h;
+    /* لو الحركة بسيطة، منتحركش */
+    if (Math.abs(fx - pos[0]) < 0.0006 && Math.abs(fy - pos[1]) < 0.0006) return null;
+    return [fx, fy];
+  }
+
   /* كل صفحات وحدة واحدة: الرسمات، الخطط، والصورة — من غير ما يبني ملف لوحده */
   async function unitDocFor(p, u, plans) {
 
@@ -1735,6 +1847,11 @@
       var mpos = (m.pos && m.pos[u.code]) || null;
       /* خطة مكتوب عليها crop:false بتتعرض كاملة مع علامة على الدكان نفسه — أطول من إنها تتقص */
       var cropMode = !!(mpos && m.crop !== false);
+      /* في صفحة الزوم: العلامة تتحط في أوسع جزء من الوحدة نفسها، مش في مركز الشكل */
+      if (cropMode) {
+        var smart = await smartMarkPoint(uri, mpos);
+        if (smart) mpos = smart;
+      }
       matchPages.push({
         bytes: asset.bytes, w: asset.w, h: asset.h,
         pos: cropMode ? mpos : null,
