@@ -380,6 +380,8 @@ var OfferPDF = (function () {
      drawUnit() is the whole page sequence for one unit; it never creates the Doc. */
   function build(doc, measure) {
     P_BASE = 0; P_TOTAL = 0;
+    /* الثيم لازم يتظبط قبل إنشاء أول صفحة، وإلا الغلاف بياخد خلفية الرندر اللي قبله */
+    setTheme(doc.theme);
     var d = new Doc(measure);
     drawUnit(d, doc, doc);
     return d.toBytes();
@@ -1239,8 +1241,8 @@ var OfferPDF = (function () {
 
   function buildBundle(bundle, measure) {
     P_BASE = 0; P_TOTAL = 0;
-    var d = new Doc(measure);
     setTheme(bundle.theme);
+    var d = new Doc(measure);
     var units = (bundle.units || []).filter(function (u) { return u && u.unit; });
     if (!units.length) return null;
     /* الترتيب على مرتين: مرة نعدّ الصفحات، ومرة نرسم ورقم الصفحة النهائي معروف،
@@ -1257,8 +1259,8 @@ var OfferPDF = (function () {
     drawAll(d);
     var total = d.pages.length;
     P_BASE = 0; P_TOTAL = total;
-    var d2 = new Doc(measure);
     setTheme(bundle.theme);
+    var d2 = new Doc(measure);
     drawAll(d2);
     P_BASE = 0; P_TOTAL = 0;
     return d2.toBytes();

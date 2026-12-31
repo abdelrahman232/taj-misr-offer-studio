@@ -1719,8 +1719,12 @@
         heading: bd.heading || 'FLOOR PLATE',
         title: bd.title || '',
         subtitle: p.name + ' · Floor ' + u.floor + (state.showCode ? ' · Unit ' + u.code : ''),
-        caption: bmarked ? (bd.captionMarked || bd.caption) : (bd.caption || ''),
-        mark: bmarked ? { x: bpos.x, y: bpos.y, code: u.code } : null
+        /* كود الوحدة وكود الشير مبيطلعوش على الأوفر — العلامة دايرة من غير تاج */
+        caption: bmarked
+          ? (state.showCode ? (bd.captionMarked || bd.caption)
+                            : ['The gold ring marks the unit this offer is for.'].concat((bd.caption || []).slice(1)))
+          : (bd.caption || ''),
+        mark: bmarked ? { x: bpos.x, y: bpos.y, code: state.showCode ? u.code : '' } : null
       });
     }
     for (var i = 0; i < matches.length; i++) {
