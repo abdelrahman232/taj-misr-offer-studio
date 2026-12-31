@@ -1683,12 +1683,8 @@
     });
   }
 
-  async function buildPdf() {
-    if (!state.selected) return null;
-    syncCardFields();
-    var p = state.selected.project, u = state.selected.unit;
-    var plans = planList();
-    if (!plans.length) return null;
+  /* كل صفحات وحدة واحدة: الرسمات، الخطط، والصورة — من غير ما يبني ملف لوحده */
+  async function unitDocFor(p, u, plans) {
 
     var bandPages = [];
     var matchPages = [];
@@ -1787,7 +1783,53 @@
       schedules: !!state.showSchedules,
       planPages: planPages
     };
+    return doc;
+  }
+
+  async function buildPdf() {
+    if (!state.selected) return null;
+    syncCardFields();
+    var p = state.selected.project, u = state.selected.unit;
+    var plans = planList();
+    if (!plans.length) return null;
+    var doc = await unitDocFor(p, u, plans);
     return OfferPDF.build(doc, measure);
+  }
+
+  /* خطط الوحدة من الشيت نفسه — مش من الخطة المختارة في الشاشة */
+  function plansForUnit(p, u) {
+    var out = [];
+    ['y15', 'y10', 'cash'].forEach(function (k) {
+      if (!PLANS.planAllowed(p.id, k)) return;
+      var st = defaultPlanState(p, u, k);
+      if (!st || !st.on || !(st.price > 0)) return;
+      out.push(buildPlan(p, u, st));
+    });
+    return out;
+  }
+
+  function findSelection(code) {
+    var want = String(code || '').trim().toLowerCase(), found = null;
+    allUnits().forEach(function (r) {
+      if (String(r.unit.code || '').trim().toLowerCase() === want) found = r;
+    });
+    if (!found) allUnits().forEach(function (r) { if (!found && norm(r.unit.code) === norm(code)) found = r; });
+    return found;
+  }
+
+  /* عرض واحد فيه أكتر من وحدة: غلاف مجمّع + صفحات كل وحدة + إقفال واحد */
+  async function buildBundlePdf(list) {
+    var docs = [];
+    for (var i = 0; i < list.length; i++) {
+      var plans = plansForUnit(list[i].project, list[i].unit);
+      if (!plans.length) return null;
+      docs.push(await unitDocFor(list[i].project, list[i].unit, plans));
+    }
+    var first = docs[0];
+    return OfferPDF.buildBundle({
+      units: docs, theme: state.theme, showCode: state.showCode,
+      date: new Date(), dataDate: first.dataDate, hero: first.hero, logo: first.logo
+    }, measure);
   }
 
   /* اسم الملف هو اللي العميل بيشوفه في واتساب: مستند، مش اسم داخلي */
@@ -2438,6 +2480,15 @@
       state.projectId = found.project.id;
       refreshFilterOptions(); renderList(); selectUnit(found.project, found.unit);
       return found.unit;
+    },
+    exportBundle: async function (codes) {
+      var list = (codes || []).map(findSelection).filter(Boolean);
+      if (list.length < 2) return { ok: false, why: 'need at least two units' };
+      var bytes = await buildBundlePdf(list);
+      if (!bytes) return { ok: false, why: 'one of the units has no plan price' };
+      if (!state.selected) { state.projectId = list[0].project.id; selectUnit(list[0].project, list[0].unit); }
+      deliverBytes(bytes);
+      return { ok: true, bytes: bytes.length, units: list.length };
     },
     setPlan: function (id) { includeOnly([id]); },
     setPlans: function (ids) { includeOnly(ids); },
