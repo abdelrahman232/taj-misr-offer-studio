@@ -22,8 +22,11 @@
     document.body.classList.remove('taj-install-open');
   }
   function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function phoneWidth() {
+    try { return window.matchMedia('(max-width: 900px)').matches || isIOS(); } catch (e) { return true; }
+  }
   function show(html, showButton) {
-    if (!bar || standalone || dismissedRecently()) return;
+    if (!bar || standalone || dismissedRecently() || !phoneWidth()) return;
     if (note && html) note.innerHTML = html;
     if (goBtn) goBtn.hidden = !showButton;
     bar.hidden = false;
