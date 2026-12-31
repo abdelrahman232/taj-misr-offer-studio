@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
- <link rel="icon" type="image/png" href="assets/logo-gold.png?v=20261230-1">
- <link rel="apple-touch-icon" href="assets/logo-gold.png?v=20261230-1">
+ <link rel="manifest" href="manifest.json?v=20261231-1">
+ <meta name="theme-color" content="#0b0d10">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <meta name="apple-mobile-web-app-title" content="تاج مصر">
+ <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261231-1">
+ <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261231-1">
 <title>استوديو العروض · تاج مصر</title>
 <link rel="stylesheet" href="assets/app.css?v=20261230-2">
 <link rel="stylesheet" href="assets/skins.css?v=20261229-65">\n<link rel="stylesheet" href="assets/auth.css?v=20261229-65">
@@ -252,6 +258,17 @@ document.addEventListener('DOMContentLoaded',function(){
 .lux-emp-btn{display:none;align-items:center;gap:6px;border:1px solid #a9874f;background:rgba(42,33,20,.92);color:#f0d9a8;padding:8px 12px;border-radius:3px;font-size:12px;cursor:pointer;flex:none}
 #quickEmployees[hidden],.lux-emp-btn[hidden]{display:none!important}
 @media(max-width:850px){.lux-emp-btn{display:inline-flex}}
+#tajInstall{position:fixed;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:100001;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border:1px solid #a9874f;border-radius:14px;background:linear-gradient(145deg,rgba(28,25,20,.98),rgba(9,9,10,.98));color:#f2e6cf;box-shadow:0 18px 45px rgba(0,0,0,.5);font:13px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif}
+#tajInstall[hidden]{display:none!important}
+#tajInstall .ti-txt{display:flex;flex-direction:column;gap:3px;min-width:180px;flex:1}
+#tajInstall .ti-txt b{color:#f0d9a8;font-size:13.5px;font-weight:600}
+#tajInstall .ti-txt span{color:#a99b84;font-size:11.5px}
+#tajInstall .ti-acts{display:flex;gap:8px;flex:none}
+#tajInstall button{border-radius:9px;padding:9px 14px;font-size:12.5px;cursor:pointer;border:1px solid #a9874f;background:#2a2114;color:#f0d9a8}
+#tajInstall button[hidden]{display:none!important}
+#tajInstall #tajInstallLater{border-color:#5a4b31;background:transparent;color:#c3b192}
+body.taj-install-open #workspaceDock{bottom:auto}
+@media(max-width:520px){#tajInstall{flex-direction:column;align-items:stretch;text-align:center}#tajInstall .ti-acts{justify-content:center}}
 .taj-admin-create{margin:0 0 18px;padding:16px 18px;border:1px solid rgba(201,166,106,.28);border-radius:12px;background:rgba(255,255,255,.02)}
 .taj-admin-create h3{margin:0 0 6px;font:600 16px Georgia,serif;color:#f0d9a8}
 .taj-admin-create p{margin:0 0 12px;color:#a99b84;font-size:12px;line-height:1.7}
@@ -380,6 +397,10 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 </head>
 <body>
 <div id="tajResume" hidden><i></i><span>جاري استعادة الجلسة…</span></div>
+<div id="tajInstall" hidden role="dialog" aria-live="polite">
+ <div class="ti-txt"><b>ثبّت استوديو تاج مصر على شاشتك</b><span id="tajInstallNote">هيفتح من أيقونة لوحده، من غير متصفح.</span></div>
+ <div class="ti-acts"><button id="tajInstallGo" type="button">ثبّت التطبيق</button><button id="tajInstallLater" type="button">لاحقًا</button></div>
+</div>
 <div id="workspaceDock" aria-label="Workspace navigation">
  <button type="button" id="dockDashboard">⌂ <span>العودة للداشبورد</span></button>
  <button type="button" id="dockExit">⎋ <span>تسجيل الخروج</span></button>
@@ -654,6 +675,7 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/admin.js?v=20261229-71"></script>
 <script src="assets/auth.js?v=20261231-2"></script>
+<script src="assets/pwa.js?v=20261231-1"></script>
 </body>
 </html>
 

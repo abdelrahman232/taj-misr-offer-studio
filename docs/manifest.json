@@ -1,0 +1,19 @@
+{
+  "id": "/taj-misr-offer-studio/",
+  "name": "استوديو العروض · تاج مصر",
+  "short_name": "تاج مصر",
+  "description": "استوديو عروض تاج مصر: اختار الوحدة ونزّل الأوفر PDF.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#090909",
+  "theme_color": "#0b0d10",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
