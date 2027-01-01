@@ -612,6 +612,15 @@ body.taj-auth-ok #tajGate{align-items:flex-start}
         </div>
       </div>
 
+      <h3 class="section-title">خطة الوحدة في الأوفر</h3>
+      <p class="hint" id="unitPlanHint">ارفع صورة خطة الوحدة وهتاخد مكان الخطة الجاهزة في الأوفر.</p>
+      <div class="place-actions">
+        <button id="btnUnitPlanAdd" class="ghost small" type="button">أضف خطة الوحدة</button>
+        <button id="btnUnitPlanClear" class="ghost small" type="button" hidden>شيل الخطة</button>
+        <input id="unitPlanFile" type="file" accept="image/*" hidden>
+      </div>
+      <img id="unitPlanPrev" class="unit-plan-prev" alt="خطة الوحدة" hidden>
+
       <h3 class="section-title">الخطط في الأوفر</h3>
       <p class="hint">علّم على الخطط اللي تحب تطلع في الأوفر، وعدّل أي رقم بيدك — اللي تكتبه هو اللي بيتطبع.</p>
       <div id="planCards" class="plan-cards"></div>

@@ -577,16 +577,16 @@ var OfferPDF = (function () {
     /* ---- unit facts ---- */
     d.text('PROJECT & UNIT', M, ySec, { font: 'F2', size: 8.5, color: C.gold });
 
+    /* مفيش كود وحدة ومفيش حالة في الأوفر: السطرين بيتشالوا خالص بدل ما يطلعوا شرطة */
     var facts = [
       ['Project', project.name],
       ['Location', project.location || '—'],
       ['Unit type', typeLabel || '—'],
       ['Area', unit.area ? fmtMoney(unit.area) + ' m²' : '—'],
       ['Floor', (unit.floor || unit.zone) ? String(unit.floor || unit.zone) : (project.id === 'taj-tower-1' ? 'Ground' : '—')],
-      ['View', unit.view || '—'],
-      ['Unit code', showCode ? unit.code : '—'],
-      ['Status', unit.status || '—']
+      ['View', unit.view || '—']
     ];
+    if (showCode && unit.code) facts.push(['Unit code', unit.code]);
 
     var colX = [M, 306], y0 = ySec + 18;
     for (var i = 0; i < facts.length; i++) {
@@ -1011,59 +1011,49 @@ var OfferPDF = (function () {
              RIGHT, 58, { font: 'F1', size: 8.5, color: C.gray, align: 'right' });
       d.line(M, 74, RIGHT, 74, { color: DARK ? C.softgold : C.rule, width: 0.6 });
 
-      /* الأعمدة للخطط اللي بتتقسم فعلاً (مقدم + أقساط). الكاش مش تقسيمة، فمكانه في سطر "also available".
-         والخطة الموقوفة بتاخد مكانها بعنوانها وبكلمة withheld بدل ما نصف الصفحة يفضل فاضي. */
-      var splitPlans = plans.filter(function (p) { return p.n && p.per; });
-      var flatPlans = plans.filter(function (p) { return !(p.n && p.per); });
-      var blockedPlans = doc.blockedPlans || [];
-      var slots = splitPlans.slice(0, 2).map(function (p) { return { plan: p }; });
-      for (var bs = 0; bs < blockedPlans.length && slots.length < 2; bs++) slots.push({ blocked: blockedPlans[bs] });
-      var rest = flatPlans.concat(splitPlans.slice(2));
-      var colW3 = (RIGHT - M - 24) / 2;
-      slots.forEach(function (slot, pi3) {
-        var cx3 = M + pi3 * (colW3 + 24);
+      /* تلات بلوكات جنب بعض، كل واحد بنفس السطور الخمسة تحت السعر:
+         المقدم، بعد 3 شهور، الباقي، القسط الربع سنوي، المعادل الشهري.
+         الكاش مبيتقسمش: الدفعة كلها مقدم، والباقي بيطلع شرطة. */
+      var cols3 = plans.slice(0, 3);
+      var gap3 = 16;
+      var colW3 = (RIGHT - M - gap3 * 2) / 3;
+      cols3.forEach(function (plan, pi3) {
+        var cx3 = M + pi3 * (colW3 + gap3);
         d.rect(cx3, 100, colW3, 1, { fill: C.softgold });
 
-        if (slot.blocked) {
-          d.text(slot.blocked.name, cx3, 124, { font: 'F3', size: 15, color: C.gray });
-          d.text('Withheld', cx3, 150, { font: 'F3', size: 17, color: C.soft });
-          d.wrap(slot.blocked.why, 'F1', 8.4, colW3).forEach(function (l, li) {
-            d.text(l, cx3, 176 + li * 11.5, { font: 'F1', size: 8.4, color: C.gray });
-          });
-          d.line(cx3, 168, cx3 + colW3, 168, { color: C.rule, width: 0.4 });
-          return;
-        }
+        d.text(plan.name, cx3, 124, { font: 'F3', size: 12.5, color: C.gold });
+        d.text('EGP ' + fmtMoney(plan.price), cx3, 148, { font: 'F3', size: 14.5, color: C.ink });
+        d.line(cx3, 158, cx3 + colW3, 158, { color: C.softgold, width: 0.6 });
 
-        var plan = slot.plan;
-        d.text(plan.name, cx3, 124, { font: 'F3', size: 15, color: C.gold });
-        d.text('EGP ' + fmtMoney(plan.price), cx3, 150, { font: 'F3', size: 17, color: C.ink });
-
-        var rows3 = [];
-        if (plan.down) rows3.push(['Down payment', fmtMoney(plan.down)]);
-        if (plan.second) rows3.push(['Payment after 3 months', fmtMoney(plan.second)]);
-        if (plan.n && plan.per) rows3.push(['Balance over ' + plan.n + ' quarters', fmtMoney(plan.rest)]);
-        if (plan.per) rows3.push(['Quarterly instalment', fmtMoney(plan.per)]);
-        if (plan.monthly) rows3.push(['Monthly equivalent', fmtMoney(plan.monthly)]);
-        if (!plan.n) rows3.push(['Payment', 'one amount on contract']);
+        var dash = '-';
+        var balLabel = plan.n ? ('Balance · ' + plan.n + ' quarters') : 'Balance';
+        var rows3 = [
+          ['Down payment', plan.down ? fmtMoney(plan.down) : dash],
+          ['After 3 months', plan.second ? fmtMoney(plan.second) : dash],
+          [balLabel, (plan.n && plan.rest) ? fmtMoney(plan.rest) : dash],
+          ['Quarterly instalment', plan.per ? fmtMoney(plan.per) : dash],
+          ['Monthly equivalent', plan.monthly ? fmtMoney(plan.monthly) : dash]
+        ];
         var ry3 = 178;
         rows3.forEach(function (r) {
-          d.text(r[0], cx3, ry3, { font: 'F1', size: 9, color: C.soft });
-          var sz = 9.6;
-          while (sz > 7.6 && d.width(r[1], 'F2', sz) > colW3 - 120) sz -= 0.2;
+          var labW = d.width(r[0], 'F1', 7.6);
+          var sz = 9.4;
+          while (sz > 6.6 && labW + d.width(r[1], 'F2', sz) > colW3 - 6) sz -= 0.2;
+          d.text(r[0], cx3, ry3, { font: 'F1', size: 7.6, color: C.soft });
           d.text(r[1], cx3 + colW3, ry3, { font: 'F2', size: sz, color: C.ink, align: 'right' });
-          d.line(cx3, ry3 + 6, cx3 + colW3, ry3 + 6, { color: C.rule, width: 0.4 });
-          ry3 += 26;
+          d.line(cx3, ry3 + 7, cx3 + colW3, ry3 + 7, { color: C.rule, width: 0.4 });
+          ry3 += 30;
         });
-        if (plan.n) {
-          d.wrap('First instalment three months after the contract date; the monthly figure is the quarterly instalment divided by three.',
-                 'F1', 7.2, colW3).forEach(function (l, li) {
-            d.text(l, cx3, ry3 + 4 + li * 9.6, { font: 'F1', size: 7.2, color: C.gray });
+        if (!plan.n) {
+          d.wrap('One amount, paid on the contract date.', 'F1', 7.4, colW3).forEach(function (l, li) {
+            d.text(l, cx3, ry3 + 2 + li * 9.4, { font: 'F1', size: 7.4, color: C.gray });
           });
         }
       });
 
+      var rest = plans.slice(3);
       if (rest.length) {
-        var altY = 470;
+        var altY = 400;
         d.line(M, altY - 14, RIGHT, altY - 14, { color: C.rule, width: 0.5 });
         d.text('Also available on this unit', M, altY, { font: 'F1', size: 8.4, color: C.gold });
         var altTxt = rest.map(function (pl) { return pl.name + ' EGP ' + fmtMoney(pl.price); }).join('   ·   ');

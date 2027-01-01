@@ -25,7 +25,7 @@
     contractDate: new Date(),
     showCode: false,
     showSchedules: false,   /* جداول الأقساط الكاملة: اختيارية، والأوفر الافتراضي ست صفحات */
-    theme: 'dark',         /* ستايل ملف الأوفر: أسود وذهبي (الافتراضي) أو أبيض */
+    theme: 'light',        /* ستايل ملف الأوفر: أبيض (الافتراضي) أو أسود وذهبي */
     listLimit: 200
   };
 
@@ -211,6 +211,18 @@
     if (val) all[project.id] = val; else delete all[project.id];
     return writeStore(PROJPLAN_KEY, all);
   }
+  /* خطة الوحدة اللي المستخدم بيرفعها: بتاخد مكان خطة الوحدة الجاهزة في الأوفر */
+  var UNITPLAN_KEY = 'taj-misr-unit-plans-v1';
+  function unitPlan(project, unit) {
+    if (!project || !unit) return null;
+    return readStore(UNITPLAN_KEY)[posKey(project, unit)] || null;
+  }
+  function setUnitPlan(project, unit, val) {
+    var all = readStore(UNITPLAN_KEY);
+    if (val) all[posKey(project, unit)] = val; else delete all[posKey(project, unit)];
+    return writeStore(UNITPLAN_KEY, all);
+  }
+
   function cutSet(project) {
     return (window.TAJ_CUTPLANS && window.TAJ_CUTPLANS.projects) ? window.TAJ_CUTPLANS.projects[project.id] : null;
   }
@@ -265,7 +277,27 @@
     return 'مفيش خريطة للمشروع ده لسه. ضيف خريطة المشروع من الزرار اللي تحت، وبعدها اضغط على مكان الوحدة مرة واحدة وهتفضل محفوظة.';
   }
 
+  function renderUnitPlanCard() {
+    var btn = $('btnUnitPlanAdd'), clr = $('btnUnitPlanClear'), prev = $('unitPlanPrev'), hint = $('unitPlanHint');
+    if (!btn) return;
+    var sel = state.selected;
+    if (!sel) { if (clr) clr.hidden = true; if (prev) { prev.hidden = true; prev.removeAttribute('src'); } return; }
+    var up = unitPlan(sel.project, sel.unit);
+    btn.textContent = up ? 'غيّر خطة الوحدة' : 'أضف خطة الوحدة';
+    if (clr) clr.hidden = !up;
+    if (prev) {
+      if (up) { prev.src = up.uri; prev.hidden = false; } else { prev.removeAttribute('src'); prev.hidden = true; }
+    }
+    if (hint) {
+      hint.textContent = up
+        ? 'خطة الوحدة اللي رفعتها هي اللي هتطلع في الأوفر مكان الخطة الجاهزة.'
+        : 'ارفع صورة خطة الوحدة وهتاخد مكان الخطة الجاهزة في الأوفر. لو مرفعتش، الخطة الجاهزة بتطلع زي ما هي.';
+      hint.className = up ? 'hint plan-ok' : 'hint';
+    }
+  }
+
   async function renderPlaceCard() {
+    renderUnitPlanCard();
     var wrap = $('placeWrap'), img = $('placeImg'), mark = $('placeMark'), tag = $('placeMarkTag');
     if (!wrap || !img) return;
     var sel = state.selected;
@@ -1817,7 +1849,22 @@
 
     var bandPages = [];
     var matchPages = [];
-    var matches = (window.PlanMatch ? PlanMatch.forUnit(p.id, u) : []);
+    /* خطة رفعها المستخدم للوحدة دي: بتاخد مكان خطة الوحدة الجاهزة، والجاهزة بتبقى الاحتياطي */
+    var uplan = unitPlan(p, u);
+    if (uplan && uplan.uri) {
+      var uasset = imageAsset(uplan.uri);
+      if (uasset) {
+        matchPages.push({
+          bytes: uasset.bytes, w: uasset.w, h: uasset.h,
+          heading: 'UNIT PLAN',
+          title: p.name + (u.area ? ' · ' + fmt(u.area) + ' m²' : ''),
+          subtitle: 'Floor ' + (u.floor || u.zone || '—'),
+          caption: ['Unit plan supplied for this offer, shown as supplied.'],
+          mark: null
+        });
+      }
+    }
+    var matches = (matchPages.length || !window.PlanMatch) ? [] : PlanMatch.forUnit(p.id, u);
     var bands = (window.PlanMatch ? PlanMatch.bandFor(p.id, u) : []);
     for (var bi = 0; bi < bands.length; bi++) {
       var bd = bands[bi];
@@ -2597,6 +2644,30 @@
     });
     if ($('btnPlaceExport')) $('btnPlaceExport').addEventListener('click', function () { exportPositions(); });
 
+    if ($('btnUnitPlanAdd')) $('btnUnitPlanAdd').addEventListener('click', function () { $('unitPlanFile').click(); });
+    if ($('unitPlanFile')) $('unitPlanFile').addEventListener('change', async function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f || !state.selected) return;
+      if (f.type && f.type.indexOf('image/') !== 0) {
+        if ($('unitPlanHint')) {
+          $('unitPlanHint').textContent = 'ارفع صورة للخطة (PNG أو JPG). لو الخطة PDF، حوّل الصفحة لصورة الأول.';
+          $('unitPlanHint').className = 'hint plan-no';
+        }
+        ev.target.value = '';
+        return;
+      }
+      var img = await readImageFile(f);
+      if (!img) return;
+      setUnitPlan(state.selected.project, state.selected.unit, img);
+      ev.target.value = '';
+      renderPlaceCard();
+    });
+    if ($('btnUnitPlanClear')) $('btnUnitPlanClear').addEventListener('click', function () {
+      if (!state.selected) return;
+      setUnitPlan(state.selected.project, state.selected.unit, null);
+      renderPlaceCard();
+    });
+
     /* ---------- إرسال الأوفر: واتساب + مشاركة الملف ---------- */
     try {
       var lastWa = window.localStorage.getItem(WA_KEY);
@@ -2799,6 +2870,8 @@
     getPos: getPos,
     setPos: setPos,
     setProjectPlan: setProjectPlan,
-    projectPlan: projectPlan
+    projectPlan: projectPlan,
+    setUnitPlan: setUnitPlan,
+    unitPlan: unitPlan
   };
 })();
