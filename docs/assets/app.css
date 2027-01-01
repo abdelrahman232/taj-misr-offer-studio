@@ -410,3 +410,7 @@ body.taj-dashboard-active #dataStamp{display:none!important}
 
 .unit-plan-prev { display:block; width:100%; max-height:260px; object-fit:contain;
   margin:8px 0 12px; border:1px solid #e3d9c4; border-radius:10px; background:#fff; }
+
+/* خانة رفع خطة الوحدة: الملف بيتفتح من الزرار، فخانة الملف نفسها مش بتتعرض */
+#unitPlanFile, input#unitPlanFile { display: none !important; }
+.unit-plan-prev[hidden] { display: none !important; }
