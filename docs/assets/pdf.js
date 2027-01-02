@@ -10,6 +10,16 @@ var OfferPDF = (function () {
   var M = 46;                          // الهامش
   var RIGHT = W - M;
 
+  /* مدة التسليم لكل مشروع، من كلام العميل (2 يناير). المشروع اللي مدته مش معروفة
+     مبيطلعش عليه سطر تسليم خالص — منخترعش مدة. */
+  var DELIVERY = {
+    'taj-tower-1': '2.5 years',
+    'taj-tower-2-admin': '5.5 years',
+    'taj-tower-2-commercial': '5.5 years',
+    'strip-mall-1': '2 years',
+    'strip-mall-2': '2 years'
+  };
+
   /* ---------------- الثيمات: أبيض (الافتراضي) وأسود وذهبي ----------------
      الثيم بيتغيّر مرة واحدة قبل ما الصفحات تترسم، فكل الألوان تحت بتتقرأ من C. */
   var THEMES = {
@@ -588,6 +598,7 @@ var OfferPDF = (function () {
       ['View', unit.view || '—']
     ];
     if (showCode && unit.code) facts.push(['Unit code', unit.code]);
+    if (DELIVERY[project.id]) facts.push(['Delivery', DELIVERY[project.id]]);
 
     var colX = [M, 306], y0 = ySec + 18;
     for (var i = 0; i < facts.length; i++) {
