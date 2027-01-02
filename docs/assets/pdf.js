@@ -434,7 +434,8 @@ var OfferPDF = (function () {
 
     var typeLabel = titleCase(unit.type || '');
     if (unit.design) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.design;
-    if (unit.coShare) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + unit.coShare + '% co-share';
+    /* كوشير: كلمة Co-Share بس، من غير أي نسبة */
+    if (unit.cs || unit.coShare) typeLabel = (typeLabel ? typeLabel + ' · ' : '') + 'Co-Share';
 
     /* اللابل المطبوع: من غير أي لاحقة سهم زي ( 50% ) */
     function offerCode(u) {
